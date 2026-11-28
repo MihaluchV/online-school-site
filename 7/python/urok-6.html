@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Урок 6. Підпрограми</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружній, ясний, для 12-13 років; коротко й наочно
+   IDEA: зошит юного програміста — від блоків Scratch до рядка коду Python
+   PICTURE: блоки Scratch, що перетворюються на код, і анімовані схеми кожного кроку
+   COLOUR and TYPE: глибокий синій (#0b1f4b), білі панелі, маджента-акцент, жовтий Python для коду; Rubik + Inter + JetBrains Mono
+   LAYOUT: верхня смуга з навігацією етапів, одна колонка до 1100px, кожен етап — окремий екран */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#ffffff,#0f1c3d);--soft:light-dark(#eef2fb,#132452);
+--ink:light-dark(#10183a,#e9edf8);--mute:light-dark(#55608a,#a6b0d2);--line:light-dark(#d6dcef,#25366a);
+--navy:#0b1f4b;--mag:#e0115f;--mag-soft:light-dark(#fde6ef,#3d1330);--yel:#ffd43b;--pyb:#3776ab;
+--ok:light-dark(#0f8a4f,#43d18d);--ok-soft:light-dark(#e3f6ec,#0f3324);--bad:light-dark(#c2410c,#ff9b6a);--bad-soft:light-dark(#fff0e6,#3a1d10);
+--code:light-dark(#0f1730,#050a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(28px,4.4vw,46px)}h2{font-size:clamp(24px,3.2vw,34px)}h3{font-size:20px}
+p{margin:0 0 .8em}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+
+/* верхня смуга */
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px max(3vw,12px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.brand{font-family:Rubik,Inter,Arial,sans-serif;font-weight:600;font-size:15px;opacity:.9;margin-right:auto}
+.brand b{color:var(--yel);font-weight:600}
+.tbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}
+.tbtn:hover{background:rgba(255,255,255,.22)}
+select.tbtn option{color:#10183a}
+@media(max-width:600px){.brand{font-size:13px;flex-basis:100%}.top-in{padding-top:8px;padding-bottom:6px}.top-in .tbtn{flex:1;min-height:38px;padding:6px 10px}}
+.steps{max-width:1180px;margin:0 auto;padding:0 max(3vw,12px) 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.steps button{flex:none;border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:#cfd7f3;font-size:13.5px;min-height:36px;white-space:nowrap}
+.steps button .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);font-size:12px;margin-right:6px}
+.steps button.cur{background:var(--yel);color:#10183a;font-weight:600}
+.steps button.cur .n{background:#10183a;color:var(--yel)}
+.steps button.seen:not(.cur) .n{background:var(--ok);color:#fff}
+
+main{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,14px) 60px}
+.stage{display:none;animation:fade .35s ease}
+.stage.cur{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{color:var(--mag);font-weight:600;font-size:15px;margin-bottom:6px}
+.lead{font-size:18px;color:var(--mute);max-width:68ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,28px);margin:18px 0}
+.soft{background:var(--soft);border-radius:14px;padding:14px 18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--soft);color:var(--ink)}
+.btn:hover{filter:brightness(.96)}
+.btn.pri{background:var(--mag);color:#fff}
+.btn.blue{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nav-bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+
+/* вітання */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;height:auto;display:block}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.plan div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.plan b{display:block;font-family:Rubik,Inter,Arial,sans-serif;font-size:15px}
+.plan span{color:var(--mute)}
+ul.goals{padding-left:1.2em;margin:.4em 0}ul.goals li{margin:.25em 0}
+
+/* огляд розділу */
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.lcard .num{font-family:Rubik,Inter,Arial,sans-serif;font-weight:700;color:var(--pyb);font-size:14px}
+.lcard.now{border:2px solid var(--mag);background:var(--mag-soft)}
+.lcard.now .num{color:var(--mag)}
+.lcard h3{font-size:17px;margin:.2em 0 .3em}
+.lcard p{font-size:14px;color:var(--mute);margin:0}
+
+/* scratch-блоки */
+.sb{display:inline-block;position:relative;color:#fff;font-weight:600;font-size:14px;padding:8px 14px 8px 12px;border-radius:6px;margin:0;line-height:1.3;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sb-ev{background:#ffbf00;color:#4a3500;border-radius:16px 16px 6px 6px}
+.sb-lk{background:#9966ff}.sb-mo{background:#4c97ff}.sb-ct{background:#ffab19;color:#4a3000}
+.sb i{font-style:normal;background:#fff;color:#333;border-radius:10px;padding:0 8px;margin:0 3px;font-weight:500}
+.stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+
+/* актуалізація */
+.kitchen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+@media(max-width:760px){.kitchen{grid-template-columns:minmax(0,1fr)}}
+.robot-wrap{position:relative;text-align:center}
+.robot-wrap svg{width:min(260px,70%);height:auto}
+.bubble{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-weight:500;min-height:48px;margin:0 auto 10px;max-width:320px;transition:.3s}
+.bubble.err{border-color:var(--bad);background:var(--bad-soft)}
+.bubble.good{border-color:var(--ok);background:var(--ok-soft)}
+.robot.shake{animation:shake .5s}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-3deg)}75%{transform:translateX(8px) rotate(3deg)}}
+ol.recipe{list-style:none;padding:0;margin:0;counter-reset:r}
+ol.recipe li{counter-increment:r;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;transition:.3s;background:var(--panel)}
+ol.recipe li::before{content:counter(r);display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);font-weight:600;font-size:14px}
+ol.recipe li.run{border-color:var(--pyb);box-shadow:0 0 0 3px rgba(55,118,171,.25)}
+ol.recipe li.done{border-color:var(--ok)}
+ol.recipe li.done::before{background:var(--ok);color:#fff}
+ol.recipe li.err{border-color:var(--bad);background:var(--bad-soft)}
+ol.recipe li.fixed span{color:var(--ok);font-weight:600}
+
+/* плеєр теорії */
+.player{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+.tp-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.tp-title{font-family:Rubik,Inter,Arial,sans-serif;font-weight:600;font-size:18px}
+.tp-count{font-size:14px;color:var(--mute)}
+.tp-dots{display:flex;gap:5px;flex-wrap:wrap}
+.tp-dots button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:12px;padding:0}
+.tp-dots button.cur{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tp-dots button.seen:not(.cur){background:var(--ok-soft);border-color:var(--ok)}
+.tp-stage{min-height:380px;padding:clamp(14px,2.5vw,28px);position:relative}
+.tp-cap{border-top:1px solid var(--line);padding:14px 18px;background:light-dark(#fffbea,#1a1a10);font-size:17px;line-height:1.5;min-height:78px;display:flex;gap:12px;align-items:flex-start}
+.tp-text{max-height:42vh;overflow-y:auto}
+.tp-cap .ico{flex:none;width:28px;height:28px;border-radius:50%;background:var(--yel);display:grid;place-items:center;color:#10183a;font-weight:700;font-size:14px}
+.tp-ctrl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--line);justify-content:space-between}
+.tp-ctrl .row{gap:8px}
+@media(max-width:600px){.tp-ctrl{padding:10px}.tp-ctrl .row{width:100%}.tp-ctrl .btn{flex:1 1 auto;padding:8px 10px;font-size:14px;min-height:42px}.tp-stage{min-height:300px}}
+.tts-note{font-size:13px;color:var(--mute);padding:0 18px 10px}
+.b{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.b.on{opacity:1;transform:none}
+.hl{background:var(--yel)!important;color:#10183a!important;border-radius:4px;box-shadow:0 0 0 3px var(--yel);transition:.3s}
+.def{border-left:5px solid var(--mag);background:var(--mag-soft);padding:12px 16px;border-radius:0 12px 12px 0;font-size:17px;margin-top:16px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}.duo .arr{transform:rotate(90deg);justify-self:center}}
+.arr{font-size:36px;color:var(--mag);text-align:center;font-weight:700}
+.codebox{background:var(--code);color:#e8ecff;border-radius:12px;padding:14px 16px;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.7;overflow-x:auto;white-space:pre}
+.codebox .k{color:var(--yel)}.codebox .s{color:#9ee6a8}.codebox .p{color:#ff9fc4}.codebox .c{color:#7f8bb5}
+.codebox .ln{display:block;padding:0 6px;border-radius:6px;transition:.3s}
+.codebox .ln.run{background:rgba(55,118,171,.45)}
+.codebox .ln.err{background:rgba(224,17,95,.45)}
+.codebox .ln.skip{opacity:.35;text-decoration:line-through}
+.console{background:#000;color:#d7ffd9;border-radius:10px;padding:10px 14px;font-family:"JetBrains Mono",monospace;font-size:14px;min-height:60px;white-space:pre-wrap}
+.console .e{color:#ff8a8a}
+.caption-tag{font-size:13px;color:var(--mute);margin-bottom:6px}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:700px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.part{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:var(--panel)}
+.part b{display:block;font-family:Rubik,Inter,Arial,sans-serif;font-size:16px;color:var(--pyb)}
+.meanings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:560px){.meanings{grid-template-columns:minmax(0,1fr)}}
+.meaning{border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:center;font-size:15px}
+.meaning svg{width:56px;height:56px;display:block;margin:0 auto 6px}
+.phrase{font-family:Rubik,Inter,Arial,sans-serif;font-size:clamp(22px,3vw,30px);text-align:center;padding:10px;border-radius:14px;background:var(--soft)}
+.ladder{display:grid;gap:10px}
+.rung{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--panel)}
+@media(max-width:560px){.rung{grid-template-columns:minmax(0,1fr)}}
+.rung .lv{font-family:Rubik,Inter,Arial,sans-serif;font-weight:600}
+.rung .mono{font-size:16px}
+.rung.hi{border-color:var(--pyb);background:light-dark(#e9f2fb,#10284a)}
+.rung.lo{border-color:var(--line);background:var(--soft)}
+.cpu{display:flex;align-items:center;gap:12px;justify-content:center;font-weight:600}
+.cpu svg{width:64px;height:64px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-left:6px}
+.tag.lo{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.tag.hi{background:var(--pyb);color:#fff}
+
+/* транслятори */
+.lane{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);align-items:center;gap:10px;padding:14px;border-radius:14px;background:var(--soft);margin-bottom:12px;position:relative;overflow:hidden}
+@media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}}
+.lane h4{grid-column:1/-1;margin:0 0 4px;font-family:Rubik,Inter,Arial,sans-serif;font-size:17px}
+.tbox{background:var(--navy);color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:600;font-family:Rubik,Inter,Arial,sans-serif;position:relative;z-index:2}
+.tbox small{display:block;font-weight:400;font-family:Inter,Arial,sans-serif;font-size:12px;opacity:.8}
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.5}
+.lchip{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-family:"JetBrains Mono",monospace;font-size:13px;margin:3px 0}
+.outfile{background:#1d7a46;color:#fff;border-radius:10px;padding:10px;text-align:center;font-weight:600;opacity:0}
+.on .outfile{animation:pop .5s 2.2s forwards}
+.on .docmove{animation:slide 1.6s .3s forwards}
+@keyframes slide{0%{transform:none;opacity:1}70%{transform:translateX(120%);opacity:.6}100%{transform:translateX(150%);opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.on .lchip.l1{animation:slide 1.1s .3s forwards}.on .lchip.l2{animation:slide 1.1s 1.9s forwards}.on .lchip.l3{animation:slide 1.1s 3.5s forwards}
+.outl{opacity:0}.on .outl.o1{animation:pop .4s 1.3s forwards}.on .outl.o2{animation:pop .4s 2.9s forwards}.on .outl.o3{animation:pop .4s 4.5s forwards}
+.analogy{font-size:14px;color:var(--mute);grid-column:1/-1;margin-top:4px}
+@media(max-width:600px){.on .docmove,.on .lchip{animation-name:slidev}@keyframes slidev{to{transform:translateY(40px);opacity:0}}}
+
+/* таймлайн */
+.tl{position:relative;padding-left:28px;display:grid;gap:10px}
+.tl::before{content:"";position:absolute;left:9px;top:4px;bottom:4px;width:3px;background:var(--line);border-radius:3px}
+.ev{position:relative;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.ev::before{content:"";position:absolute;left:-26px;top:14px;width:15px;height:15px;border-radius:50%;background:var(--pyb);border:3px solid var(--bg)}
+.ev.ua::before{background:var(--yel)}
+.ev .y{font-family:Rubik,Inter,Arial,sans-serif;font-weight:700;color:var(--mag);margin-right:8px}
+.ev small{color:var(--mute)}
+.tlgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px}
+@media(max-width:700px){.tlgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* мови/професії */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.lang{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--panel)}
+.lang b{font-family:Rubik,Inter,Arial,sans-serif;font-size:17px;display:block}
+.lang span{font-size:14px;color:var(--mute)}
+.lang.no{border-style:dashed;background:var(--soft)}
+.lang.no b{text-decoration:line-through;text-decoration-color:var(--mag)}
+.cmp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:14px}
+@media(max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.prof{border-radius:12px;padding:12px;background:var(--soft)}
+.prof b{display:block;font-family:Rubik,Inter,Arial,sans-serif}
+.prof span{font-size:14px;color:var(--mute)}
+.prof.out{background:var(--mag-soft)}
+
+/* тести */
+.qhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qdots{display:flex;gap:6px;flex-wrap:wrap}
+.qdots button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.qdots button.cur{border:2px solid var(--navy)}
+.qdots button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.qdots button.tried{background:var(--bad-soft);border-color:var(--bad)}
+.qtype{font-size:13px;font-weight:600;color:var(--pyb);text-transform:none}
+.qtext{font-family:Rubik,Inter,Arial,sans-serif;font-size:clamp(19px,2.4vw,23px);font-weight:500;margin:6px 0 14px;line-height:1.3}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;min-height:48px}
+.opt .mk{flex:none;width:22px;height:22px;border:2px solid var(--mute);border-radius:50%;margin-top:1px}
+.opt.multi .mk{border-radius:6px}
+.opt.sel{border-color:var(--navy);background:var(--soft)}
+.opt.sel .mk{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 3px var(--panel)}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow b{font-family:Rubik,Inter,Arial,sans-serif}
+.mrow select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px;font-size:15px}
+.mrow.good{border-color:var(--ok);background:var(--ok-soft)}.mrow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb h4{margin:0 0 6px;font-family:Rubik,Inter,Arial,sans-serif;font-size:17px}
+.fb.good h4{color:var(--ok)}.fb.bad h4{color:var(--bad)}
+
+/* модальне вікно */
+.modal{position:fixed;inset:0;background:rgba(5,10,30,.6);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto}
+.modal.show{display:flex}
+.modal-box{background:var(--bg);border-radius:20px;max-width:960px;width:100%;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.modal-top b{font-family:Rubik,Inter,Arial,sans-serif;font-size:18px}
+
+/* вправи */
+.ex{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px);margin:18px 0;background:var(--panel)}
+.ex-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;justify-content:space-between}
+.ex-type{font-size:13px;font-weight:600;color:#fff;background:var(--pyb);border-radius:999px;padding:3px 10px}
+.ex-type.star{background:var(--mag)}
+.ex.done{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}
+.hints{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{display:none;margin-top:10px;background:light-dark(#fffbea,#1a1a10);border-left:4px solid var(--yel);border-radius:0 10px 10px 0;padding:10px 14px;font-size:15px}
+.hint.show{display:block;animation:fade .3s}
+.lines .ln{cursor:pointer}
+.lines .ln:hover{background:rgba(255,255,255,.08)}
+.lines .ln.pick{background:rgba(224,17,95,.45)}
+.sortlist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.sortlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);touch-action:none}
+.sortlist li .grip{cursor:grab;color:var(--mute);font-size:20px;padding:0 4px;user-select:none}
+.sortlist li .txt{flex:1}
+.sortlist li.good{border-color:var(--ok);background:var(--ok-soft)}
+.sortlist li.wrong{border-color:var(--bad)}
+.mv{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.sortable-ghost{opacity:.4}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line);border-radius:14px;margin-bottom:12px}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:500;min-height:42px;touch-action:none}
+.chip.sel{border-color:var(--mag);background:var(--mag-soft)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}.chip.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.buckets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.buckets{grid-template-columns:minmax(0,1fr)}}
+.bucket{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:130px;background:var(--soft);cursor:pointer}
+.bucket h4{margin:0 0 8px;font-family:Rubik,Inter,Arial,sans-serif;font-size:16px}
+.bucket .in{display:flex;flex-wrap:wrap;gap:6px;min-height:60px}
+.case{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:2px solid var(--line);margin-bottom:8px}
+@media(max-width:560px){.case{grid-template-columns:minmax(0,1fr)}}
+.case select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px;font-size:16px}
+.case.good{border-color:var(--ok);background:var(--ok-soft)}.case.wrong{border-color:var(--bad);background:var(--bad-soft)}
+textarea.ed{width:100%;min-height:110px;background:var(--code);color:#e8ecff;border-radius:12px;border:1px solid var(--line);padding:12px;font-family:"JetBrains Mono",monospace;font-size:16px;line-height:1.6;resize:vertical}
+.res{margin-top:12px;border-radius:12px;padding:10px 14px;display:none}
+.res.show{display:block}
+.res.good{background:var(--ok-soft);border:1px solid var(--ok)}.res.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+
+/* ДЗ */
+.konspekt{border:2px solid var(--navy);border-radius:18px;overflow:hidden}
+.konspekt .kh{background:var(--navy);color:#fff;padding:12px 18px;font-family:Rubik,Inter,Arial,sans-serif;font-weight:600;font-size:19px}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+@media(max-width:700px){.kgrid{grid-template-columns:minmax(0,1fr)}}
+.kc{padding:14px 18px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.kc h4{margin:0 0 6px;font-family:Rubik,Inter,Arial,sans-serif;color:var(--pyb);font-size:16px}
+.kc p,.kc li{font-size:15px}
+.kc ul{margin:0;padding-left:1.1em}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.stat div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:Rubik,Inter,Arial,sans-serif;font-size:28px;color:var(--mag)}
+.crit li{margin:.2em 0}
+table.ex-t{border-collapse:collapse;width:100%;font-size:15px}
+table.ex-t td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+table.ex-t td:first-child{font-weight:600;width:38%}
+.dlg{position:fixed;inset:0;background:rgba(5,10,30,.55);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+.dlg.show{display:flex}
+.dlg>div{background:var(--bg);border-radius:18px;padding:22px;max-width:420px;width:100%}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;z-index:80;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.qsel{font-family:"JetBrains Mono",monospace;font-size:15px;background:#fff8c2;color:#10183a;border:2px dashed var(--yel);border-radius:6px;padding:1px 4px;min-height:32px;margin:0 2px}
+.qsel.good{border:2px solid var(--ok);background:#d9f5e5}.qsel.wrong{border:2px solid var(--bad);background:#ffe1d1}
+.codebox.cloze{white-space:pre-wrap;line-height:2.1}
+.qlines .ln{cursor:pointer}.qlines .ln:hover{background:rgba(255,255,255,.08)}
+.qlines .ln.pick{background:rgba(55,118,171,.55)}.qlines .ln.good{background:rgba(46,160,67,.5)}.qlines .ln.wrong{background:rgba(224,17,95,.5)}
+.gutn{display:inline-block;width:1.8em;color:#7f8bb5;user-select:none}
+.qin{max-width:420px}.qin.good{border:2px solid var(--ok);background:var(--ok-soft)}.qin.wrong{border:2px solid var(--bad);background:var(--bad-soft)}
+.qorder .txt{font-family:"JetBrains Mono",monospace;white-space:pre}
+.mrow b.mono{font-family:"JetBrains Mono",monospace;font-weight:600}
+@media print{.top,.nav-bottom,.btn,.stage:not(#st-dz){display:none!important}#st-dz{display:block!important}}
+/* ---- урок 2: макети вікон середовищ ---- */
+.win{border:1px solid #b8bfd0;border-radius:10px;overflow:visible;background:#fff;color:#1b1f2a;font-size:13px;box-shadow:0 6px 18px rgba(10,20,50,.12);position:relative}
+.win .tt{background:#e6e9f0;padding:6px 10px;display:flex;gap:6px;align-items:center;font-size:12.5px;color:#333;white-space:nowrap;overflow:hidden;border-radius:10px 10px 0 0}
+.win .tt i{width:10px;height:10px;border-radius:50%;background:#c4c9d6;display:inline-block;flex:none}
+.win .tt span{overflow:hidden;text-overflow:ellipsis}
+.win .mb{display:flex;gap:2px;padding:2px 6px;background:#f4f5f8;border-bottom:1px solid #d5d9e3;font-size:13px;flex-wrap:wrap}
+.win .mb>span{padding:3px 7px;border-radius:4px;position:relative}
+.dd{position:absolute;top:100%;left:0;z-index:5;background:#fff;border:1px solid #b8bfd0;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.18);padding:4px 0;min-width:210px;font-size:13px}
+.dd div{padding:4px 12px;display:flex;justify-content:space-between;gap:16px;white-space:nowrap}
+.dd div small{color:#667}
+.win .tbar{display:flex;gap:3px;padding:5px 8px;background:#f4f5f8;border-bottom:1px solid #d5d9e3;flex-wrap:wrap}
+.win .ic{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;border:1px solid transparent;background:none;padding:0}
+.win .ic svg{width:20px;height:20px}
+.win .pane{font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.65;padding:8px 10px;white-space:pre;overflow-x:auto;min-height:60px}
+.win .plabel{font-family:Inter,Arial,sans-serif;font-size:11.5px;color:#556;background:#eef0f5;padding:2px 8px;border-top:1px solid #d5d9e3;border-bottom:1px solid #d5d9e3}
+.win .gut{color:#9aa2b5;display:inline-block;width:1.6em;user-select:none}
+.thonny .tgrid{display:grid;grid-template-columns:minmax(0,1fr) 180px}
+.thonny .vars{border-left:1px solid #d5d9e3}
+@media(max-width:600px){.thonny .tgrid{grid-template-columns:minmax(0,1fr)}.thonny .vars{border-left:0;border-top:1px solid #d5d9e3}}
+.vars table{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:13px}
+.vars th,.vars td{border-bottom:1px solid #e3e6ee;padding:3px 8px;text-align:left}
+.vars th{font-family:Inter,Arial,sans-serif;font-weight:600;font-size:12px;color:#556}
+.py-b{color:#900090}.py-s{color:#008000}.py-o{color:#0645ad}.py-e{color:#c00000}.py-p{color:#7a0000;font-weight:600}.py-c{color:#888}
+.curline{background:#fff1a8;display:inline-block;width:100%}
+.wins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:700px){.wins{grid-template-columns:minmax(0,1fr)}}
+.savedlg{position:absolute;right:12px;bottom:12px;background:#fff;border:1px solid #9aa3c0;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.25);padding:10px 12px;font-size:13px;color:#1b1f2a;z-index:6;width:230px}
+.savedlg .fld{border:1px solid #9aa3c0;border-radius:4px;padding:3px 6px;font-family:"JetBrains Mono",monospace;margin:4px 0 8px}
+.savedlg .sv{display:inline-block;background:#2f6fb3;color:#fff;border-radius:4px;padding:2px 12px}
+.map{display:grid;gap:8px}
+.map div{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:8px;align-items:center}
+.map span{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14.5px}
+.map span.py{background:light-dark(#e9f2fb,#10284a)}
+.map b.ar{color:var(--mag);text-align:center;font-size:20px}
+.scr{display:grid;grid-template-columns:90px minmax(0,1fr) 120px;grid-template-rows:auto 1fr;gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel);min-height:190px;font-size:12.5px}
+.scr .bar{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:#855cd6;color:#fff;border-radius:6px;padding:4px 8px;font-weight:600}
+.scr .bar .fl{margin-left:auto;background:#fff;border-radius:6px;padding:2px 6px;color:#2ea043}
+.scr .pal,.scr .area,.scr .stg{border-radius:8px;padding:6px;background:var(--soft)}
+.scr .stg{background:#fff;border:1px solid var(--line);color:#555;display:grid;place-items:center;text-align:center}
+@media(max-width:520px){.scr{grid-template-columns:70px minmax(0,1fr)}.scr .stg{grid-column:1/-1;min-height:70px}}
+.envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:600px){.envs{grid-template-columns:minmax(0,1fr)}}
+.envs div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.envs b{font-family:Rubik,Inter,Arial,sans-serif;font-size:17px;display:block}
+.envs span{font-size:14px;color:var(--mute)}
+.browser .tt{gap:8px}.browser .addr{background:#fff;border:1px solid #cdd3e0;border-radius:999px;padding:2px 12px;font-family:Inter,Arial,sans-serif;color:#333;flex:1}
+.runbtn{display:inline-block;background:#2ea043;color:#fff;border-radius:6px;padding:3px 12px;font-family:Inter,Arial,sans-serif;font-weight:600;font-size:13px}
+.cmp-t{border-collapse:collapse;width:100%;font-size:14.5px}
+.cmp-t th,.cmp-t td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.cmp-t th{background:var(--soft);font-family:Rubik,Inter,Arial,sans-serif}
+/* хмара асоціацій */
+.cloud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:18px;border-radius:16px;background:var(--soft)}
+.cloud .w{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:500;min-height:42px;transition:.25s}
+.cloud .w.big{font-size:20px}.cloud .w.mid{font-size:17px}.cloud .w.sm{font-size:15px}
+.cloud .w.sel{border-color:var(--mag);background:var(--mag-soft)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:700px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.cols3>div{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:90px}
+.cols3 h4{margin:0 0 8px;font-family:Rubik,Inter,Arial,sans-serif;font-size:16px}
+.cols3 .in{display:flex;flex-wrap:wrap;gap:6px}
+.cols3 .w{font-size:14px!important}
+.cols3 .w.sel::after{content:" ✓";color:var(--mag)}
+/* розбір ДЗ */
+.pass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+@media(max-width:760px){.pass{grid-template-columns:minmax(0,1fr)}}
+.langs{display:flex;flex-wrap:wrap;gap:8px}
+.langs button{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 14px;font-weight:600;min-height:44px}
+.langs button.sel{border-color:var(--navy);background:var(--navy);color:#fff}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;background:var(--panel)}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.reveal{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--panel)}
+.reveal summary{padding:10px 14px;cursor:pointer;font-weight:600;min-height:44px}
+.reveal p{padding:0 14px 12px;margin:0}
+/* REPL */
+.console{overflow-x:auto}
+.repl{background:#fff;color:#1b1f2a;border:1px solid #b8bfd0;border-radius:10px;font-family:"JetBrains Mono",monospace;font-size:14.5px;line-height:1.6;padding:10px 12px;max-height:340px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.repl .in-row{display:flex;gap:8px;align-items:center}
+.repl input{flex:1;border:0;outline:0;font:inherit;background:transparent;color:#1b1f2a;min-height:30px;font-size:16px}
+.goals2{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.goals2 li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--soft)}
+.goals2 li::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);flex:none}
+.goals2 li.ok{background:var(--ok-soft)}.goals2 li.ok::before{background:var(--ok);border-color:var(--ok)}
+.zone{cursor:pointer;outline-offset:-2px}
+.zone:hover{outline:2px dashed var(--pyb)}
+.zone.found{outline:3px solid #2ea043}
+.zone.miss{outline:3px solid #d1242f}
+.taskline{font-weight:600;font-size:17px;margin:8px 0}
+/* ---- урок 3 ---- */
+.io{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:640px){.io{grid-template-columns:minmax(0,1fr)}}
+.io .codebox .ln,.io .console .ln{display:block;min-height:1.6em}
+.console .sp{background:var(--yel);color:#10183a;border-radius:3px;padding:0 1px}
+.vars-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:14px 0 4px}
+.vb{position:relative;width:130px;text-align:center}
+.vb .lid{font-family:"JetBrains Mono",monospace;font-weight:600;background:var(--navy);color:#fff;border-radius:8px 8px 0 0;padding:4px 8px;font-size:15px}
+.vb .body{height:74px;border:3px solid var(--navy);border-top:0;border-radius:0 0 12px 12px;background:light-dark(#fff8e1,#2a2410);display:grid;place-items:center;position:relative;overflow:hidden}
+.vb .val{font-family:"JetBrains Mono",monospace;font-size:18px;font-weight:600;background:#fff;color:#10183a;border:2px solid var(--line);border-radius:8px;padding:4px 10px;position:absolute}
+.vb .type{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
+.drop.b{transform:translateY(-70px);opacity:0;transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.drop.b.on{transform:none;opacity:1}
+.val.out{animation:flyout .7s forwards}
+@keyframes flyout{to{transform:translate(90px,-80px) rotate(25deg);opacity:0}}
+.sbv{display:inline-block;background:#ff8c1a;color:#fff;font-weight:600;border-radius:6px;padding:8px 12px;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sbv i{font-style:normal;background:#fff;color:#333;border-radius:10px;padding:0 8px;margin:0 3px;font-weight:500}
+.names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:640px){.names{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.names div{border-radius:10px;padding:8px 10px;font-size:14px;border:2px solid var(--line)}
+.names div code{font-size:16px;font-weight:600;display:block}
+.names .y{border-color:var(--ok);background:var(--ok-soft)}.names .n{border-color:var(--bad);background:var(--bad-soft)}
+.typed-in{color:#0645ad;font-weight:600}
+/* вправи */
+.pred{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:12px;border:2px solid var(--line);margin-bottom:10px}
+@media(max-width:600px){.pred{grid-template-columns:minmax(0,1fr)}}
+.pred.good{border-color:var(--ok);background:var(--ok-soft)}.pred.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.pin{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px 10px;font-family:"JetBrains Mono",monospace;font-size:16px}
+.pfb{margin-top:6px;font-size:15px}
+.fill{padding:10px;border-radius:12px;border:2px solid var(--line);margin-bottom:10px}
+.fill.good{border-color:var(--ok);background:var(--ok-soft)}.fill.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fill .codebox{white-space:pre-wrap}
+.blank{font:inherit;font-family:"JetBrains Mono",monospace;font-size:15px;background:#fff8c2;color:#10183a;border:2px dashed var(--yel);border-radius:6px;padding:2px 6px;width:9.5em;max-width:100%}
+.fout{margin-top:6px;min-height:36px}
+.boxes{display:flex;flex-wrap:wrap;gap:12px}
+.vbox{display:flex;flex-direction:column;width:110px;border:3px solid var(--navy);border-radius:10px;overflow:hidden}
+.vbox .vname{background:var(--navy);color:#fff;font-family:"JetBrains Mono",monospace;font-weight:600;text-align:center;padding:3px}
+.vbox input{border:0;min-height:48px;text-align:center;font-size:17px;background:light-dark(#fff8e1,#2a2410);color:var(--ink)}
+.vbox.good{border-color:var(--ok)}.vbox.good .vname{background:var(--ok)}
+.vbox.wrong{border-color:var(--bad)}.vbox.wrong .vname{background:var(--bad)}
+/* ---- урок 4 ---- */
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:640px){.ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ops div{border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;background:var(--panel)}
+.ops code{display:block;font-size:24px;font-weight:700;color:var(--mag)}
+.ops span{font-size:13.5px;color:var(--mute)}
+.pile{font-family:Rubik,Inter,Arial,sans-serif;font-size:20px;text-align:center;margin-bottom:10px}
+.plates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.plates{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.plate{border:2px solid var(--line);border-radius:999px 999px 14px 14px;padding:8px 4px;text-align:center;background:var(--soft);min-height:84px}
+.plate small{display:block;font-size:12.5px;color:var(--mute)}
+.plate.rest{border-style:dashed;background:var(--mag-soft)}
+.cnd{display:inline-block;width:16px;height:16px;border-radius:50%;margin:2px;background:#e0115f;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+.cnd.c2{background:#ffab19}.cnd.c3{background:#4c97ff}.cnd.c4{background:#2ea043}.cnd.c5{background:#9966ff}
+.prio{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prio span{background:var(--soft);border-radius:10px;padding:6px 12px;font-weight:600}
+.prio b{color:var(--mag)}
+.evalc{font-family:"JetBrains Mono",monospace;font-size:clamp(18px,2.6vw,24px);line-height:1.8;background:var(--soft);border-radius:12px;padding:10px 16px}
+.evalc u{text-decoration:none;border-bottom:3px solid var(--mag)}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.calcgrid{grid-template-columns:minmax(0,1fr)}}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 20px 90px;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.calc code{font-size:17px}
+.calc.good{border-color:var(--ok);background:var(--ok-soft)}.calc.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.spec{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start;justify-content:center;font-family:"JetBrains Mono",monospace;font-size:clamp(20px,3vw,30px);margin:6px 0 4px}
+.spec span{display:flex;flex-direction:column;align-items:center;padding:4px 6px;border-radius:8px}
+.spec small{font-family:Inter,Arial,sans-serif;font-size:12.5px;color:var(--mute);max-width:120px;text-align:center}
+.ruler{color:var(--mute)}
+.tcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:700px){.tcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tcard{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.tcard b{font-family:"JetBrains Mono",monospace;font-size:22px;color:var(--pyb);display:block}
+.tcard span{font-size:14px;color:var(--mute);display:block}
+.tcard code{display:block;margin-top:6px;font-size:15px}
+.console .ln{display:block;min-height:1.6em}
+/* ---- урок 5 ---- */
+.flow{width:100%;height:auto;max-width:620px;display:block;margin:0 auto}
+.flow .shp{fill:var(--panel);stroke:var(--mute);stroke-width:2;transition:.4s}
+.flow .ln2{fill:none;stroke:var(--mute);stroke-width:2.5;transition:.4s}
+.flow text{fill:var(--ink);font-family:Inter,Arial,sans-serif;font-size:14px}
+.flow .lbl{font-weight:700;fill:var(--mute)}
+.flow .path.shp{fill:var(--mag-soft);stroke:var(--mag);stroke-width:3}
+.flow .path.ln2{stroke:var(--mag);stroke-width:4}
+.sif{display:inline-block;background:#ffab19;color:#4a3000;border-radius:8px;padding:6px 10px 8px;font-weight:600;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sif .cond{display:inline-block;background:#5cb1d6;color:#fff;border-radius:12px;padding:2px 10px;margin:0 4px}
+.sif .slot{margin:6px 0 6px 16px;background:var(--bg);border-radius:6px;padding:4px}
+.sif .slot span{display:inline-block;background:#9966ff;color:#fff;border-radius:6px;padding:4px 10px}
+.chainbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:56px;padding:10px;border:2px dashed var(--line);border-radius:14px}
+.chainbox .link{background:var(--navy);color:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:15px}
+.chainbox .ar{color:var(--mag)}
+.cv{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--mag);min-height:1.6em;margin-top:6px}
+.ind{background:rgba(255,212,59,.25);border-radius:3px}
+.logic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.logic{grid-template-columns:minmax(0,1fr)}}
+.logic div{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.logic b{font-family:"JetBrains Mono",monospace;font-size:22px;color:var(--pyb);display:block}
+.logic span{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+.logic code{display:block;font-size:13.5px;line-height:1.7}
+.errs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.errs{grid-template-columns:minmax(0,1fr)}}
+.errs .codebox{white-space:pre}
+/* ---- урок 6 ---- */
+.sdef{display:inline-block;background:#ff6680;color:#fff;border-radius:14px 14px 6px 6px;padding:8px 12px;font-weight:600;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sdef .slot{margin:6px 0 2px 14px;background:var(--bg);border-radius:6px;padding:4px}
+.sdef .slot span{display:inline-block;background:#9966ff;color:#fff;border-radius:6px;padding:4px 10px}
+.scall{display:inline-block;background:#ff6680;color:#fff;border-radius:6px;padding:6px 12px;font-weight:600;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.srep{display:inline-block;background:#5cb1d6;color:#fff;border-radius:999px;padding:4px 14px;font-weight:600;font-size:14px}
+.chipc{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:15px}
+.ttab tr.good td{background:var(--ok-soft)}.ttab tr.wrong td{background:var(--bad-soft)}
+.recap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.recap{grid-template-columns:minmax(0,1fr)}}
+.recap a{display:block;border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit;background:var(--panel)}
+.recap a:hover{border-color:var(--mag)}
+.recap b{font-family:Rubik,Inter,Arial,sans-serif;display:block;color:var(--pyb)}
+.recap span{font-size:14px;color:var(--mute)}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Інформатика · 7 клас · <b>Алгоритми та програми</b></div>
+    <label class="sr" for="lessonSel" style="position:absolute;left:-9999px">Урок</label>
+    <select id="lessonSel" class="tbtn" aria-label="Перейти до уроку"></select>
+    <button class="tbtn" id="btnRestart" type="button">Урок з початку</button>
+  </div>
+  <nav class="steps" id="stepsNav" aria-label="Етапи уроку"></nav>
+</header>
+
+<main>
+<!-- 1. ВІТАННЯ -->
+<section class="stage" id="st-vitannia">
+  <div class="hero">
+    <div>
+      <div class="kicker">Урок 6 · Алгоритми та програми</div>
+      <h1>Підпрограми: власні функції в Python</h1>
+      <p class="lead">Привіт! Це останній урок розділу. Сьогодні ти навчишся створювати власні команди — функції. Пиши код один раз і використовуй його скільки завгодно, передавай функціям дані й отримуй від них результати. А наприкінці підбиваємо підсумки розділу й готуємося до практичної роботи.</p>
+      <div class="row"><button class="btn pri" data-go="1" type="button">Почати урок</button></div>
+    </div>
+    <svg viewBox="0 0 520 320" role="img" aria-label="Функція як машина: аргумент на вході, результат на виході">
+      <rect x="170" y="70" width="180" height="120" rx="18" fill="#0b1f4b"/>
+      <text x="260" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="#ffd43b">def square(x):</text>
+      <text x="260" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="#e8ecff">return x * x</text>
+      <circle cx="200" cy="175" r="6" fill="#43d18d"/><circle cx="222" cy="175" r="6" fill="#ffd43b"/><circle cx="244" cy="175" r="6" fill="#ff6b6b"/>
+      <rect x="20" y="105" width="110" height="50" rx="12" fill="#fde6ef" stroke="#e0115f" stroke-width="2"/><text x="75" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#10183a">5</text>
+      <text x="75" y="95" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" fill="#55608a">аргумент</text>
+      <path d="M132 130 H166" stroke="#e0115f" stroke-width="4"/><path d="M158 121 L168 130 L158 139" fill="none" stroke="#e0115f" stroke-width="4"/>
+      <rect x="390" y="105" width="110" height="50" rx="12" fill="#e3f6ec" stroke="#2ea043" stroke-width="2"/><text x="445" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#10183a">25</text>
+      <text x="445" y="95" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" fill="#55608a">результат</text>
+      <path d="M352 130 H386" stroke="#2ea043" stroke-width="4"/><path d="M378 121 L388 130 L378 139" fill="none" stroke="#2ea043" stroke-width="4"/>
+      <rect x="170" y="215" width="88" height="34" rx="8" fill="#ff6680"/><text x="214" y="237" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#fff">Мої блоки</text>
+      <text x="270" y="237" font-family="Inter, Arial, sans-serif" font-size="13" fill="#55608a">→ функції Python</text>
+      <rect x="10" y="288" width="500" height="24" rx="8" fill="#eef2fb"/><text x="260" y="305" text-anchor="middle" font-family="Rubik, Arial, sans-serif" font-weight="600" font-size="13" fill="#0b1f4b">def · параметри · аргументи · return</text>
+    </svg>
+  </div>
+  <div class="panel">
+    <h3>Після цього уроку ти зможеш</h3>
+    <ul class="goals">
+      <li>пояснити, що таке підпрограма, і відрізнити процедуру від функції;</li>
+      <li>створювати функції за допомогою def і викликати їх;</li>
+      <li>передавати функціям аргументи через параметри;</li>
+      <li>повертати результат за допомогою return і відрізняти return від print;</li>
+      <li>розрізняти локальні та глобальні змінні.</li>
+    </ul>
+    <h3 style="margin-top:14px">План уроку (≈ 45 хв)</h3>
+    <div class="plan" id="planList"></div>
+    <p style="margin-top:12px;color:var(--mute);font-size:14px">Можеш вільно переходити між етапами вгорі. Твій прогрес запам’ятовується в цьому браузері.</p>
+  </div>
+  <div class="nav-bottom"><span></span><button class="btn pri" data-go="1" type="button">Далі: розбір домашнього завдання →</button></div>
+</section>
+
+<!-- 2. РОЗБІР ДЗ -->
+<section class="stage" id="st-rozbir">
+  <div class="kicker">Розбір домашнього завдання</div>
+  <h2>Перевір свій «Квиток у кіно»</h2>
+  <p class="lead">Встав код своєї програми (або залиш еталон) і натисни «Перевірити межі». Програму буде запущено шість разів — для віку 5, 6, 17, 18, 59 і 60.</p>
+  <div class="panel">
+    <textarea class="ed" id="hwCode" spellcheck="false" autocapitalize="off" aria-label="Код програми" rows="10"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="hwRun">Перевірити межі</button><span id="hwSt" style="color:var(--mute);font-size:14px"></span></div>
+    <div id="hwOut" style="margin-top:10px"></div>
+    <p id="hwFb" style="margin-top:8px"></p>
+  </div>
+  <div class="panel">
+    <h3>Типові помилки. Знайдеш, що не так?</h3>
+    <details class="reveal"><summary><code>elif age &lt; 17:</code></summary><p>17-річний заплатить 150 грн замість 80. Межу «до 17 включно» записують як <code>age &lt;= 17</code>.</p></details>
+    <details class="reveal"><summary>Три окремі <code>if</code> замість <code>if – elif</code></summary><p>Окремі if перевіряються всі, тож може спрацювати кілька гілок. Наприклад, для 3-річної дитини спрацюють і <code>if age &lt; 6</code>, і окремий <code>if age &lt;= 17</code> — і ціна зміниться з 0 на 80. З elif виконується лише перша істинна гілка.</p></details>
+    <details class="reveal"><summary><code>if age &gt;= 60:</code> стоїть після <code>else</code></summary><p>Після else нові гілки не додають: кожна elif-гілка має стояти до else.</p></details>
+    <details class="reveal"><summary><code>age = input("Скільки вам років? ")</code></summary><p>Немає int() — порівняння тексту з числом спричинить TypeError.</p></details>
+    <h3 style="margin-top:14px">Контрольні запитання</h3>
+    <details class="reveal"><summary>Чим if – elif відрізняється від кількох окремих if?</summary><p>У ланцюжку if – elif виконується лише перша гілка з істинною умовою. Окремі if перевіряються всі.</p></details>
+    <details class="reveal"><summary>Навіщо перевіряти межові значення (6, 17, 18, 60)?</summary><p>Саме на межах найчастіше помиляються з &lt; і &lt;=.</p></details>
+    <details class="reveal"><summary>Що виведе програма для 17 і 18 років?</summary><p>17 → 80 грн, 18 → 150 грн.</p></details>
+  </div>
+  <div class="nav-bottom"><button class="btn" data-go="0" type="button">← Назад</button><button class="btn pri" data-go="2" type="button">Далі: розминка →</button></div>
+</section>
+
+<!-- 3. АКТУАЛІЗАЦІЯ -->
+<section class="stage" id="st-aktual">
+  <div class="kicker">Актуалізація · Бліц-опитування</div>
+  <h2>Так чи ні?</h2>
+  <p class="lead">Шість швидких тверджень про те, що ти вже знаєш, і одне — про те, що буде сьогодні.</p>
+  <div class="panel" id="blitz"></div>
+  <div class="panel" id="blitzAfter" style="display:none">
+    <h3>Проблемне запитання</h3>
+    <p>Ти вже користуєшся готовими функціями: print(), input(), int(), round(). А чи можна створити <b>власну</b> функцію, наприклад ticket_price(age), яка повертає ціну квитка за віком?</p>
+    <button class="btn" id="blReveal" type="button">Перевірити свою думку</button>
+    <p id="blAns" style="display:none;margin-top:10px" class="soft">Так! Як «Мої блоки» у Scratch, у Python можна створювати власні функції — підпрограми. Наприкінці теорії ти побачиш свій «Квиток у кіно», переписаний із функцією.</p>
+  </div>
+  <div class="nav-bottom"><button class="btn" data-go="1" type="button">← Назад</button><button class="btn pri" data-go="3" type="button">Далі: теорія →</button></div>
+</section>
+
+<!-- 4. ТЕОРІЯ -->
+<section class="stage" id="st-teoria">
+  <div class="kicker">Теорія · анімоване пояснення</div>
+  <h2>Підпрограми: def, аргументи, return</h2>
+  <p style="color:var(--mute)">Кожен крок показується поступово. Читай текст у жовтому рядку внизу або увімкни озвучку. Будь-який крок можна повторити.</p>
+  <div id="mainPlayer"></div>
+  <div class="nav-bottom"><button class="btn" data-go="2" type="button">← Назад</button><button class="btn pri" data-go="4" type="button">Далі: перевір себе →</button></div>
+</section>
+
+<!-- 5. ТЕСТИ -->
+<section class="stage" id="st-testy">
+  <div class="kicker">Перевірка розуміння</div>
+  <h2>Тест із поверненням до теорії</h2>
+  <p style="color:var(--mute)">Різні типи завдань: впиши відповідь, доповни код, знайди рядок з помилкою, упорядкуй рядки. Якщо помилишся, переглянь потрібний крок теорії і спробуй ще раз.</p>
+  <div class="panel" id="quiz"></div>
+  <div class="nav-bottom"><button class="btn" data-go="3" type="button">← Назад</button><button class="btn pri" data-go="5" type="button">Далі: закріплення →</button></div>
+</section>
+
+<!-- 6. ЗАКРІПЛЕННЯ -->
+<section class="stage" id="st-vpravy">
+  <div class="kicker">Закріплення</div>
+  <h2>Інтерактивні вправи</h2>
+  <p style="color:var(--mute)">У вправах 2–5 працює справжній Python. Перевірка сама викликає твою функцію з різними аргументами й порівнює результат. Вправа 5 — із зірочкою.</p>
+  <div id="exercises"></div>
+  <div class="nav-bottom"><button class="btn" data-go="4" type="button">← Назад</button><button class="btn pri" data-go="6" type="button">Далі: підсумок і ДЗ →</button></div>
+</section>
+
+<!-- 7. ПІДСУМОК РОЗДІЛУ І ДЗ -->
+<section class="stage" id="st-dz">
+  <div class="kicker">Підсумок розділу, домашнє завдання і підготовка до практичної роботи</div>
+  <h2>Опорний конспект і завдання</h2>
+  <div class="konspekt" id="konspekt">
+    <div class="kh">Опорний конспект · Урок 6</div>
+    <div class="kgrid">
+      <div class="kc"><h4>Підпрограма (функція)</h4><p>Іменована частина програми, яку можна викликати багато разів. Вбудовані: print(), input(), int()… Власні створюють через <code>def</code>.</p></div>
+      <div class="kc"><h4>Визначення і виклик</h4><div class="codebox" style="font-size:13.5px">def hello():
+    print("Привіт!")
+
+hello()   # виклик</div><p style="margin-top:6px">Спочатку визначення, потім виклик. Без виклику функція не працює.</p></div>
+      <div class="kc"><h4>Параметри й аргументи</h4><p><code>def greet(name):</code> — name — параметр. <code>greet("Оля")</code> — "Оля" — аргумент. Кілька параметрів — через кому, аргументи передаються за порядком.</p></div>
+      <div class="kc"><h4>return</h4><p><code>def square(x): return x * x</code> → <code>y = square(5)</code> → 25. return повертає результат і завершує функцію. Без return функція повертає <code>None</code>.</p></div>
+      <div class="kc"><h4>Процедури та функції</h4><p><b>Процедура</b> виконує дії й нічого не повертає (результат — None). <b>Функція</b> обчислює й повертає результат через <code>return</code>. Обидві створюють через <code>def</code>.</p></div>
+      <div class="kc"><h4>Локальні та глобальні змінні</h4><p><b>Локальна</b> — створена у функції, існує лише під час її роботи. <b>Глобальна</b> — створена в основній програмі; функція може її читати. Присвоєння у функції створює нову локальну змінну. Краще: параметри + return, а не <code>global</code>.</p><p>Структура програми: 1) функції → 2) основна програма.</p></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="btnCopyK" type="button">Скопіювати конспект</button><button class="btn" id="btnPrintK" type="button">Надрукувати конспект</button></div>
+
+  <div class="panel" style="border-color:var(--pyb)">
+    <h3>Підсумок розділу «Алгоритми та програми. Частина 1»</h3>
+    <p>За шість уроків ти пройшов шлях від блоків Scratch до власних функцій на Python. Натисни на урок, щоб повторити його.</p>
+    <div class="recap">
+      <a href="urok-1.html"><b>Урок 1</b><span>Програма, мови програмування, компілятор та інтерпретатор</span></a>
+      <a href="urok-2.html"><b>Урок 2</b><span>IDLE, Thonny, pythonny.pp.ua; Shell і режим програми; читання помилок</span></a>
+      <a href="urok-3.html"><b>Урок 3</b><span>print(), sep, end; змінні, присвоювання; input()</span></a>
+      <a href="urok-4.html"><b>Урок 4</b><span>Типи даних; + − * / // % **; int(), float(); f-рядки й формати</span></a>
+      <a href="urok-5.html"><b>Урок 5</b><span>Порівняння, bool; if, else, elif; and, or, not</span></a>
+      <a href="urok-6.html"><b>Урок 6</b><span>Функції: def, параметри, аргументи, return</span></a>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Домашнє завдання</h3>
+    <p><b>1. Теорія.</b> Повтори конспекти уроків 3–6. Познач у списку нижче, що ти вже вмієш. Якщо щось не вдається, повернись до відповідного уроку.</p>
+    <p><b>2. Практика: «Квиток у кіно 2.0».</b> Перероби свою програму так, щоб ціну обчислювала функція <code>ticket_price(age)</code>, яка <b>повертає</b> ціну. Основна програма запитує вік і виводить: <code>Ціна квитка: 80 грн</code>.</p>
+    <p><b>3. Для допитливих.</b> Додай функцію <code>total(age, count)</code>, яка повертає вартість кількох квитків, використовуючи <code>ticket_price</code>. Наприклад, <code>total(12, 3)</code> → 240.</p>
+    <p style="margin-top:10px"><b>Критерії:</b> функцію визначено до виклику; вона використовує <code>return</code>, а не <code>print</code>; програма правильно працює для віку 5, 6, 17, 18, 59 і 60.</p>
+  </div>
+
+  <div class="panel" style="border:2px solid var(--mag)">
+    <h3>Готуємося до підсумкової практичної роботи</h3>
+    <p>На наступному уроці — підсумкова практична робота за розділом. На початку ти вкажеш прізвище, ім’я і клас, виконаєш завдання різних типів (тести, передбачення результату, програми на Python з автоперевіркою) і надішлеш результат учителю. Кількість спроб не обмежена, але кожну спробу буде зафіксовано.</p>
+    <h4 style="margin:12px 0 6px;font-family:Rubik,Inter,Arial,sans-serif">Перевір себе: я вмію… <span id="readyCnt" style="color:var(--mag)"></span></h4>
+    <div class="chk" id="readyList">
+      <label><input type="checkbox">пояснити, що таке програма, компілятор та інтерпретатор</label>
+      <label><input type="checkbox">створити, зберегти й запустити програму та прочитати повідомлення про помилку</label>
+      <label><input type="checkbox">виводити дані з print(), sep, end і f-рядками</label>
+      <label><input type="checkbox">створювати змінні й отримувати дані через input() з перетворенням int() / float()</label>
+      <label><input type="checkbox">виконувати обчислення, зокрема з // і %</label>
+      <label><input type="checkbox">писати розгалуження if / elif / else з умовами and, or</label>
+      <label><input type="checkbox">створювати процедури й функції з параметрами та return, розрізняти локальні й глобальні змінні</label>
+    </div>
+  </div>
+
+  <div class="panel" id="finish" style="border:2px solid var(--mag)">
+    <h2>Урок завершено!</h2>
+    <div class="stat" id="stats"></div>
+    <div class="row">
+      <button class="btn" id="btnRestart2" type="button">Пройти урок ще раз</button>
+      <a class="btn blue" href="../../index.html#s-7--python" style="text-decoration:none;display:inline-grid;place-items:center">До меню розділу</a>
+      <a class="btn" href="urok-5.html" style="text-decoration:none;display:inline-grid;place-items:center">← Попередній урок</a>
+      <a class="btn pri" id="nextLesson" href="praktychna.html" style="text-decoration:none;display:inline-grid;place-items:center">До практичної роботи →</a>
+    </div>
+  </div>
+  <div class="nav-bottom"><button class="btn" data-go="5" type="button">← Назад</button><button class="btn" data-go="0" type="button">На початок уроку</button></div>
+</section>
+
+</main>
+
+<!-- модальне вікно теорії -->
+<div class="modal" id="thModal" role="dialog" aria-modal="true" aria-label="Повторення теорії">
+  <div class="modal-box">
+    <div class="modal-top"><b>Повторюємо теорію</b><button class="btn pri" id="thClose" type="button">Повернутися до питання</button></div>
+    <div id="modalPlayer"></div>
+  </div>
+</div>
+<div class="dlg" id="dlg"><div><h3>Почати урок з початку?</h3><p>Твій прогрес у цьому уроці буде скинуто.</p><div class="row"><button class="btn pri" id="dlgYes" type="button">Так, почати знову</button><button class="btn" id="dlgNo" type="button">Скасувати</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- ======== КРОКИ ТЕОРІЇ (шаблони) ======== -->
+<template id="ts0">
+<div class="b" data-b="1"><div class="codebox"><span class="ln"><span data-h="1"><span class="k">print</span>(<span class="s">"**********"</span>)</span></span><span class="ln"><span data-h="1"><span class="k">print</span>(<span class="s">"*  Привіт!  *"</span>)</span></span><span class="ln"><span data-h="1"><span class="k">print</span>(<span class="s">"**********"</span>)</span></span><span class="ln"><span class="k">print</span>(<span class="s">"Друга частина"</span>)</span><span class="ln"><span data-h="1"><span class="k">print</span>(<span class="s">"**********"</span>)</span></span><span class="ln"><span data-h="1"><span class="k">print</span>(<span class="s">"*  Привіт!  *"</span>)</span></span><span class="ln"><span data-h="1"><span class="k">print</span>(<span class="s">"**********"</span>)</span></span></div></div><div class="grid2 b" data-b="2" style="margin-top:12px;align-items:center"><div><div class="caption-tag">Scratch · Мої блоки</div><div class="sdef">визначити <b>рамка</b><div class="slot"><span>говорити ********</span></div></div><div style="margin-top:8px"><span class="scall">рамка</span> <span class="scall">рамка</span></div></div><div class="def" style="margin-top:0"><b>Підпрограма</b> — іменована частина програми, яку можна викликати багато разів. У Python підпрограми називають <b>функціями</b>.</div></div><div class="b" data-b="4" style="margin-top:12px"><div class="caption-tag">Вбудовані функції, які ти вже знаєш</div><div class="row"><code class="chipc">print()</code><code class="chipc">input()</code><code class="chipc">int()</code><code class="chipc">float()</code><code class="chipc">round()</code><code class="chipc">type()</code><code class="chipc">abs()</code></div></div>
+</template>
+<template id="ts1">
+<div class="spec b" data-b="1"><span style="background:var(--mag-soft)">def<small>службове слово</small></span><span>hello<small>ім’я функції</small></span><span>()<small>дужки</small></span><span>:<small>двокрапка</small></span></div><div class="io b" data-b="2" style="margin-top:10px"><div><div class="caption-tag">Програма</div><div class="codebox"><span class="ln"><span class="k">def</span> hello():</span><span class="ln"><span class="ind" data-h="2">    </span><span class="k">print</span>(<span class="s">"Привіт!"</span>)</span><span class="ln"><span class="ind" data-h="2">    </span><span class="k">print</span>(<span class="s">"Я — функція"</span>)</span></div></div><div><div class="caption-tag">Результат</div><div class="console" style="min-height:60px"><span class="b" data-b="3" style="color:#7f8bb5">(нічого — функцію лише визначено)</span></div></div></div>
+</template>
+<template id="ts2">
+<div class="io"><div><div class="caption-tag">Програма</div><div class="codebox"><span class="ln"><span class="k">def</span> hello():</span><span class="ln"><span class="ind">    </span><span class="k">print</span>(<span class="s">"Привіт!"</span>)</span><span class="ln"><span class="ind">    </span><span class="k">print</span>(<span class="s">"Я — функція"</span>)</span><span class="ln">&nbsp;</span><span class="ln">hello()   <span class="c"># виклик 1</span></span><span class="ln">hello()   <span class="c"># виклик 2</span></span></div></div><div><div class="caption-tag">Результат</div><div class="console out" style="min-height:100px"></div></div></div><div class="b" data-b="4" style="margin-top:10px"><div class="io"><div><div class="caption-tag">Виклик до визначення</div><div class="codebox"><span class="ln">hi()</span><span class="ln">def hi():</span><span class="ln">    <span class="k">print</span>(<span class="s">"Привіт"</span>)</span></div></div><div><div class="caption-tag">Результат</div><div class="console"><span class="ln"><span class="e">NameError: name 'hi' is not defined</span></span></div></div></div></div>
+</template>
+<template id="ts3">
+<div class="io"><div><div class="caption-tag">Програма</div><div class="codebox"><span class="ln"><span class="k">def</span> greet(<span data-h="1">name</span>):</span><span class="ln"><span class="ind">    </span><span class="k">print</span>(f<span class="s">"Привіт, {name}!"</span>)</span><span class="ln">&nbsp;</span><span class="ln">greet(<span class="s">"Оля"</span>)</span><span class="ln">greet(<span class="s">"Тарас"</span>)</span></div></div><div><div class="caption-tag">Результат</div><div class="console out" style="min-height:60px"></div><div class="vars-row" style="margin-top:10px"><div class="vb"><div class="lid">name</div><div class="body"><span class="val drop b pv" data-b="2">"Оля"</span></div><span class="type">параметр</span></div></div></div></div><div class="grid2 b" data-b="4" style="margin-top:10px"><div class="soft"><b>Параметр</b> — змінна в заголовку функції: <code>def greet(name)</code></div><div class="soft" style="background:var(--mag-soft)"><b>Аргумент</b> — значення під час виклику: <code>greet("Оля")</code></div></div>
+</template>
+<template id="ts4">
+<div class="b" data-b="1"><div class="codebox"><span class="ln"><span class="k">def</span> line(symbol, n):</span><span class="ln"><span class="ind">    </span><span class="k">print</span>(symbol * n)</span></div></div><div class="b" data-b="2" style="margin-top:10px"><div class="io"><div><div class="caption-tag">Виклики</div><div class="codebox"><span class="ln">line(<span class="s">"*"</span>, 10)</span><span class="ln">line(<span class="s">"-"</span>, 5)</span></div></div><div><div class="caption-tag">Результат</div><div class="console"><span class="ln">**********</span><span class="ln">-----</span></div></div></div></div><div class="evalc b" data-b="3" style="margin-top:10px">line(<u>"*"</u>, <u>10</u>)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓&nbsp;&nbsp;&nbsp;&nbsp;↓<br>symbol&nbsp;&nbsp;n</div>
+</template>
+<template id="ts5">
+<div class="io"><div><div class="caption-tag">Програма</div><div class="codebox"><span class="ln"><span class="k">def</span> square(x):</span><span class="ln"><span class="ind">    </span><span data-h="1" style="font-weight:700"><span class="k">return</span></span> x * x</span><span class="ln">&nbsp;</span><span class="ln">y = square(5)</span><span class="ln"><span class="k">print</span>(y)</span><span class="ln"><span class="k">print</span>(square(3) + 1)</span></div></div><div><div class="caption-tag">Результат</div><div class="console out" style="min-height:60px"></div><div class="vars-row b" data-b="2" style="margin-top:10px"><div class="vb"><div class="lid">x</div><div class="body"><span class="val drop b " data-b="2">5</span></div><span class=type>параметр</span></div><div class="vb"><div class="lid">y</div><div class="body"><span class="val drop b " data-b="2">25</span></div></div></div></div></div><div class="b" data-b="4" style="margin-top:10px"><span class="caption-tag">Scratch: блок-репортер теж повертає значення</span> <span class="srep">відповідь</span></div>
+</template>
+<template id="ts6">
+<div class="grid2"><div class="b" data-b="1"><div class="caption-tag">Друкує</div><div class="codebox"><span class="ln"><span class="k">def</span> show(x):</span><span class="ln"><span class="ind">    </span><span class="k">print</span>(x * 2)</span></div></div><div class="b" data-b="1"><div class="caption-tag">Повертає</div><div class="codebox"><span class="ln"><span class="k">def</span> double(x):</span><span class="ln"><span class="ind">    </span><span class="k">return</span> x * 2</span></div></div><div class="b" data-b="2"><div class="codebox" style="margin-top:8px">a = show(5)</div><div class="console" style="margin-top:6px">10</div><div class="vars-row"><div class="vb"><div class="lid">a</div><div class="body"><span class="val drop b " data-b="2">None</span></div><span class=type>нічого!</span></div></div></div><div class="b" data-b="3"><div class="codebox" style="margin-top:8px">b = double(5)</div><div class="console" style="margin-top:6px;color:#7f8bb5">(нічого не виведено)</div><div class="vars-row"><div class="vb"><div class="lid">b</div><div class="body"><span class="val drop b " data-b="3">10</span></div></div></div></div></div><div class="grid2 b" data-b="4" style="margin-top:12px"><div class="soft"><b>Процедура</b><br>виконує дії, нічого не повертає (результат — None)</div><div class="soft" style="background:var(--mag-soft)"><b>Функція</b><br>обчислює й повертає результат через <code>return</code></div></div><div class="def b" data-b="5">Результат потрібен для обчислень — <b>функція з return</b>. Треба лише показати чи виконати дію — <b>процедура</b>.</div>
+</template>
+<template id="ts7">
+<div class="b" data-b="1"><div class="io"><div><div class="caption-tag">Програма</div><div class="codebox"><span class="ln">def is_even(n):</span><span class="ln">    return n % 2 == 0</span><span class="ln">&nbsp;</span><span class="ln"><span class="k">print</span>(is_even(4))</span><span class="ln"><span class="k">print</span>(is_even(7))</span></div></div><div><div class="caption-tag">Результат</div><div class="console"><span class="ln">True</span><span class="ln">False</span></div></div></div></div><div class="b" data-b="2" style="margin-top:10px"><div class="io"><div><div class="caption-tag">Програма</div><div class="codebox"><span class="ln">def max2(a, b):</span><span class="ln">    if a &gt; b:</span><span class="ln">        return a</span><span class="ln">    else:</span><span class="ln">        return b</span><span class="ln">&nbsp;</span><span class="ln"><span class="k">print</span>(max2(3, 7))</span></div></div><div><div class="caption-tag">Результат</div><div class="console"><span class="ln">7</span></div></div></div></div><div class="def b" data-b="3"><b>return</b> одразу завершує роботу функції й повертає значення туди, звідки її викликали.</div>
+</template>
+<template id="ts8">
+<div class="ops" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="b" data-b="1"><code>1×</code><span>пишемо один раз — викликаємо багато разів</span></div><div class="b" data-b="2"><code>✓</code><span>програму легше читати й виправляти</span></div><div class="b" data-b="3"><code>⊞</code><span>велика задача → маленькі функції</span></div></div>
+</template>
+<template id="ts9">
+<div class="b" data-b="1"><div class="io"><div><div class="caption-tag">Локальна змінна</div><div class="codebox"><span class="ln">def f():</span><span class="ln">    x = 5   # локальна</span><span class="ln">f()</span><span class="ln"><span class="k">print</span>(x)</span></div></div><div><div class="caption-tag">Результат</div><div class="console"><span class="ln"><span class="e">NameError: name 'x' is not defined</span></span></div></div></div></div><div class="b" data-b="2" style="margin-top:10px"><div class="io"><div><div class="caption-tag">Глобальна змінна</div><div class="codebox"><span class="ln">score = 100   # глобальна</span><span class="ln">def show_score():</span><span class="ln">    <span class="k">print</span>(score)</span><span class="ln">show_score()</span></div></div><div><div class="caption-tag">Результат</div><div class="console"><span class="ln">100</span></div></div></div></div><div class="b" data-b="3" style="margin-top:10px"><div class="io"><div><div class="caption-tag">Однакові імена</div><div class="codebox"><span class="ln">x = 10</span><span class="ln">def change():</span><span class="ln">    x = 5</span><span class="ln">    <span class="k">print</span>(x)</span><span class="ln">change()</span><span class="ln"><span class="k">print</span>(x)</span></div></div><div><div class="caption-tag">Результат</div><div class="console"><span class="ln">5</span><span class="ln">10</span></div></div></div><div class="vars-row"><div class="vb"><div class="lid">x</div><div class="body"><span class="val">10</span></div><span class="type">глобальна</span></div><div class="vb" style="outline:3px dashed var(--mag);outline-offset:4px;border-radius:12px"><div class="lid">x</div><div class="body"><span class="val">5</span></div><span class="type">локальна, у change()</span></div></div></div><div class="def b" data-b="4"><b>global x</b> усередині функції дозволяє змінити глобальну змінну. Але краще передавати дані через <b>параметри</b> й повертати через <b>return</b>.</div>
+</template>
+<template id="ts10">
+<div class="io"><div><div class="caption-tag">kvytok.py</div><div class="codebox"><span class="ln"><span class="k">def</span> ticket_price(age):</span><span class="ln"><span class="ind">    </span><span class="k">if</span> age &lt; 6:</span><span class="ln"><span class="ind">    </span><span class="ind">    </span><span class="k">return</span> 0</span><span class="ln"><span class="ind">    </span><span class="k">elif</span> age &lt;= 17:</span><span class="ln"><span class="ind">    </span><span class="ind">    </span><span class="k">return</span> 80</span><span class="ln"><span class="ind">    </span><span class="k">elif</span> age &gt;= 60:</span><span class="ln"><span class="ind">    </span><span class="ind">    </span><span class="k">return</span> 60</span><span class="ln"><span class="ind">    </span><span class="k">else</span>:</span><span class="ln"><span class="ind">    </span><span class="ind">    </span><span class="k">return</span> 150</span><span class="ln">&nbsp;</span><span class="ln">age = <span class="k">int</span>(<span class="k">input</span>(<span class="s">"Ваш вік: "</span>))</span><span class="ln"><span class="k">print</span>(f<span class="s">"Ціна квитка: {ticket_price(age)} грн"</span>)</span></div></div><div><div class="caption-tag">Оболонка</div><div class="console out" style="min-height:60px"></div><div class="grid2 b" data-b="4" style="margin-top:10px"><div class="soft"><b>1.</b> Функції</div><div class="soft" style="background:var(--mag-soft)"><b>2.</b> Основна програма</div></div></div></div>
+</template>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+{
+/* ================== ДАНІ ================== */
+const LESSON_KEY='inf7-alg1-u6';const CUR=6;
+const LESSONS=[
+ {n:1,t:'Програма. Мови програмування. Професії',d:'Що таке програма, які бувають мови, як комп’ютер їх розуміє',ready:true},
+ {n:2,t:'Середовища: IDLE, Thonny, pythonny.pp.ua',d:'Де писати, зберігати й запускати програми на Python',ready:true},
+ {n:3,t:'print(), змінні, присвоювання',d:'Виведення даних, змінні, введення з клавіатури',ready:true},
+ {n:4,t:'Арифметичні обчислення',d:'Типи даних, математичні операції, перетворення типів, форматований рядок',ready:true},
+ {n:5,t:'Розгалуження',d:'Порівняння, if, else, elif, логічні операції',ready:true},
+ {n:6,t:'Підпрограми',d:'Функції def, аргументи, повернення результату return',ready:true},
+ {n:'ПР',t:'Підсумкова практична робота',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna.html'}
+];
+const STAGES=[
+ {id:'vitannia',t:'Вітання',min:2},{id:'rozbir',t:'Розбір ДЗ',min:4},{id:'aktual',t:'Актуалізація',min:3},
+ {id:'teoria',t:'Теорія',min:16},{id:'testy',t:'Тести',min:8},{id:'vpravy',t:'Закріплення',min:9},{id:'dz',t:'Підсумок і ДЗ',min:3}
+];
+const setTxt=(st,sel,txt)=>{const e=st.querySelector(sel);if(e)e.textContent=txt};
+const lines=(st,run,skip=[])=>{st.querySelectorAll('.codebox .ln').forEach((l,k)=>{l.classList.toggle('run',run.includes(k));l.classList.toggle('skip',skip.includes(k))})};
+const THEORY=[
+ {t:'Навіщо потрібні підпрограми',caps:[
+  'Подивись на програму: однакові рядки повторюються тричі. Якщо треба щось змінити, доведеться правити кожну копію.',
+  'У Scratch для цього був розділ «Мої блоки». Ти створював власний блок один раз, а потім використовував його скільки завгодно.',
+  'Іменовану частину програми, яку можна викликати багато разів, називають підпрограмою. У Python підпрограми називають функціями.',
+  'Ти вже користуєшся функціями, які є в Python: print(), input(), int(), round(). Сьогодні навчишся створювати власні.']},
+ {t:'Створення функції: def',caps:[
+  'Функцію створюють службовим словом def, від англійського define — «визначити». Далі — ім’я функції, круглі дужки й двокрапка.',
+  'Тіло функції — команди, які вона виконує, — пишуть з відступом, як у if.',
+  'Важливо: коли Python читає визначення функції, він лише запам’ятовує її. Команди всередині поки не виконуються, тому на екрані нічого немає.']},
+ {t:'Виклик функції',fx:(st,b)=>{lines(st,b===1?[4]:b===2?[0,1,2]:b===3?[5,0,1,2]:[]);setTxt(st,'.out',b<2?'':b===2?'Привіт!\nЯ — функція':'Привіт!\nЯ — функція\nПривіт!\nЯ — функція')},caps:[
+  'Щоб функція спрацювала, її треба викликати: написати ім’я і круглі дужки — hello().',
+  'Python «перестрибує» до визначення функції, виконує її тіло й повертається туди, звідки був виклик.',
+  'Другий виклик — і функція виконується ще раз. Код написали один раз, а використали двічі.',
+  'Функцію треба визначити до того, як її викликають. Інакше Python не знатиме такого імені — буде NameError.']},
+ {t:'Параметри та аргументи',fx:(st,b)=>{setTxt(st,'.pv',b>=3?'"Тарас"':'"Оля"');lines(st,b===2?[3,0,1]:b===3?[4,0,1]:[]);setTxt(st,'.out',b<2?'':b===2?'Привіт, Оля!':'Привіт, Оля!\nПривіт, Тарас!')},caps:[
+  'Функції можна передавати дані. У дужках після імені пишуть параметр — змінну, яка отримає значення під час виклику.',
+  'Виклик greet("Оля"): значення "Оля" потрапляє в параметр name, і функція вітається з Олею.',
+  'Виклик greet("Тарас") — та сама функція вітається вже з Тарасом.',
+  'Запам’ятай: параметр — змінна в заголовку функції, а аргумент — конкретне значення, яке передають під час виклику.']},
+ {t:'Кілька параметрів',caps:[
+  'Параметрів може бути кілька. Їх записують через кому. Функція line малює лінію із символу symbol завдовжки n.',
+  'line("*", 10) виводить десять зірочок, а line("-", 5) — п’ять рисок.',
+  'Аргументи передаються за порядком: перший — у перший параметр, другий — у другий. Переплутаєш порядок — отримаєш помилку або неочікуваний результат.']},
+ {t:'Повернення результату: return',fx:(st,b)=>{setTxt(st,'.out',b>=4?'25\n10':b>=3?'25':'')},caps:[
+  'Деякі функції обчислюють результат і повертають його програмі. Для цього використовують return — «повернути».',
+  'Виклик square(5): параметр x отримує 5, функція обчислює 5 * 5 і повертає 25. Це значення зберігається у змінній y.',
+  'print(y) виводить 25.',
+  'Результат функції можна одразу використовувати у виразі: square(3) + 1 дорівнює 10. Як у Scratch: овальні блоки-«репортери» теж повертають значення.']},
+ {t:'Процедури та функції',caps:[
+  'Підпрограми бувають двох видів. Порівняймо їх: перша друкує результат, друга повертає його.',
+  'a = show(5): підпрограма виводить 10 на екран, але нічого не повертає. У змінну a потрапляє спеціальне значення None — «нічого».',
+  'b = double(5): на екрані нічого не з’являється, зате у змінній b — число 10, з яким можна працювати далі.',
+  'Підпрограму, яка лише виконує дії й нічого не повертає, називають процедурою. Підпрограму, яка обчислює й повертає результат через return, — функцією. У Python обидві створюють через def, тому часто всі їх називають функціями.',
+  'Правило: якщо результат потрібен для подальших обчислень — функція з return. Якщо треба лише щось показати чи виконати дію — процедура.']},
+ {t:'Функції з розгалуженням',caps:[
+  'У функції можна використовувати все, що ти вже знаєш: обчислення, if, else. Функція is_even повертає True, якщо число парне.',
+  'Функція max2 повертає більше з двох чисел. Залежно від умови виконується один із двох return.',
+  'Важливо: return одразу завершує роботу функції. Команди після нього в цій гілці вже не виконуються.']},
+ {t:'Чому функції — це зручно',caps:[
+  'Функції роблять програми кращими. Код пишуть один раз — і використовують багато разів.',
+  'Програму легше читати: ім’я функції пояснює, що вона робить. І помилку досить виправити в одному місці.',
+  'Велику задачу можна поділити на маленькі частини: кожна функція розв’язує свою підзадачу.']},
+ {t:'Локальні та глобальні змінні',caps:[
+  'Змінна, створена всередині функції, — локальна. Вона існує лише під час роботи функції. Якщо звернутися до неї ззовні, буде помилка NameError.',
+  'Змінна, створена в основній програмі, поза функціями, — глобальна. Функція може читати її значення: show_score() виводить 100.',
+  'Увага: якщо всередині функції присвоїти значення змінній з тим самим ім’ям, Python створить нову, локальну змінну. Глобальна не зміниться: усередині функції x дорівнює 5, а після виклику — знову 10.',
+  'Змінити глобальну змінну зсередини функції можна за допомогою службового слова global. Але програмісти намагаються цього уникати: надійніше передавати дані через параметри, а результат повертати через return.']},
+ {t:'Програма з функціями',fx:(st,b)=>{lines(st,b===2?[10,11]:b===3?[11,0,1,3,4,11]:[]);setTxt(st,'.out',b>=3?'Ваш вік: 12\nЦіна квитка: 80 грн':b===2?'Ваш вік: 12':'')},caps:[
+  'Збираємо все разом. Програма «Квиток у кіно» з функцією. Спочатку визначаємо функцію ticket_price, яка повертає ціну за віком.',
+  'Потім — основна частина програми: вводимо вік…',
+  '…викликаємо функцію просто у f-рядку і виводимо ціну.',
+  'Порядок у програмі: спочатку функції, потім основна частина. Так пишуть справжні програмісти!']}
+];
+const QUESTIONS=[
+ {type:'single',label:'Вибір однієї відповіді',q:'Що таке підпрограма (функція)?',ref:0,opts:[
+  {t:'Іменована частина програми, яку можна викликати багато разів',ok:true},
+  {t:'Будь-яка програма, менша за 10 рядків',w:'Розмір не важливий. Головне — підпрограма має ім’я, і її можна викликати.'},
+  {t:'Рядок коду, який виконується першим',w:'Функція виконується тоді, коли її викликають, а не першою.'},
+  {t:'Коментар у програмі',w:'Коментарі Python не виконує, а функцію виконує під час виклику.'}],
+  why:'Підпрограма = ім’я + набір команд, які можна викликати.'},
+ {type:'cloze',label:'Доповни код',q:'Доповни заголовок функції.',code:'{{0}} hello{{1}}{{2}}\n    print("Привіт!")',ref:1,
+  blanks:[{opts:['def','function','func','define'],ok:'def'},{opts:['()','[]','{}','<>'],ok:'()'},{opts:[':',';','.',','],ok:':'}],
+  hint:'Заголовок: службове слово, ім’я, круглі дужки, двокрапка.',why:'def hello(): — службове слово, ім’я, дужки, двокрапка.'},
+ {type:'input',label:'Впиши результат',q:'Скільки разів буде виведено слово «Привіт»? Впиши число.',code:'def hi():\n    print("Привіт")\n\nhi()\nhi()\nhi()',ref:2,answers:['3'],
+  wrong:{'1':'Функцію визначено один раз, але викликано тричі — і щоразу вона виконується.','4':'Визначення функції саме по собі нічого не виводить.'},w:'Порахуй виклики hi().',
+  why:'Три виклики — три виконання.'},
+ {type:'input',label:'Впиши результат',q:'Скільки рядків виведе ця програма? Впиши число.',code:'def hi():\n    print("Привіт")\n    print("Як справи?")',ref:1,answers:['0'],
+  wrong:{'2':'Функцію лише визначено, але не викликано. Без виклику її команди не виконуються.','1':'Функцію не викликано, тож не виконується жоден рядок.'},w:'Знайди в програмі виклик функції.',
+  why:'Без виклику функція не працює.'},
+ {type:'line',label:'Знайди рядок з помилкою',q:'Програма спричиняє NameError. У якому рядку причина? Натисни на нього.',code:'hello()\ndef hello():\n    print("Привіт")',line:0,ref:2,
+  lineW:{1:'Визначення записано правильно. Проблема в тому, коли функцію викликають.',2:'Тіло функції правильне.'},
+  why:'Функцію викликано до того, як її визначено.'},
+ {type:'single',label:'Прогнозування результату',q:'Що виведе програма?',code:'def greet(name):\n    print("Привіт,", name)\n\ngreet("Оля")',ref:3,opts:[
+  {t:'Привіт, Оля',ok:true},{t:'Привіт, name',w:'name — це параметр, без лапок. У ньому лежить переданий аргумент "Оля".'},
+  {t:'Нічого',w:'Функцію викликано: greet("Оля").'},{t:'Помилку',w:'Функцію визначено до виклику й передано один аргумент — усе правильно.'}],
+  why:'Аргумент "Оля" потрапляє в параметр name.'},
+ {type:'match',label:'Установлення відповідності',q:'Установи відповідність між поняттям і поясненням.',ref:3,pairs:[
+  ['def','створює (визначає) функцію'],['параметр','змінна в заголовку функції'],['аргумент','значення, передане під час виклику'],['return','повертає результат функції'],['виклик','запуск функції за іменем із дужками']],
+  hint:'Параметр — у визначенні, аргумент — у виклику.',why:'def — визначити, return — повернути; параметр отримує значення аргументу.'},
+ {type:'input',label:'Впиши результат',q:'Що виведе програма?',code:'def square(x):\n    return x * x\n\nprint(square(4))',ref:5,answers:['16'],
+  wrong:{'8':'x * x — це 4 · 4, а не 4 + 4.','None':'Функція має return, тож повертає значення.'},w:'Обчисли x * x для x = 4.',
+  why:'square(4) повертає 16.'},
+ {type:'input',label:'Впиши результат',q:'Що виведе програма?',code:'def double(x):\n    return x * 2\n\nprint(double(3) + 1)',ref:5,answers:['7'],
+  wrong:{'6':'Не забудь додати 1 до результату функції.','8':'Спочатку функція: 3 * 2 = 6, потім + 1.'},w:'Спочатку виклик функції, потім додавання.',
+  why:'double(3) = 6, 6 + 1 = 7.'},
+ {type:'single',label:'Прогнозування результату',q:'Що виведе програма?',code:'def show(x):\n    print(x * 2)\n\na = show(5)\nprint(a)',ref:6,opts:[
+  {t:'10, а потім None',ok:true},{t:'10, а потім 10',w:'Функція show друкує, але нічого не повертає (немає return), тому в a — None.'},
+  {t:'Лише 10',w:'Друге print(a) теж виводить — значення None.'},{t:'Лише None',w:'Під час виклику show(5) функція виводить 10.'}],
+  why:'Без return функція повертає None.'},
+ {type:'single',label:'Вибір однієї відповіді',q:'Яка з підпрограм є процедурою?',ref:6,opts:[
+  {t:'def hello(name): print("Привіт,", name)',ok:true},{t:'def square(x): return x * x',w:'square повертає результат через return — це функція.'},
+  {t:'def is_even(n): return n % 2 == 0',w:'is_even повертає True або False — це функція.'},{t:'def max2(a, b): return a if a > b else b',w:'max2 повертає більше число — це функція.'}],
+  why:'Процедура виконує дії (тут — друкує) і нічого не повертає.'},
+ {type:'single',label:'Прогнозування результату',q:'Що виведе програма?',code:'x = 10\n\ndef change():\n    x = 5\n    print(x)\n\nchange()\nprint(x)',ref:9,opts:[
+  {t:'5, а потім 10',ok:true},{t:'5, а потім 5',w:'x = 5 всередині функції створює нову локальну змінну. Глобальна x лишається 10.'},
+  {t:'10, а потім 10',w:'Усередині функції print(x) бачить локальну x = 5.'},{t:'Помилку NameError',w:'Обидві змінні існують: локальна — у функції, глобальна — в основній програмі.'}],
+  why:'Присвоєння всередині функції створює локальну змінну; глобальна не змінюється.'},
+ {type:'order',label:'Упорядкуй рядки',q:'Розстав рядки так, щоб функція max2 повертала більше з двох чисел, а програма вивела 7.',ref:7,
+  items:['def max2(a, b):','    if a > b:','        return a','    else:','        return b','print(max2(3, 7))'],hint:'Спочатку визначення функції, потім виклик. Зверни увагу на відступи.',
+  why:'Визначення → if/else з return → виклик.'},
+ {type:'multi',label:'Вибір кількох відповідей',q:'Які переваги дає використання функцій?',ref:8,opts:[
+  {t:'Не потрібно повторювати однаковий код',ok:true},{t:'Помилку досить виправити в одному місці',ok:true},{t:'Велику задачу можна поділити на частини',ok:true},
+  {t:'Програма завжди працює швидше',w:'Функції роблять код зручнішим, а не обов’язково швидшим.'},{t:'Можна не ставити відступи',w:'Відступи потрібні і в тілі функції.'}],
+  why:'Повторне використання, простіше виправлення, поділ задачі.'}
+];
+
+/* ================== ЗБЕРЕЖЕННЯ ================== */
+const store={get(){try{return JSON.parse(localStorage.getItem(LESSON_KEY))||{}}catch(e){return{}}},
+ set(o){try{localStorage.setItem(LESSON_KEY,JSON.stringify(o))}catch(e){}}};
+let S=Object.assign({stage:0,seen:[0],th:0,thSeen:[],q:{},qi:0,ex:{},tts:false},store.get());
+const save=()=>store.set(S);
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+
+/* ================== НАВІГАЦІЯ ================== */
+const lessonUrl=l=>l.href||`urok-${l.n}.html`;
+function renderLessonSel(){$('#lessonSel').innerHTML=LESSONS.map(l=>`<option value="${l.n}" ${l.n===CUR?'selected':''}>${l.n==='ПР'?'Практична робота':'Урок '+l.n}${l.ready||l.n===CUR?'':' (скоро)'}</option>`).join('')+'<option value="menu">Усі матеріали розділу</option>'}
+renderLessonSel();
+$('#lessonSel').addEventListener('change',e=>{const v=e.target.value;if(v==='menu'){location.href='../../index.html#s-7--python';return}
+ const l=LESSONS.find(x=>String(x.n)===v);if(!l||l.n===CUR)return;
+ if(!l.ready){toast('Цей урок ще готується');e.target.value=String(CUR);return}
+ location.href=lessonUrl(l)});
+if($('#lessonCards'))$('#lessonCards').innerHTML=LESSONS.map(l=>`<div class="lcard ${l.n===CUR?'now':''}"><div class="num">${l.n==='ПР'?'Підсумок':'Урок '+l.n}${l.n===CUR?' · ти тут':''}</div><h3>${esc(l.t)}</h3><p>${esc(l.d)}</p></div>`).join('');
+$('#planList').innerHTML=STAGES.map((s,i)=>`<div><b>${i+1}. ${s.t}</b><span>≈ ${s.min} хв</span></div>`).join('');
+$('#stepsNav').innerHTML=STAGES.map((s,i)=>`<button type="button" data-stage="${i}"><span class="n">${i+1}</span>${s.t}</button>`).join('');
+{const nx=LESSONS[CUR],a=$('#nextLesson');if(a&&nx){a.href=lessonUrl(nx);a.addEventListener('click',e=>{if(!nx.ready){e.preventDefault();toast('Наступний урок ще готується')}})}}
+/* автоматично визначаємо, які уроки вже є на сайті */
+if(/^https?:/.test(location.protocol))LESSONS.forEach(l=>{if(l.n===CUR)return;
+ fetch(lessonUrl(l),{method:'HEAD',cache:'no-store'}).then(r=>{const ok=r.ok;if(ok!==!!l.ready){l.ready=ok;renderLessonSel()}}).catch(()=>{})});
+
+let mainPlayer,modalPlayer;
+function go(i){
+ i=Math.max(0,Math.min(STAGES.length-1,i));
+ if(mainPlayer)mainPlayer.stop();
+ S.stage=i;if(!S.seen.includes(i))S.seen.push(i);save();
+ $$('.stage').forEach((s,k)=>s.classList.toggle('cur',k===i));
+ $$('#stepsNav button').forEach((b,k)=>{b.classList.toggle('cur',k===i);b.classList.toggle('seen',S.seen.includes(k))});
+ const cb=$(`#stepsNav button[data-stage="${i}"]`);cb&&cb.scrollIntoView({inline:'center',block:'nearest'});
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(STAGES[i].id==='teoria')mainPlayer.show(S.th||0);
+ if(STAGES[i].id==='dz')renderStats();
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go);
+ const st=e.target.closest('[data-stage]');if(st)go(+st.dataset.stage)});
+function askRestart(){$('#dlg').classList.add('show');$('#dlgYes').focus()}
+$('#btnRestart').addEventListener('click',askRestart);$('#btnRestart2').addEventListener('click',askRestart);
+$('#dlgNo').addEventListener('click',()=>$('#dlg').classList.remove('show'));
+$('#dlgYes').addEventListener('click',()=>{const t=S.tts;try{localStorage.removeItem(LESSON_KEY)}catch(e){}
+ S={stage:0,seen:[0],th:0,thSeen:[],q:{},qi:0,ex:{},tts:t};save();location.reload()});
+
+/* ================== ОЗВУЧКА ================== */
+const TTS={voice:null,ok:'speechSynthesis' in window,
+ init(){if(!this.ok)return;const pick=()=>{const v=speechSynthesis.getVoices();this.voice=v.find(x=>/^uk/i.test(x.lang))||null;$$('.tts-note').forEach(updNote)};pick();speechSynthesis.onvoiceschanged=pick},
+ can(){return this.ok&&!!this.voice},
+ speak(text,cb){if(!S.tts||!this.can()){cb&&cb(false);return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=this.voice;u.lang=this.voice.lang;u.rate=.95;
+  let f=false;const end=()=>{if(f)return;f=true;cb&&cb(true)};u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){cb&&cb(false)}},
+ cancel(){try{this.ok&&speechSynthesis.cancel()}catch(e){}}};
+function updNote(n){n.textContent=!TTS.ok?'Озвучка в цьому браузері недоступна. Текст завжди є в жовтому рядку.':
+ (TTS.voice?'':'У цьому браузері немає українського голосу для озвучки. Спробуй Microsoft Edge, Chrome на Android або Safari на iPhone. Текст завжди є в жовтому рядку.')}
+
+/* ================== ПЛЕЄР ТЕОРІЇ ================== */
+function playerMarkup(){return `<div class="player">
+ <div class="tp-head"><div><div class="tp-count"></div><div class="tp-title"></div></div><div class="tp-dots"></div></div>
+ <div class="tp-stage"></div>
+ <div class="tp-cap" aria-live="polite"><span class="ico">i</span><span class="tp-text"></span></div>
+ <div class="tp-ctrl"><div class="row"><button class="btn" data-a="prev" type="button">← Попередній крок</button><button class="btn" data-a="replay" type="button">Повторити крок</button></div>
+ <div class="row"><button class="btn" data-a="pause" type="button">Пауза</button><button class="btn" data-a="all" type="button">Показати все</button><button class="btn" data-a="tts" type="button">Озвучка: вимк.</button><button class="btn pri" data-a="next" type="button">Наступний крок →</button></div></div>
+ <div class="tts-note"></div></div>`}
+class Player{
+ constructor(root,main){this.root=root;this.main=main;root.innerHTML=playerMarkup();
+  this.st=$('.tp-stage',root);this.cap=$('.tp-text',root);this.i=0;this.beat=0;this.tok=0;this.paused=false;this.timers=[];
+  $('.tp-dots',root).innerHTML=THEORY.map((t,k)=>`<button type="button" data-k="${k}" title="${esc(t.t)}">${k+1}</button>`).join('');
+  root.addEventListener('click',e=>{const d=e.target.closest('[data-k]');if(d){this.show(+d.dataset.k);return}
+   const a=e.target.closest('[data-a]');if(!a)return;const act=a.dataset.a;
+   if(act==='prev')this.show(this.i-1);if(act==='next'){if(this.i<THEORY.length-1)this.show(this.i+1);else if(this.main)go(STAGES.findIndex(s=>s.id==='testy'))}
+   if(act==='replay')this.show(this.i);if(act==='all')this.showAll();if(act==='pause')this.togglePause();
+   if(act==='tts'){S.tts=!S.tts;save();$$('[data-a="tts"]').forEach(b=>b.textContent='Озвучка: '+(S.tts?'увімк.':'вимк.'));
+    if(S.tts&&!TTS.can())toast('Український голос недоступний у цьому браузері');
+    if(S.tts&&TTS.can()){this.clear();this.speakCur()}else{TTS.cancel()}}});
+  $('[data-a="tts"]',root).textContent='Озвучка: '+(S.tts?'увімк.':'вимк.');updNote($('.tts-note',root))}
+ clear(){this.timers.forEach(clearTimeout);this.timers=[];this.tok++}
+ stop(){this.clear();TTS.cancel()}
+ show(i){if(i<0||i>=THEORY.length)return;this.stop();this.i=i;this.beat=0;this.paused=false;$('[data-a="pause"]',this.root).textContent='Пауза';
+  const T=THEORY[i];this.st.innerHTML='';this.st.appendChild(document.getElementById('ts'+i).content.cloneNode(true));
+  $('.tp-title',this.root).textContent=T.t;$('.tp-count',this.root).textContent=`Крок ${i+1} з ${THEORY.length}`;
+  if(this.main){S.th=i;if(!S.thSeen.includes(i))S.thSeen.push(i);save()}
+  $$('.tp-dots button',this.root).forEach((b,k)=>{b.classList.toggle('cur',k===i);b.classList.toggle('seen',this.main?S.thSeen.includes(k):false)});
+  $('[data-a="prev"]',this.root).disabled=i===0;
+  $('[data-a="next"]',this.root).textContent=i<THEORY.length-1?'Наступний крок →':(this.main?'До тестів →':'Наступний крок →');
+  $('[data-a="next"]',this.root).disabled=!this.main&&i===THEORY.length-1;
+  this.nextBeat()}
+ apply(){const b=this.beat;
+  $$('[data-b]',this.st).forEach(el=>{if(+el.dataset.b<=b&&!el.classList.contains('on')){el.classList.add('on');$$('[data-type]',el).forEach(typeIt)}});
+  $$('[data-h]',this.st).forEach(el=>el.classList.toggle('hl',el.dataset.h.split(',').map(Number).includes(b)));
+  const fx=THEORY[this.i].fx;if(fx)fx(this.st,b)}
+ nextBeat(){const caps=THEORY[this.i].caps;if(this.beat>=caps.length){this.cap.textContent=caps[caps.length-1]+(this.main&&this.i<THEORY.length-1?'  (Натисни «Наступний крок».)':'');return}
+  this.beat++;this.apply();this.cap.textContent=caps[this.beat-1];this.speakCur()}
+ speakCur(){if(this.paused)return;const tok=++this.tok;const text=THEORY[this.i].caps[this.beat-1]||'';
+  const cont=()=>{if(tok!==this.tok||this.paused)return;this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},700))};
+  if(S.tts&&TTS.can()){TTS.speak(text,cont);this.timers.push(setTimeout(()=>{if(tok===this.tok){TTS.cancel();cont()}},text.length*110+6000))}
+  else this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},Math.max(3500,text.length*62)))}
+ togglePause(){this.paused=!this.paused;$('[data-a="pause"]',this.root).textContent=this.paused?'Продовжити':'Пауза';
+  if(this.paused){this.clear();TTS.cancel()}else this.speakCur()}
+ showAll(){this.stop();const caps=THEORY[this.i].caps;this.beat=caps.length;$$('[data-b]',this.st).forEach(el=>{if(!el.classList.contains('on')){el.classList.add('on');$$('[data-type]',el).forEach(typeIt)}});
+  this.apply();this.cap.textContent=caps.join(' ')}
+}
+function typeIt(el){if(el.dataset.done)return;el.dataset.done=1;const full=el.textContent;el.textContent='';let k=0;
+ const iv=setInterval(()=>{el.textContent=full.slice(0,++k);if(k>=full.length)clearInterval(iv)},55)}
+
+
+/* ================== ТЕСТИ ================== */
+const qState=i=>S.q[i]||(S.q[i]={tries:0,done:false,first:false});
+let curSel=[],curOrd=[],curLine=-1;
+const qnorm=s=>String(s).trim().replace(/\s+/g,' ').replace(/^["'«]|["'»]$/g,'').toLowerCase();
+function clozeHtml(Q){const parts=Q.code.split(/\{\{(\d+)\}\}/);let h='';
+ parts.forEach((p,k)=>{if(k%2===0)h+=esc(p);else{const b=Q.blanks[+p];const ord=b._o||(b._o=shuffle(b.opts));h+=`<select class="qsel" data-b="${p}" aria-label="Пропуск ${+p+1}"><option value="">?</option>${ord.map(o=>`<option value="${esc(o)}">${esc(o)===''?'(нічого)':esc(o)}</option>`).join('')}</select>`}});
+ return `<div class="codebox cloze">${h}</div>`}
+function orderHtml(){const Q=QUESTIONS[S.qi];return curOrd.map((t,k)=>`<li data-t="${esc(t)}"><span class="grip" aria-hidden="true">⋮⋮</span><span class="txt">${esc(t)}</span><button class="mv" type="button" data-up="${k}" aria-label="Вгору">↑</button><button class="mv" type="button" data-dn="${k}" aria-label="Вниз">↓</button></li>`).join('')}
+function renderQuiz(){const i=S.qi,Q=QUESTIONS[i],st=qState(i);curSel=[];curLine=-1;
+ const dots=QUESTIONS.map((q,k)=>{const s=S.q[k];return `<button type="button" data-qi="${k}" class="${k===i?'cur':''} ${s&&s.done?'ok':(s&&s.tries?'tried':'')}" aria-label="Питання ${k+1}">${k+1}</button>`}).join('');
+ let body='',code=Q.code&&Q.type!=='line'&&Q.type!=='cloze'?`<div class="codebox" style="margin-bottom:14px">${esc(Q.code)}</div>`:'';
+ if(Q.type==='single'||Q.type==='multi'){const order=Q._ord||(Q._ord=shuffle(Q.opts.map((o,k)=>k)));
+  body=`<div class="opts">${order.map(k=>`<button type="button" class="opt ${Q.type==='multi'?'multi':''}" data-o="${k}"><span class="mk"></span><span>${esc(Q.opts[k].t)}</span></button>`).join('')}</div>`}
+ if(Q.type==='match'){const rights=Q._r||(Q._r=shuffle(Q.pairs.map(p=>p[1])));
+  body=`<div class="match">${Q.pairs.map((p,k)=>`<div class="mrow" data-m="${k}"><b class="${Q.mono?'mono':''}">${esc(p[0])}</b><select aria-label="${esc(p[0])}"><option value="">— обери —</option>${rights.map((r,j)=>`<option value="${j}">${esc(r)}</option>`).join('')}</select></div>`).join('')}</div>`}
+ if(Q.type==='input')body=`<label class="caption-tag" for="qIn">${esc(Q.prompt||'Твоя відповідь')}</label><input class="pin qin" id="qIn" autocomplete="off" spellcheck="false" autocapitalize="off">`;
+ if(Q.type==='line')body=`<div class="codebox qlines">${Q.code.split('\n').map((l,k)=>`<span class="ln" data-l="${k}" role="button" tabindex="0"><span class="gutn">${k+1}</span>${esc(l)||' '}</span>`).join('')}</div>`;
+ if(Q.type==='cloze')body=clozeHtml(Q);
+ if(Q.type==='order'){curOrd=Q._sh||(Q._sh=(()=>{let o=shuffle(Q.items);if(o.join()===Q.items.join())o=o.slice().reverse();return o})());curOrd=curOrd.slice();body='<ol class="sortlist qorder"></ol>'}
+ $('#quiz').innerHTML=`<div class="qhead"><span class="qtype">Питання ${i+1} з ${QUESTIONS.length} · ${Q.label}</span><div class="qdots">${dots}</div></div>
+  <div class="qtext">${esc(Q.q)}</div>${code}
+  ${body}<div class="row" style="margin-top:14px"><button class="btn blue" id="qCheck" type="button">Перевірити</button></div><div class="fb" id="qFb"></div>`;
+ $$('.qdots button').forEach(b=>b.addEventListener('click',()=>{S.qi=+b.dataset.qi;save();renderQuiz()}));
+ $$('#quiz .opt').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.o;
+  if(Q.type==='single'){curSel=[k];$$('#quiz .opt').forEach(x=>x.classList.toggle('sel',x===b))}
+  else{curSel=curSel.includes(k)?curSel.filter(x=>x!==k):curSel.concat(k);b.classList.toggle('sel')}}));
+ if(Q.type==='input'){const inp=$('#qIn');inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkQ()})}
+ if(Q.type==='line')$$('#quiz .qlines .ln').forEach(el=>{const pick=()=>{if($('#qCheck').disabled)return;curLine=+el.dataset.l;$$('#quiz .qlines .ln').forEach(x=>x.classList.toggle('pick',x===el))};
+  el.addEventListener('click',pick);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})});
+ if(Q.type==='order'){const ol=$('#quiz .qorder');const draw=()=>{ol.innerHTML=orderHtml()};draw();
+  ol.addEventListener('click',e=>{if($('#qCheck').disabled)return;const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');
+   if(u){const k=+u.dataset.up;if(k>0){[curOrd[k-1],curOrd[k]]=[curOrd[k],curOrd[k-1]];draw()}}
+   if(d){const k=+d.dataset.dn;if(k<curOrd.length-1){[curOrd[k+1],curOrd[k]]=[curOrd[k],curOrd[k+1]];draw()}}});
+  if(window.Sortable)Sortable.create(ol,{animation:150,handle:'.grip',onEnd:()=>{curOrd=$$('li',ol).map(li=>li.dataset.t);draw()}})}
+ $('#qCheck').addEventListener('click',checkQ);
+ if(st.done)showCorrect(true)}
+function checkQ(){const i=S.qi,Q=QUESTIONS[i],st=qState(i);let ok=false,msg='';
+ if($('#qCheck').disabled)return;
+ if(Q.type==='single'){if(!curSel.length){toast('Спочатку обери відповідь');return}
+  const o=Q.opts[curSel[0]];ok=!!o.ok;msg=o.w||'';}
+ if(Q.type==='multi'){if(!curSel.length){toast('Обери хоча б одну відповідь');return}
+  const need=Q.opts.map((o,k)=>o.ok?k:-1).filter(k=>k>=0);const wrong=curSel.filter(k=>!Q.opts[k].ok),miss=need.filter(k=>!curSel.includes(k));
+  ok=!wrong.length&&!miss.length;msg=wrong.map(k=>Q.opts[k].w).join(' ')+(miss.length?` Ти обрав не всі правильні варіанти: бракує ще ${miss.length}.`:'');
+  $$('#quiz .opt').forEach(b=>{const k=+b.dataset.o;if(curSel.includes(k))b.classList.add(Q.opts[k].ok?'good':'wrong')})}
+ if(Q.type==='match'){const rows=$$('#quiz .mrow');let good=0,empty=0;const rights=Q._r;
+  rows.forEach(r=>{const k=+r.dataset.m,v=$('select',r).value;if(v==='')empty++;const g=v!==''&&rights[+v]===Q.pairs[k][1];if(g)good++;r.classList.toggle('good',g);r.classList.toggle('wrong',!g&&v!=='')});
+  if(empty){toast('Заповни всі пари');rows.forEach(r=>r.classList.remove('good','wrong'));return}
+  ok=good===Q.pairs.length;msg=`Правильних пар: ${good} з ${Q.pairs.length}. ${Q.hint||''}`}
+ if(Q.type==='input'){const v=$('#qIn').value;if(!v.trim()){toast('Впиши відповідь');return}
+  ok=Q.answers.some(a=>qnorm(a)===qnorm(v));const wk=Object.keys(Q.wrong||{}).find(k=>qnorm(k)===qnorm(v));msg=wk?Q.wrong[wk]:(Q.w||'Перевір ще раз.');
+  $('#qIn').classList.add(ok?'good':'wrong')}
+ if(Q.type==='line'){if(curLine<0){toast('Натисни на рядок');return}
+  ok=curLine===Q.line;msg=(Q.lineW&&Q.lineW[curLine])||Q.w||'Цей рядок записано правильно. Пошукай інший.';
+  $$('#quiz .qlines .ln')[curLine].classList.add(ok?'good':'wrong')}
+ if(Q.type==='cloze'){const sels=$$('#quiz .qsel');if(sels.some(s=>s.value==='')){toast('Заповни всі пропуски');return}
+  let good=0;sels.forEach(s=>{const g=s.value===Q.blanks[+s.dataset.b].ok;if(g)good++;s.classList.toggle('good',g);s.classList.toggle('wrong',!g)});
+  ok=good===sels.length;msg=`Правильно заповнено: ${good} з ${sels.length}. ${Q.hint||''}`}
+ if(Q.type==='order'){let good=0;$$('#quiz .qorder li').forEach((li,k)=>{const g=li.dataset.t===Q.items[k];if(g)good++;li.classList.toggle('good',g);li.classList.toggle('wrong',!g)});
+  ok=good===Q.items.length;msg=`На своїх місцях ${good} з ${Q.items.length} (позначено зеленим). ${Q.hint||''}`}
+ if(Q.type==='single')$$('#quiz .opt').forEach(b=>{if(+b.dataset.o===curSel[0])b.classList.add(ok?'good':'wrong')});
+ if(!st.done)st.tries++;
+ if(ok){if(!st.done&&st.tries===1)st.first=true;st.done=true;save();showCorrect(false);return}
+ save();const fb=$('#qFb');fb.className='fb show bad';
+ fb.innerHTML=`<h4>Поки що не так</h4><p>${esc(msg)}</p><p>Цю тему пояснено в кроці теорії <b>«${esc(THEORY[Q.ref].t)}»</b>.</p>
+  <div class="row"><button class="btn pri" id="qTheory" type="button">Переглянути крок теорії</button><button class="btn" id="qRetry" type="button">Спробувати ще раз</button>${st.tries>=3?'<button class="btn" id="qShow" type="button">Показати правильну відповідь</button>':''}</div>`;
+ $$('#quiz .opt').forEach(b=>b.disabled=true);$$('#quiz select, #quiz input').forEach(s=>s.disabled=true);$('#qCheck').disabled=true;
+ $('#qTheory').addEventListener('click',()=>openTheory(Q.ref));$('#qRetry').addEventListener('click',renderQuiz);
+ const sh=$('#qShow');sh&&sh.addEventListener('click',()=>{st.done=true;save();showCorrect(true)})}
+function showCorrect(restored){const i=S.qi,Q=QUESTIONS[i];
+ if(Q.type==='single'||Q.type==='multi')$$('#quiz .opt').forEach(b=>{const o=Q.opts[+b.dataset.o];b.disabled=true;b.classList.remove('wrong','sel');if(o.ok)b.classList.add('good')});
+ if(Q.type==='match')$$('#quiz .mrow').forEach(r=>{const s=$('select',r);s.value=String(Q._r.indexOf(Q.pairs[+r.dataset.m][1]));s.disabled=true;r.classList.remove('wrong');r.classList.add('good')});
+ if(Q.type==='input'){const inp=$('#qIn');if(restored||!inp.value.trim())inp.value=Q.answers[0];inp.disabled=true;inp.classList.remove('wrong');inp.classList.add('good')}
+ if(Q.type==='line'){$$('#quiz .qlines .ln').forEach((el,k)=>{el.classList.remove('pick','wrong');el.classList.toggle('good',k===Q.line)})}
+ if(Q.type==='cloze')$$('#quiz .qsel').forEach(s=>{s.value=Q.blanks[+s.dataset.b].ok;s.disabled=true;s.classList.remove('wrong');s.classList.add('good')});
+ if(Q.type==='order'){curOrd=Q.items.slice();const ol=$('#quiz .qorder');ol.innerHTML=orderHtml();$$('li',ol).forEach(li=>li.classList.add('good'));$$('.mv',ol).forEach(b=>b.disabled=true)}
+ $('#qCheck').disabled=true;const fb=$('#qFb');fb.className='fb show good';
+ const last=i===QUESTIONS.length-1;
+ fb.innerHTML=`<h4>${restored?'Правильна відповідь':'Правильно!'}</h4><p>${esc(Q.why)}</p><div class="row"><button class="btn pri" id="qNext" type="button">${last?'Підсумок тесту':'Наступне питання →'}</button></div>`;
+ $('#qNext').addEventListener('click',()=>{if(last)quizSummary();else{S.qi=i+1;save();renderQuiz()}});
+ $$('.qdots button')[i].classList.add('ok')}
+function quizSummary(){const n=QUESTIONS.length,done=QUESTIONS.filter((q,k)=>S.q[k]&&S.q[k].done).length,first=QUESTIONS.filter((q,k)=>S.q[k]&&S.q[k].first).length;
+ const left=QUESTIONS.map((q,k)=>k).filter(k=>!(S.q[k]&&S.q[k].done));
+ $('#quiz').innerHTML=`<h3>Підсумок тесту</h3><div class="stat"><div><b>${first} з ${n}</b>правильно з першої спроби</div><div><b>${done} з ${n}</b>питань розв’язано</div></div>
+ <p>${first>=n*0.8?'Чудово! Ти добре зрозумів тему.':first>=n*0.6?'Добре! Переглянь кроки теорії, де були помилки.':'Варто ще раз переглянути теорію і пройти тест знову.'}</p>
+ <div class="row">${left.length?`<button class="btn blue" id="qLeft" type="button">До нерозв’язаного питання</button>`:''}<button class="btn" id="qAgain" type="button">Пройти тест ще раз</button><button class="btn pri" data-go="${STAGES.findIndex(s=>s.id==='vpravy')}" type="button">До закріплення →</button></div>`;
+ const ql=$('#qLeft');ql&&ql.addEventListener('click',()=>{S.qi=left[0];save();renderQuiz()});
+ $('#qAgain').addEventListener('click',()=>{S.q={};S.qi=0;QUESTIONS.forEach(q=>{delete q._ord;delete q._r;delete q._sh;(q.blanks||[]).forEach(b=>delete b._o)});save();renderQuiz()})}
+function openTheory(k){$('#thModal').classList.add('show');modalPlayer.show(k);$('#thClose').focus()}
+$('#thClose').addEventListener('click',()=>{modalPlayer.stop();$('#thModal').classList.remove('show');renderQuiz()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#thModal').classList.contains('show'))$('#thClose').click()});
+
+
+/* ================== PYODIDE ================== */
+const PY={p:null,loading:null,
+ load(statusEl){if(this.p)return Promise.resolve(this.p);if(this.loading)return this.loading;
+  statusEl&&(statusEl.textContent='Завантажую Python (лише перший раз, ≈ 10–30 с)…');
+  this.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=res;s.onerror=()=>rej(new Error('net'));document.head.appendChild(s)})
+   .then(()=>loadPyodide()).then(p=>{p.runPython(`
+def __mk_input(vals, echo):
+    it = iter(list(vals))
+    def input(prompt=''):
+        try:
+            v = next(it)
+        except StopIteration:
+            raise EOFError('програмі бракує введених даних')
+        if echo:
+            print(str(prompt) + v)
+        return v
+    return input
+`);this.p=p;statusEl&&(statusEl.textContent='');return p})
+   .catch(e=>{this.loading=null;statusEl&&(statusEl.textContent='');throw e});
+  return this.loading},
+ /* виконує код; повертає {out, err, line} */
+ async run(code,inputs=[],echo=true,statusEl){const p=await this.load(statusEl);let out='';
+  p.setStdout({batched:s=>{out+=s+'\n'}});p.setStderr({batched:s=>{out+=s+'\n'}});
+  const g=p.toPy({});g.set('input',p.globals.get('__mk_input')(p.toPy(inputs),echo));
+  try{await p.runPythonAsync(code,{globals:g});return{out,err:null,line:null}}
+  catch(e){const msg=String(e.message||e).trim();const m=[...msg.matchAll(/File "<exec>", line (\d+)/g)].pop();
+   const last=msg.split('\n').pop();return{out,err:last,line:m?+m[1]:null}}
+  finally{g.destroy&&g.destroy()}}};
+function errHelp(r){const l=r.line?` (рядок ${r.line})`:'';
+ if(/Maybe you meant '=='/.test(r.err))return `<b>SyntaxError</b>${l} — в умові потрібне порівняння ==, а не присвоювання =.`;
+ if(/expected ':'/.test(r.err))return `<b>SyntaxError: expected ':'</b>${l} — після заголовка (def …, if …, else) має стояти двокрапка.`;
+ if(/IndentationError/.test(r.err))return `<b>IndentationError</b>${l} — проблема з відступом. Команди всередині if / else пиши з відступом у 4 пробіли, однаковим для всього блоку.`;
+ if(/not supported between instances of 'str' and 'int'/.test(r.err))return `<b>TypeError</b>${l} — порівнюється текст із числом. Перетвори введення: int(input(...)).`;
+ if(/can only concatenate str/.test(r.err))return `<b>TypeError</b>${l} — не можна додати текст і число. Перетвори введення на число.`;
+ if(/missing \d+ required positional argument/.test(r.err))return `<b>TypeError</b>${l} — функції передано замало аргументів. Перевір виклик: скільки параметрів у заголовку, стільки й аргументів.`;
+ if(/takes \d+ positional argument/.test(r.err))return `<b>TypeError</b>${l} — функції передано забагато аргументів.`;
+ if(/IndentationError.*function definition/.test(r.err))return `<b>IndentationError</b>${l} — тіло функції треба писати з відступом у 4 пробіли.`;
+ if(/invalid literal for int/.test(r.err))return `<b>ValueError</b>${l} — int() не може перетворити цей текст на ціле число.`;
+ if(/could not convert string to float/.test(r.err))return `<b>ValueError</b>${l} — float() не може перетворити цей текст. Дробову частину пиши через крапку.`;
+
+ if(/invalid decimal literal/.test(r.err))return `<b>SyntaxError: invalid decimal literal</b>${l} — схоже, ім’я змінної починається з цифри. Так не можна.`;
+ if(/forgot a comma/.test(r.err))return `<b>SyntaxError: Perhaps you forgot a comma?</b>${l} — Python підказує: бракує коми між аргументами.`;
+ if(/unterminated string/.test(r.err))return `<b>SyntaxError: unterminated string literal</b>${l} — текст не закрито лапкою. Якщо в тексті є апостроф, бери текст у подвійні лапки.`;
+ if(/SyntaxError/.test(r.err))return `<b>SyntaxError</b>${l} — синтаксична помилка: перевір лапки, дужки й коми.`;
+ if(/NameError/.test(r.err))return `<b>NameError</b>${l} — Python не знає такого імені. Перевір назву змінної чи функції, а також лапки навколо тексту.`;
+ if(/EOFError/.test(r.err))return `<b>EOFError</b>${l} — програма просить більше даних, ніж введено. Додай ще рядок у поле введення.`;
+ return `Помилка${l}: ${esc(r.err||'')}`}
+function showRun(el,r){el.innerHTML=esc(r.out)+(r.err?'<span class="e">'+esc((r.line?'line '+r.line+'\n':'')+r.err)+'</span>':'')||'(програма нічого не вивела)';if(!r.out&&!r.err)el.textContent='(програма нічого не вивела)'}
+const NOPY='<span class="e">Не вдалося завантажити Python. Перевір інтернет і спробуй ще раз.</span>';
+
+
+/* ================== РОЗБІР ДЗ (з автотестами меж) ================== */
+{const START='age = int(input("Скільки вам років? "))\nif age < 6:\n    price = 0\nelif age <= 17:\n    price = 80\nelif age >= 60:\n    price = 60\nelse:\n    price = 150\nprint(f"Ціна квитка: {price} грн")';
+ $('#hwCode').value=S.hwCode||START;
+ const T=[['5',0],['6',80],['17',80],['18',150],['59',150],['60',60]];
+ $('#hwRun').addEventListener('click',async()=>{S.hwCode=$('#hwCode').value;save();$('#hwRun').disabled=true;const rows=[];let pass=0,err=null;
+  try{for(const [a,p] of T){const r=await PY.run($('#hwCode').value,[a],false,$('#hwSt'));if(r.err){err=r;break}
+    const ok=new RegExp('\\b'+p+'\\s*грн').test(r.out);if(ok)pass++;rows.push(`<tr class="${ok?'good':'wrong'}"><td>${a}</td><td>${p} грн</td><td>${esc(r.out.trim()||'(нічого)')}</td><td>${ok?'✓':'✗'}</td></tr>`)}
+   $('#hwOut').innerHTML=err?`<span class="e">${esc(err.err)}</span>`:`<table class="ex-t ttab"><tr><td><b>Вік</b></td><td><b>Має бути</b></td><td><b>Вивела програма</b></td><td></td></tr>${rows.join('')}</table>`;
+   $('#hwFb').innerHTML=err?errHelp(err):pass===T.length?'<b style="color:var(--ok)">Усі межові значення правильні!</b>':`Правильно для ${pass} з ${T.length} значень. Перевір межі умов: &lt; чи &lt;=?`}
+  catch(e){$('#hwOut').innerHTML=NOPY}$('#hwRun').disabled=false})}
+
+/* ================== АКТУАЛІЗАЦІЯ: БЛІЦ ================== */
+const BLITZ=[['Запис if x = 5: — правильна умова в Python.',false,'Для порівняння потрібне ==. Один знак = — це присвоювання.'],
+ ['Після else ставиться двокрапка.',true,'Так: else: і далі команди з відступом.'],
+ ['print(), input(), int(), round() — це вбудовані функції Python.',true,'Так, ти вже давно користуєшся функціями!'],
+ ['У Scratch можна створити власний блок у розділі «Мої блоки».',true,'Так. Сьогодні зробимо те саме в Python.'],
+ ['int("7") + 1 дорівнює 8.',true,'int() перетворює текст "7" на число 7.'],
+ ['Щоб виконати однакові 5 рядків тричі в різних місцях програми, їх обов’язково треба скопіювати тричі.',false,'Не обов’язково! Можна оформити їх як власну функцію і викликати тричі.']];
+{let k=0,score=0;const box=$('#blitz');
+ const draw=()=>{if(k>=BLITZ.length){box.innerHTML=`<div class="stat"><div><b>${score} з ${BLITZ.length}</b>правильних відповідей</div></div><p>${score>=5?'Чудова розминка!':'Нічого страшного, усе повторимо.'}</p>`;$('#blitzAfter').style.display='block';S.aktDone=true;save();return}
+  const B=BLITZ[k];box.innerHTML=`<div class="caption-tag">Твердження ${k+1} з ${BLITZ.length}</div><div class="qtext">${esc(B[0])}</div><div class="row"><button class="btn blue" data-a="1" type="button" style="min-width:120px">Так</button><button class="btn blue" data-a="0" type="button" style="min-width:120px">Ні</button></div><div class="fb" id="blFb"></div>`;
+  $$('[data-a]',box).forEach(b=>b.addEventListener('click',()=>{const ok=(b.dataset.a==='1')===B[1];if(ok)score++;$$('[data-a]',box).forEach(x=>x.disabled=true);
+   const fb=$('#blFb');fb.className='fb show '+(ok?'good':'bad');fb.innerHTML=`<h4>${ok?'Правильно!':'Ні, '+(B[1]?'це правда':'це неправда')}</h4><p>${esc(B[2])}</p><button class="btn pri" type="button" id="blNext">${k<BLITZ.length-1?'Далі →':'Підсумок'}</button>`;
+   $('#blNext').addEventListener('click',()=>{k++;draw()})}))};
+ draw();$('#blReveal').addEventListener('click',()=>{$('#blAns').style.display='block'})}
+
+/* ================== ВПРАВИ ================== */
+const EX=[
+ {id:'e1',type:'Простеж виконання',title:'Що виведуть виклики?',
+  instr:'Простеж програму і впиши, що виведе кожен виклик функції.',
+  hints:['"*" * n повторює зірочку n разів. Функція спрацьовує лише під час виклику.','Перший виклик: 3 зірочки; другий — 1; третій — 5.']},
+ {id:'e2',type:'Напиши функцію',title:'Квадрат числа',
+  instr:'Напиши функцію square(x), яка ПОВЕРТАЄ квадрат числа x. Перевірка викликає її з різними аргументами.',
+  hints:['Заголовок: def square(x): а в тілі — return.','def square(x):\n    return x * x']},
+ {id:'e3',type:'Знайди та виправ помилки',title:'Повнолітній?',
+  instr:'Функція is_adult(age) має повертати True, якщо age ≥ 18, і False в іншому разі. У коді дві помилки.',
+  hints:['Прочитай повідомлення Python: чого бракує в заголовку функції?','Після def … ставиться двокрапка, а тіло функції пишуть з відступом.']},
+ {id:'e4',type:'Напиши функцію',title:'Рівень досягнень як функція',
+  instr:'Напиши функцію level(b), яка ПОВЕРТАЄ рівень за балами: 10–12 — "високий", 7–9 — "достатній", 4–6 — "середній", 1–3 — "початковий".',
+  hints:['Те саме, що на уроці 5, але замість print — return.','def level(b):\n    if b >= 10:\n        return "високий"\n    elif b >= 7:\n        return "достатній"\n    …']},
+ {id:'e5',type:'Із зірочкою · функція у функції',star:true,title:'Найбільше з трьох',
+  instr:'Функцію max2(a, b) уже написано. Напиши функцію max3(a, b, c), яка повертає найбільше з трьох чисел і використовує max2.',
+  hints:['Найбільше з трьох = більше з (більшого з a і b) та c.','def max3(a, b, c):\n    return max2(max2(a, b), c)']}
+];
+function exShell(e,i){return `<div class="ex ${S.ex[e.id]?'done':''}" id="${e.id}"><div class="ex-h"><h3>Вправа ${i+1}. ${esc(e.title)}</h3><span class="ex-type ${e.star?'star':''}">${esc(e.type)}</span></div>
+ <p>${esc(e.instr)}</p><div class="ex-body"></div><div class="res"></div>
+ <div class="hints"><button class="btn" type="button" data-h="0">Підказка 1</button><button class="btn" type="button" data-h="1" disabled>Підказка 2</button></div>
+ <div class="hint" data-ht="0" style="white-space:pre-wrap">${esc(e.hints[0])}</div><div class="hint" data-ht="1" style="white-space:pre-wrap">${esc(e.hints[1])}</div></div>`}
+$('#exercises').innerHTML=EX.map(exShell).join('');
+EX.forEach(e=>{const r=$('#'+e.id);$$('[data-h]',r).forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.h;$(`[data-ht="${k}"]`,r).classList.add('show');
+ const n=$(`[data-h="${k+1}"]`,r);if(n)n.disabled=false}))});
+function exRes(id,ok,html){const r=$('#'+id),res=$('.res',r);res.className='res show '+(ok?'good':'bad');res.innerHTML=html;
+ if(ok){r.classList.add('done');S.ex[id]=true;save()}}
+const norm=s=>s.replace(/[ \t]+$/gm,'').replace(/\s+$/,'');
+/* перевірка функцій: викликаємо їх після коду учня */
+function funcTask(id,{start,fname,calls,prefix='',okMsg}){
+ const r=$(`#${id} .ex-body`);const key=id+'code';
+ r.innerHTML=`${prefix?`<div class="caption-tag">Уже є в програмі</div><div class="codebox" style="margin-bottom:8px">${esc(prefix)}</div>`:''}<textarea class="ed" id="${id}code" spellcheck="false" autocapitalize="off" aria-label="Код Python" rows="6">${esc(S[key]||start)}</textarea>
+ <div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-run>Запустити</button><button class="btn blue" type="button" data-chk>Перевірити на тестах</button><button class="btn" type="button" data-reset>Почати спочатку</button><span class="pst" style="color:var(--mute);font-size:14px"></span></div>
+ <div class="caption-tag" style="margin-top:10px">Оболонка</div><div class="console" data-out></div>`;
+ const code=()=>{const c=$(`#${id}code`).value;S[key]=c;save();return c};
+ const fix=x=>{if(prefix&&x.line)x.line-=prefix.split('\n').length-1;return x};
+ $('[data-reset]',r).addEventListener('click',()=>{$(`#${id}code`).value=start;S[key]='';save()});
+ $('[data-run]',r).addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;
+  try{const res=fix(await PY.run(prefix+code(),[],true,$('.pst',r)));showRun($('[data-out]',r),res);if(res.err)exRes(id,false,errHelp(res))}
+  catch(err){$('[data-out]',r).innerHTML=NOPY}b.disabled=false});
+ $('[data-chk]',r).addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;
+  try{const c=code();if(!new RegExp('def\\s+'+fname+'\\s*\\(').test(c)){exRes(id,false,`Не знайдено визначення функції <code>${fname}</code>. Почни з <code>def ${fname}(…):</code>`);b.disabled=false;return}
+   const test=prefix+c+'\nprint("<<<T>>>")\n'+calls.map(x=>`print(repr(${x[0]}))`).join('\n');
+   const res=await PY.run(test,[],false,$('.pst',r));
+   if(res.err){exRes(id,false,errHelp(fix(res)));b.disabled=false;return}
+   const got=(res.out.split('<<<T>>>\n')[1]||'').trim().split('\n');let pass=0,first='';
+   if(got.length>calls.length){exRes(id,false,'Функція друкує результат замість того, щоб повертати його. Заміни <code>print(…)</code> у тілі функції на <code>return …</code>.');b.disabled=false;return}
+   calls.forEach((x,k)=>{if(got[k]===x[1])pass++;else if(!first)first=`Виклик <code>${esc(x[0])}</code> мав повернути <code>${esc(x[1])}</code>, а повернув <code>${esc(got[k]||'нічого')}</code>.${got[k]==='None'?' Схоже, у функції немає return: вона друкує, а не повертає результат.':''}`});
+   if(pass===calls.length)exRes(id,true,okMsg);else exRes(id,false,`Пройдено тестів: ${pass} з ${calls.length}. ${first}`)}
+  catch(err){exRes(id,false,NOPY)}b.disabled=false})}
+
+/* e1 */
+{const r=$('#e1 .ex-body');const P=[['stars(3)','***'],['stars(1)','*'],['stars(5)','*****']];
+ r.innerHTML=`<div class="grid2"><div class="codebox"><span class="k">def</span> stars(n):
+    <span class="k">print</span>(<span class="s">"*"</span> * n)
+
+stars(3)
+stars(1)
+stars(5)</div><div>${P.map((p,k)=>`<div class="calc" data-p="${k}" style="grid-template-columns:110px 20px minmax(0,1fr);margin-bottom:8px"><code>${p[0]}</code><span>→</span><input class="pin" autocomplete="off" aria-label="Результат ${p[0]}"></div>`).join('')}</div></div>
+ <div class="row" style="margin-top:10px"><button class="btn blue" type="button" id="e1c">Перевірити</button></div>`;
+ $('#e1c').addEventListener('click',()=>{let good=0,empty=0;$$('.calc',r).forEach(el=>{const v=$('input',el).value.trim();if(!v)empty++;const ok=v===P[+el.dataset.p][1];if(ok)good++;el.classList.toggle('good',ok);el.classList.toggle('wrong',!!v&&!ok)});
+  if(empty){exRes('e1',false,'Заповни всі відповіді.');return}
+  if(good===P.length)exRes('e1',true,'<b>Точно!</b> Одна функція — три різні результати, залежно від аргументу.');
+  else exRes('e1',false,`Правильно: ${good} з ${P.length}.`)})}
+funcTask('e2',{start:'def square(x):\n    \n',fname:'square',calls:[['square(3)','9'],['square(0)','0'],['square(-4)','16'],['square(1.5)','2.25']],
+ okMsg:'<b>Чудово!</b> Функція повертає результат, тому її можна використовувати у виразах: square(3) + square(4) = 25.'});
+funcTask('e3',{start:'def is_adult(age)\nreturn age >= 18\n\nprint(is_adult(20))',fname:'is_adult',calls:[['is_adult(20)','True'],['is_adult(18)','True'],['is_adult(17)','False'],['is_adult(5)','False']],
+ okMsg:'<b>Виправлено!</b> Двокрапка після заголовка й відступ у тілі. Зверни увагу: функція повертає результат порівняння — True або False.'});
+funcTask('e4',{start:'def level(b):\n    \n',fname:'level',calls:[['level(12)',"'високий'"],['level(10)',"'високий'"],['level(9)',"'достатній'"],['level(7)',"'достатній'"],['level(6)',"'середній'"],['level(4)',"'середній'"],['level(3)',"'початковий'"],['level(1)',"'початковий'"]],
+ okMsg:'<b>Відмінно!</b> Тепер рівень можна визначити будь-де в програмі одним викликом: level(b).'});
+funcTask('e5',{prefix:'def max2(a, b):\n    if a > b:\n        return a\n    else:\n        return b\n\n',start:'def max3(a, b, c):\n    \n',fname:'max3',calls:[['max3(1, 2, 3)','3'],['max3(9, 2, 3)','9'],['max3(1, 8, 3)','8'],['max3(-5, -2, -9)','-2'],['max3(4, 4, 4)','4']],
+ okMsg:'<b>Майстерно!</b> Функція викликає іншу функцію — так будують великі програми з маленьких цеглинок.'});
+
+/* ================== ДЗ / ПІДСУМОК ================== */
+function renderStats(){const first=QUESTIONS.filter((q,k)=>S.q[k]&&S.q[k].first).length,done=QUESTIONS.filter((q,k)=>S.q[k]&&S.q[k].done).length;
+ const ex=EX.filter(e=>S.ex[e.id]).length;
+ $('#stats').innerHTML=`<div><b>${S.thSeen.length} / ${THEORY.length}</b>кроків теорії переглянуто</div><div><b>${first} / ${QUESTIONS.length}</b>тестів з першої спроби</div><div><b>${ex} / ${EX.length}</b>вправ виконано</div>`+
+ (done<QUESTIONS.length||ex<EX.length?`<div style="background:var(--mag-soft)"><b style="font-size:18px">Порада</b>Повернись до ${done<QUESTIONS.length?'тестів':''}${done<QUESTIONS.length&&ex<EX.length?' і ':''}${ex<EX.length?'вправ':''}, які ще не завершено.</div>`:'')}
+$('#btnCopyK').addEventListener('click',async()=>{const t=$$('#konspekt .kc').map(c=>c.innerText.trim()).join('\n\n');
+ try{await navigator.clipboard.writeText('Опорний конспект · Урок 6\n\n'+t);toast('Конспект скопійовано')}catch(e){toast('Не вдалося скопіювати — виділи текст вручну')}});
+$('#btnPrintK').addEventListener('click',()=>{try{window.print()}catch(e){toast('Друк недоступний у цьому вікні')}});
+/* самоперевірка перед ПР */
+{const box=$('#readyList');const saved=S.ready||{};$$('input',box).forEach((c,k)=>{c.checked=!!saved[k];c.addEventListener('change',()=>{saved[k]=c.checked;S.ready=saved;save();upd()})});
+ const upd=()=>{const n=$$('input:checked',box).length,t=$$('input',box).length;$('#readyCnt').textContent=`${n} з ${t}`};upd()}
+
+/* ================== СТАРТ ================== */
+TTS.init();
+mainPlayer=new Player($('#mainPlayer'),true);
+modalPlayer=new Player($('#modalPlayer'),false);
+renderQuiz();
+go(S.stage||0);
+window.__lesson={QUESTIONS,THEORY,renderQuiz,get S(){return S},get player(){return mainPlayer},setQ:i=>{S.qi=i;renderQuiz()},setOrd:o=>{curOrd=o;document.querySelector('#quiz .qorder').innerHTML=orderHtml()}};
+
+}
+</script>
+</body>
+</html>
