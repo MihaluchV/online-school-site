@@ -225,6 +225,19 @@
          "new": true
         }
        ]
+      },
+      {
+       "title": "Розгалуження",
+       "desc": "Як програма приймає рішення: операції порівняння, логічний тип bool, інструкції if, else, elif, логічні операції and, or, not та вкладені розгалуження.",
+       "materials": [
+        {
+         "type": "theory",
+         "title": "",
+         "file": "7/python/urok-5.html",
+         "open": true,
+         "new": true
+        }
+       ]
       }
      ]
     },
