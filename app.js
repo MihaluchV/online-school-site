@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const TYPE_STYLE = {
+    lesson: { c: '#7E22CE', i: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5"/>' },
     theory: { c: '#0284C7', i: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5M8 7h7M8 11h7"/>' },
     slides: { c: '#D97706', i: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>' },
     video: { c: '#DB2777', i: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>' },
@@ -12,10 +13,11 @@
     test: { c: '#E11D48', i: '<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8"/>' }
   };
   // Типи матеріалів за замовчуванням (catalog.json може перейменувати їх, а нові типи додаються автоматично)
-  const DEF_TYPES = { theory: 'Теорія', slides: 'Презентація', video: 'Відеоурок', trainer: 'Тренажер', practical: 'Практична', quiz: 'Тест', test: 'Контрольна' };
+  const DEF_TYPES = { lesson: 'Урок', theory: 'Конспект', slides: 'Презентація', video: 'Відеоурок', trainer: 'Тренажер', practical: 'Практична', quiz: 'Тест', test: 'Контрольна' };
   // Підказки, що з’являються при наведенні на кнопки та позначки типів
   const TIPS = {
-    theory: 'Теорія — пояснення теми з прикладами',
+    lesson: 'Урок — повноцінний урок на 45 хвилин для самостійного опрацювання',
+    theory: 'Конспект — стислий виклад теми з прикладами',
     slides: 'Презентація — слайди до уроку',
     video: 'Відеоурок — відеопояснення теми',
     trainer: 'Тренажер — інтерактивні вправи для відпрацювання вмінь',
@@ -154,7 +156,9 @@
   fetch('catalog.json?t=' + Date.now(), { cache: 'no-store' })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(data => {
-      CAT = data; TYPES = Object.assign({}, DEF_TYPES, data.types || {});
+      // Назви типів задає код (ключі в catalog.json не змінюються, тож старі матеріали працюють як раніше)
+      CAT = data; TYPES = Object.assign({}, DEF_TYPES);
+      Object.keys(data.types || {}).forEach(k => { if (!TYPES[k]) TYPES[k] = data.types[k]; });
       CAT.classes.forEach(C => C.sections.forEach(S => S.topics.forEach(T => T.materials.forEach(m => ALL.push({ C, S, T, m })))));
       render();
     })

@@ -7,15 +7,15 @@
   const M = $('#modal'), mbody = $('#mbody'), gate = $('#gate'), work = $('#work'), acts = $('#acts');
   const EM = '@klas-kod.app'; // технічний домен старих логінів Клас-коду
   const SOFT = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email', 'auth/invalid-login-credentials'];
-  const TYPE_C = { theory: '#0284C7', slides: '#D97706', video: '#DB2777', trainer: '#0D9488', practical: '#4F46E5', quiz: '#65A30D', test: '#E11D48' };
+  const TYPE_C = { lesson: '#7E22CE', theory: '#0284C7', slides: '#D97706', video: '#DB2777', trainer: '#0D9488', practical: '#4F46E5', quiz: '#65A30D', test: '#E11D48' };
   const LOCKABLE = ['test', 'quiz']; // типи з перемикачем «відкрито / закрито»
-  const DEF_TYPES = { theory: 'Теорія', slides: 'Презентація', video: 'Відеоурок', trainer: 'Тренажер', practical: 'Практична', quiz: 'Тест', test: 'Контрольна' };
+  const DEF_TYPES = { lesson: 'Урок', theory: 'Конспект', slides: 'Презентація', video: 'Відеоурок', trainer: 'Тренажер', practical: 'Практична', quiz: 'Тест', test: 'Контрольна' };
 
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-  let cfg = { owner: 'MihaluchV', repo: 'school-online', branch: 'main', token: '' };
+  let cfg = { owner: 'MihaluchV', repo: 'online-school-site', branch: 'main', token: '' };
   const oldTok = load('hubTok'); // токен зі старої версії кабінету (зберігався в браузері)
   let AU = null, DB = null, user = null, prof = {};
   let cat = null, connected = false, dirty = false, busy = false, tab = 'edit', curC = null, curS = null;
@@ -98,7 +98,9 @@
 
   /* ---------- завантаження й збереження каталогу ---------- */
   function normalize(c) {
-    c.types = Object.assign({}, DEF_TYPES, c.types || {}); // нові типи (напр. «Практична») додаються автоматично
+    // Назви й порядок типів задає код; ключі (theory, test…) незмінні, тож уже додані матеріали не ламаються
+    const extra = c.types || {}; c.types = Object.assign({}, DEF_TYPES);
+    Object.keys(extra).forEach(k => { if (!c.types[k]) c.types[k] = extra[k]; });
     c.platforms = c.platforms || [];
     c.classes.forEach(C => C.sections.forEach(S => {
       S.topics = S.topics || []; S.img = S.img || '';
