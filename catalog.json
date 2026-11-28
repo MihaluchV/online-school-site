@@ -2,7 +2,8 @@
  "version": 1,
  "updated": "2026-11-28",
  "types": {
-  "theory": "Теорія",
+  "lesson": "Урок",
+  "theory": "Конспект",
   "slides": "Презентація",
   "video": "Відеоурок",
   "trainer": "Тренажер",
@@ -157,7 +158,7 @@
        "desc": "Що таке програма і мова програмування. Чим компілятор відрізняється від інтерпретатора. Як з'являлися мови від Ади Лавлейс до Python і де сьогодні потрібне вміння програмувати.",
        "materials": [
         {
-         "type": "theory",
+         "type": "lesson",
          "title": "Інтерактивний урок",
          "file": "7/python/urok-1.html",
          "open": true,
@@ -170,7 +171,7 @@
        "desc": "Як створити, зберегти й запустити програму на Python. Чим інтерактивний режим відрізняється від режиму програми і як прочитати повідомлення про помилку.",
        "materials": [
         {
-         "type": "theory",
+         "type": "lesson",
          "title": "Інтерактивний урок",
          "file": "7/python/urok-2.html",
          "open": true,
@@ -183,9 +184,16 @@
        "desc": "Як виводити дані функцією print(), параметри sep і end. Як зберігати значення у змінних і отримувати дані від користувача за допомогою input().",
        "materials": [
         {
-         "type": "theory",
+         "type": "lesson",
          "title": "Інтерактивний урок",
          "file": "7/python/urok-3.html",
+         "open": true,
+         "new": true
+        },
+        {
+         "type": "theory",
+         "title": "",
+         "file": "https://drive.google.com/file/d/1vd24fSSS7Bsv63BfvhbsGYpZM0QgSCUn/view?usp=sharing",
          "open": true,
          "new": true
         }
@@ -196,7 +204,7 @@
        "desc": "Типи даних int, float, str і bool, арифметичні операції та порядок дій. Перетворення введених даних і форматоване виведення результатів за допомогою f-рядків.",
        "materials": [
         {
-         "type": "theory",
+         "type": "lesson",
          "title": "Інтерактивний урок",
          "file": "7/python/urok-4.html",
          "open": true,
@@ -206,6 +214,13 @@
          "type": "trainer",
          "title": "",
          "file": "7/python/typy-danykh-peretvorennia-matematychni-o-trainer.html",
+         "open": true,
+         "new": true
+        },
+        {
+         "type": "theory",
+         "title": "",
+         "file": "https://drive.google.com/file/d/1WnySfytvX-pG3JhCWog0ABO33HmcuGTr/view?usp=sharing",
          "open": true,
          "new": true
         }
