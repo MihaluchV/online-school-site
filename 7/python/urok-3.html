@@ -700,7 +700,7 @@ const LESSONS=[
  {n:3,t:'print(), змінні, присвоювання',d:'Виведення даних, змінні, введення з клавіатури',ready:true},
  {n:4,t:'Арифметичні обчислення',d:'Типи даних, математичні операції, перетворення типів, форматований рядок',ready:true},
  {n:5,t:'Розгалуження',d:'Порівняння, if, else, elif, логічні операції',ready:true},
- {n:6,t:'Підпрограми',d:'Власні функції з аргументами та результатами',ready:false},
+ {n:6,t:'Підпрограми',d:'Функції def, аргументи, повернення результату return',ready:true},
  {n:'ПР',t:'Підсумкова практична робота',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna.html'}
 ];
 const STAGES=[
@@ -1003,25 +1003,27 @@ const PY={p:null,loading:null,
  load(statusEl){if(this.p)return Promise.resolve(this.p);if(this.loading)return this.loading;
   statusEl&&(statusEl.textContent='Завантажую Python (лише перший раз, ≈ 10–30 с)…');
   this.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=res;s.onerror=()=>rej(new Error('net'));document.head.appendChild(s)})
-   .then(()=>loadPyodide()).then(p=>{p.runPython(`
-def __mk_input(vals, echo):
+   .then(()=>loadPyodide()).then(p=>{p.runPython('exec(compile('+JSON.stringify(`
+def __mk_input(vals, echo, dflt=None):
     it = iter(list(vals))
     def input(prompt=''):
         try:
             v = next(it)
         except StopIteration:
-            raise EOFError('програмі бракує введених даних')
+            if dflt is None:
+                raise EOFError('програмі бракує введених даних')
+            v = dflt
         if echo:
             print(str(prompt) + v)
         return v
     return input
-`);this.p=p;statusEl&&(statusEl.textContent='');return p})
+`)+',"<helper>","exec"))');this.p=p;statusEl&&(statusEl.textContent='');return p})
    .catch(e=>{this.loading=null;statusEl&&(statusEl.textContent='');throw e});
   return this.loading},
  /* виконує код; повертає {out, err, line} */
- async run(code,inputs=[],echo=true,statusEl){const p=await this.load(statusEl);let out='';
+ async run(code,inputs=[],echo=true,statusEl,dflt){const p=await this.load(statusEl);let out='';
   p.setStdout({batched:s=>{out+=s+'\n'}});p.setStderr({batched:s=>{out+=s+'\n'}});
-  const g=p.toPy({});g.set('input',p.globals.get('__mk_input')(p.toPy(inputs),echo));
+  const g=p.toPy({});g.set('input',p.globals.get('__mk_input')(p.toPy(inputs),echo,dflt==null?null:String(dflt)));
   try{await p.runPythonAsync(code,{globals:g});return{out,err:null,line:null}}
   catch(e){const msg=String(e.message||e).trim();const m=[...msg.matchAll(/File "<exec>", line (\d+)/g)].pop();
    const last=msg.split('\n').pop();return{out,err:last,line:m?+m[1]:null}}
