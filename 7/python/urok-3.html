@@ -308,6 +308,15 @@ table.ex-t td:first-child{font-weight:600;width:38%}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;z-index:80;opacity:0;transition:.3s;pointer-events:none}
 .toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.qsel{font-family:"JetBrains Mono",monospace;font-size:15px;background:#fff8c2;color:#10183a;border:2px dashed var(--yel);border-radius:6px;padding:1px 4px;min-height:32px;margin:0 2px}
+.qsel.good{border:2px solid var(--ok);background:#d9f5e5}.qsel.wrong{border:2px solid var(--bad);background:#ffe1d1}
+.codebox.cloze{white-space:pre-wrap;line-height:2.1}
+.qlines .ln{cursor:pointer}.qlines .ln:hover{background:rgba(255,255,255,.08)}
+.qlines .ln.pick{background:rgba(55,118,171,.55)}.qlines .ln.good{background:rgba(46,160,67,.5)}.qlines .ln.wrong{background:rgba(224,17,95,.5)}
+.gutn{display:inline-block;width:1.8em;color:#7f8bb5;user-select:none}
+.qin{max-width:420px}.qin.good{border:2px solid var(--ok);background:var(--ok-soft)}.qin.wrong{border:2px solid var(--bad);background:var(--bad-soft)}
+.qorder .txt{font-family:"JetBrains Mono",monospace;white-space:pre}
+.mrow b.mono{font-family:"JetBrains Mono",monospace;font-weight:600}
 @media print{.top,.nav-bottom,.btn,.stage:not(#st-dz){display:none!important}#st-dz{display:block!important}}
 /* ---- урок 2: макети вікон середовищ ---- */
 .win{border:1px solid #b8bfd0;border-radius:10px;overflow:visible;background:#fff;color:#1b1f2a;font-size:13px;box-shadow:0 6px 18px rgba(10,20,50,.12);position:relative}
@@ -690,7 +699,7 @@ const LESSONS=[
  {n:2,t:'Середовища: IDLE, Thonny, pythonny.pp.ua',d:'Де писати, зберігати й запускати програми на Python',ready:true},
  {n:3,t:'print(), змінні, присвоювання',d:'Виведення даних, змінні, введення з клавіатури',ready:true},
  {n:4,t:'Арифметичні обчислення',d:'Типи даних, математичні операції, перетворення типів, форматований рядок',ready:true},
- {n:5,t:'Розгалуження',d:'if, else, elif: програма приймає рішення',ready:false},
+ {n:5,t:'Розгалуження',d:'Порівняння, if, else, elif, логічні операції',ready:true},
  {n:6,t:'Підпрограми',d:'Власні функції з аргументами та результатами',ready:false},
  {n:'ПР',t:'Підсумкова практична робота',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna.html'}
 ];
@@ -757,9 +766,8 @@ const QUESTIONS=[
  {type:'single',label:'Прогнозування результату',q:'Що виведе програма?',code:'print(2 + 3)',ref:0,opts:[
   {t:'5',ok:true},{t:'2 + 3',w:'Лапок немає, тож це вираз. Python спочатку його обчислить.'},{t:'23',w:'Числа без лапок додаються як числа: 2 + 3 = 5.'},{t:'Помилку',w:'Числа й вирази пишуть без лапок, тут усе правильно.'}],
   why:'Без лапок — вираз, його обчислюють.'},
- {type:'single',label:'Прогнозування результату',q:'Що виведе програма?',code:'print("Мені", 12, "років")',ref:2,opts:[
-  {t:'Мені 12 років',ok:true},{t:'Мені12років',w:'print() ставить між аргументами пробіл, якщо не задано sep.'},
-  {t:'Мені, 12, років',w:'Коми лише розділяють аргументи в коді. На екрані замість них з’являться пробіли.'},{t:'Помилку, бо 12 без лапок',w:'Текст і числа можна змішувати в одному print().'}],
+ {type:'input',label:'Впиши результат',q:'Що саме виведе програма? Впиши результат.',code:'print("Мені", 12, "років")',ref:2,answers:['Мені 12 років'],
+  wrong:{'Мені12років':'print() ставить між аргументами пробіл.','Мені, 12, років':'Коми лише розділяють аргументи в коді, на екрані замість них пробіли.'},w:'Аргументи виводяться через пробіл, без ком і лапок.',
   why:'Кілька аргументів → між ними пробіли.'},
  {type:'single',label:'Прогнозування результату',q:'Що виведе програма?',code:'print(1, 2, 3, sep="-")',ref:3,opts:[
   {t:'1-2-3',ok:true},{t:'1 2 3',w:'Параметр sep замінює пробіл на вказаний розділювач.'},{t:'1-2-3-',w:'sep ставиться лише МІЖ аргументами, не в кінці.'},{t:'-1-2-3',w:'sep ставиться лише між аргументами, не на початку.'}],
@@ -772,8 +780,8 @@ const QUESTIONS=[
   {t:'my_age',ok:true},{t:'score2',ok:true},{t:'2class',w:'Ім’я не може починатися з цифри.'},{t:'my age',w:'У імені не може бути пробілу. Використай підкреслення: my_age.'},
   {t:'city-name',w:'Дефіс Python сприйме як знак «мінус». Використай підкреслення.'},{t:'class',w:'class — службове слово Python, його не можна брати як ім’я змінної.'}],
   why:'Латинські літери, цифри (не на початку) і _ ; без пробілів, дефісів і службових слів.'},
- {type:'single',label:'Прогнозування результату',q:'Що виведе програма?',code:'x = 5\nx = 8\nprint(x)',ref:6,opts:[
-  {t:'8',ok:true},{t:'5',w:'Друге присвоювання замінило старе значення.'},{t:'5 8',w:'У змінній зберігається лише одне значення — останнє.'},{t:'13',w:'Присвоювання не додає, а замінює значення.'}],
+ {type:'input',label:'Впиши результат',q:'Що виведе програма? Впиши число.',code:'x = 5\nx = 8\nprint(x)',ref:6,answers:['8'],
+  wrong:{'5':'Друге присвоювання замінило старе значення.','13':'Присвоювання не додає, а замінює значення.','5 8':'У змінній зберігається лише одне значення — останнє.'},w:'Простеж скриньку x рядок за рядком.',
   why:'Нове присвоювання замінює старе значення.'},
  {type:'single',label:'Прогнозування результату',q:'Що виведе програма?',code:'name = "Оля"\nprint("name")',ref:8,opts:[
   {t:'name',ok:true},{t:'Оля',w:'Ім’я змінної взято в лапки, тому Python виводить саме слово name. Щоб вивести значення, пиши без лапок: print(name).'},
@@ -783,7 +791,10 @@ const QUESTIONS=[
   {t:'Текст "12" (рядок)',ok:true},{t:'Ціле число 12',w:'input() завжди повертає текст. Перетворювати текст на число навчимося на наступному уроці.'},
   {t:'Запитання «Скільки тобі років?»',w:'Запитання лише показується на екрані. У змінну потрапляє те, що ввів користувач.'},{t:'Нічого',w:'Введене значення зберігається у змінній зліва від знака =.'}],
   why:'input() завжди повертає рядок (str).'},
- {type:'match',label:'Установлення відповідності',q:'Установи відповідність.',ref:3,pairs:[
+ {type:'line',label:'Знайди рядок з помилкою',q:'У якому рядку програма спричинить помилку? Натисни на нього.',code:'name = "Оля"\nage = 12\nprint(\'Ім\'я:\', name)\nprint("Вік:", age)',line:2,ref:1,
+  lineW:{0:'Цей рядок правильний: текст у подвійних лапках.',1:'Число 12 без лапок — усе правильно.',3:'Тут усе правильно: текст у лапках, змінна без лапок.'},
+  why:'Апостроф у слові «Ім’я» закриває рядок в одинарних лапках. Розв’язок — подвійні лапки.'},
+ {type:'match',label:'Установлення відповідності',q:'Установи відповідність.',ref:3,mono:true,pairs:[
   ['print()','Виводить дані на екран'],['input()','Зчитує дані, введені з клавіатури'],['sep=','Розділювач між аргументами'],['end=','Чим закінчити рядок'],['=','Присвоїти значення змінній']],
   hint:'sep — від separator (розділювач), end — «кінець».',why:'print — вивести, input — ввести, sep — між, end — у кінці, = — присвоїти.'}
 ];
@@ -799,15 +810,20 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
 
 /* ================== НАВІГАЦІЯ ================== */
-$('#lessonSel').innerHTML=LESSONS.map(l=>`<option value="${l.n}" ${l.n===CUR?'selected':''}>${l.n==='ПР'?'Практична робота':'Урок '+l.n}${l.ready?'':' (скоро)'}</option>`).join('')+'<option value="menu">Усі матеріали розділу</option>';
+const lessonUrl=l=>l.href||`urok-${l.n}.html`;
+function renderLessonSel(){$('#lessonSel').innerHTML=LESSONS.map(l=>`<option value="${l.n}" ${l.n===CUR?'selected':''}>${l.n==='ПР'?'Практична робота':'Урок '+l.n}${l.ready||l.n===CUR?'':' (скоро)'}</option>`).join('')+'<option value="menu">Усі матеріали розділу</option>'}
+renderLessonSel();
 $('#lessonSel').addEventListener('change',e=>{const v=e.target.value;if(v==='menu'){location.href='../../index.html#s-7--python';return}
  const l=LESSONS.find(x=>String(x.n)===v);if(!l||l.n===CUR)return;
  if(!l.ready){toast('Цей урок ще готується');e.target.value=String(CUR);return}
- location.href=l.href||`urok-${l.n}.html`});
+ location.href=lessonUrl(l)});
 if($('#lessonCards'))$('#lessonCards').innerHTML=LESSONS.map(l=>`<div class="lcard ${l.n===CUR?'now':''}"><div class="num">${l.n==='ПР'?'Підсумок':'Урок '+l.n}${l.n===CUR?' · ти тут':''}</div><h3>${esc(l.t)}</h3><p>${esc(l.d)}</p></div>`).join('');
 $('#planList').innerHTML=STAGES.map((s,i)=>`<div><b>${i+1}. ${s.t}</b><span>≈ ${s.min} хв</span></div>`).join('');
 $('#stepsNav').innerHTML=STAGES.map((s,i)=>`<button type="button" data-stage="${i}"><span class="n">${i+1}</span>${s.t}</button>`).join('');
-{const nx=LESSONS[CUR],a=$('#nextLesson');if(a&&nx){a.href=nx.href||`urok-${nx.n}.html`;if(!nx.ready)a.addEventListener('click',e=>{e.preventDefault();toast('Наступний урок ще готується')})}}
+{const nx=LESSONS[CUR],a=$('#nextLesson');if(a&&nx){a.href=lessonUrl(nx);a.addEventListener('click',e=>{if(!nx.ready){e.preventDefault();toast('Наступний урок ще готується')}})}}
+/* автоматично визначаємо, які уроки вже є на сайті */
+if(/^https?:/.test(location.protocol))LESSONS.forEach(l=>{if(l.n===CUR)return;
+ fetch(lessonUrl(l),{method:'HEAD',cache:'no-store'}).then(r=>{const ok=r.ok;if(ok!==!!l.ready){l.ready=ok;renderLessonSel()}}).catch(()=>{})});
 
 let mainPlayer,modalPlayer;
 function go(i){
@@ -892,58 +908,91 @@ function typeIt(el){if(el.dataset.done)return;el.dataset.done=1;const full=el.te
 
 /* ================== ТЕСТИ ================== */
 const qState=i=>S.q[i]||(S.q[i]={tries:0,done:false,first:false});
-let curSel=[];
-function renderQuiz(){const i=S.qi,Q=QUESTIONS[i],st=qState(i);curSel=[];
+let curSel=[],curOrd=[],curLine=-1;
+const qnorm=s=>String(s).trim().replace(/\s+/g,' ').replace(/^["'«]|["'»]$/g,'').toLowerCase();
+function clozeHtml(Q){const parts=Q.code.split(/\{\{(\d+)\}\}/);let h='';
+ parts.forEach((p,k)=>{if(k%2===0)h+=esc(p);else{const b=Q.blanks[+p];const ord=b._o||(b._o=shuffle(b.opts));h+=`<select class="qsel" data-b="${p}" aria-label="Пропуск ${+p+1}"><option value="">?</option>${ord.map(o=>`<option value="${esc(o)}">${esc(o)===''?'(нічого)':esc(o)}</option>`).join('')}</select>`}});
+ return `<div class="codebox cloze">${h}</div>`}
+function orderHtml(){const Q=QUESTIONS[S.qi];return curOrd.map((t,k)=>`<li data-t="${esc(t)}"><span class="grip" aria-hidden="true">⋮⋮</span><span class="txt">${esc(t)}</span><button class="mv" type="button" data-up="${k}" aria-label="Вгору">↑</button><button class="mv" type="button" data-dn="${k}" aria-label="Вниз">↓</button></li>`).join('')}
+function renderQuiz(){const i=S.qi,Q=QUESTIONS[i],st=qState(i);curSel=[];curLine=-1;
  const dots=QUESTIONS.map((q,k)=>{const s=S.q[k];return `<button type="button" data-qi="${k}" class="${k===i?'cur':''} ${s&&s.done?'ok':(s&&s.tries?'tried':'')}" aria-label="Питання ${k+1}">${k+1}</button>`}).join('');
- let body='';
+ let body='',code=Q.code&&Q.type!=='line'&&Q.type!=='cloze'?`<div class="codebox" style="margin-bottom:14px">${esc(Q.code)}</div>`:'';
  if(Q.type==='single'||Q.type==='multi'){const order=Q._ord||(Q._ord=shuffle(Q.opts.map((o,k)=>k)));
   body=`<div class="opts">${order.map(k=>`<button type="button" class="opt ${Q.type==='multi'?'multi':''}" data-o="${k}"><span class="mk"></span><span>${esc(Q.opts[k].t)}</span></button>`).join('')}</div>`}
  if(Q.type==='match'){const rights=Q._r||(Q._r=shuffle(Q.pairs.map(p=>p[1])));
-  body=`<div class="match">${Q.pairs.map((p,k)=>`<div class="mrow" data-m="${k}"><b>${esc(p[0])}</b><select aria-label="${esc(p[0])}"><option value="">— обери —</option>${rights.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div>`).join('')}</div>`}
+  body=`<div class="match">${Q.pairs.map((p,k)=>`<div class="mrow" data-m="${k}"><b class="${Q.mono?'mono':''}">${esc(p[0])}</b><select aria-label="${esc(p[0])}"><option value="">— обери —</option>${rights.map((r,j)=>`<option value="${j}">${esc(r)}</option>`).join('')}</select></div>`).join('')}</div>`}
+ if(Q.type==='input')body=`<label class="caption-tag" for="qIn">${esc(Q.prompt||'Твоя відповідь')}</label><input class="pin qin" id="qIn" autocomplete="off" spellcheck="false" autocapitalize="off">`;
+ if(Q.type==='line')body=`<div class="codebox qlines">${Q.code.split('\n').map((l,k)=>`<span class="ln" data-l="${k}" role="button" tabindex="0"><span class="gutn">${k+1}</span>${esc(l)||' '}</span>`).join('')}</div>`;
+ if(Q.type==='cloze')body=clozeHtml(Q);
+ if(Q.type==='order'){curOrd=Q._sh||(Q._sh=(()=>{let o=shuffle(Q.items);if(o.join()===Q.items.join())o=o.slice().reverse();return o})());curOrd=curOrd.slice();body='<ol class="sortlist qorder"></ol>'}
  $('#quiz').innerHTML=`<div class="qhead"><span class="qtype">Питання ${i+1} з ${QUESTIONS.length} · ${Q.label}</span><div class="qdots">${dots}</div></div>
-  <div class="qtext">${esc(Q.q)}</div>${Q.code?`<div class="codebox" style="margin-bottom:14px">${esc(Q.code)}</div>`:''}
+  <div class="qtext">${esc(Q.q)}</div>${code}
   ${body}<div class="row" style="margin-top:14px"><button class="btn blue" id="qCheck" type="button">Перевірити</button></div><div class="fb" id="qFb"></div>`;
  $$('.qdots button').forEach(b=>b.addEventListener('click',()=>{S.qi=+b.dataset.qi;save();renderQuiz()}));
  $$('#quiz .opt').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.o;
   if(Q.type==='single'){curSel=[k];$$('#quiz .opt').forEach(x=>x.classList.toggle('sel',x===b))}
   else{curSel=curSel.includes(k)?curSel.filter(x=>x!==k):curSel.concat(k);b.classList.toggle('sel')}}));
+ if(Q.type==='input'){const inp=$('#qIn');inp.addEventListener('keydown',e=>{if(e.key==='Enter')checkQ()})}
+ if(Q.type==='line')$$('#quiz .qlines .ln').forEach(el=>{const pick=()=>{if($('#qCheck').disabled)return;curLine=+el.dataset.l;$$('#quiz .qlines .ln').forEach(x=>x.classList.toggle('pick',x===el))};
+  el.addEventListener('click',pick);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})});
+ if(Q.type==='order'){const ol=$('#quiz .qorder');const draw=()=>{ol.innerHTML=orderHtml()};draw();
+  ol.addEventListener('click',e=>{if($('#qCheck').disabled)return;const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');
+   if(u){const k=+u.dataset.up;if(k>0){[curOrd[k-1],curOrd[k]]=[curOrd[k],curOrd[k-1]];draw()}}
+   if(d){const k=+d.dataset.dn;if(k<curOrd.length-1){[curOrd[k+1],curOrd[k]]=[curOrd[k],curOrd[k+1]];draw()}}});
+  if(window.Sortable)Sortable.create(ol,{animation:150,handle:'.grip',onEnd:()=>{curOrd=$$('li',ol).map(li=>li.dataset.t);draw()}})}
  $('#qCheck').addEventListener('click',checkQ);
  if(st.done)showCorrect(true)}
 function checkQ(){const i=S.qi,Q=QUESTIONS[i],st=qState(i);let ok=false,msg='';
+ if($('#qCheck').disabled)return;
  if(Q.type==='single'){if(!curSel.length){toast('Спочатку обери відповідь');return}
   const o=Q.opts[curSel[0]];ok=!!o.ok;msg=o.w||'';}
  if(Q.type==='multi'){if(!curSel.length){toast('Обери хоча б одну відповідь');return}
   const need=Q.opts.map((o,k)=>o.ok?k:-1).filter(k=>k>=0);const wrong=curSel.filter(k=>!Q.opts[k].ok),miss=need.filter(k=>!curSel.includes(k));
   ok=!wrong.length&&!miss.length;msg=wrong.map(k=>Q.opts[k].w).join(' ')+(miss.length?` Ти обрав не всі правильні варіанти: бракує ще ${miss.length}.`:'');
   $$('#quiz .opt').forEach(b=>{const k=+b.dataset.o;if(curSel.includes(k))b.classList.add(Q.opts[k].ok?'good':'wrong')})}
- if(Q.type==='match'){const rows=$$('#quiz .mrow');let good=0,empty=0;
-  rows.forEach(r=>{const k=+r.dataset.m,v=$('select',r).value;if(!v)empty++;const g=v===Q.pairs[k][1];if(g)good++;r.classList.toggle('good',g);r.classList.toggle('wrong',!g&&!!v)});
+ if(Q.type==='match'){const rows=$$('#quiz .mrow');let good=0,empty=0;const rights=Q._r;
+  rows.forEach(r=>{const k=+r.dataset.m,v=$('select',r).value;if(v==='')empty++;const g=v!==''&&rights[+v]===Q.pairs[k][1];if(g)good++;r.classList.toggle('good',g);r.classList.toggle('wrong',!g&&v!=='')});
   if(empty){toast('Заповни всі пари');rows.forEach(r=>r.classList.remove('good','wrong'));return}
   ok=good===Q.pairs.length;msg=`Правильних пар: ${good} з ${Q.pairs.length}. ${Q.hint||''}`}
+ if(Q.type==='input'){const v=$('#qIn').value;if(!v.trim()){toast('Впиши відповідь');return}
+  ok=Q.answers.some(a=>qnorm(a)===qnorm(v));const wk=Object.keys(Q.wrong||{}).find(k=>qnorm(k)===qnorm(v));msg=wk?Q.wrong[wk]:(Q.w||'Перевір ще раз.');
+  $('#qIn').classList.add(ok?'good':'wrong')}
+ if(Q.type==='line'){if(curLine<0){toast('Натисни на рядок');return}
+  ok=curLine===Q.line;msg=(Q.lineW&&Q.lineW[curLine])||Q.w||'Цей рядок записано правильно. Пошукай інший.';
+  $$('#quiz .qlines .ln')[curLine].classList.add(ok?'good':'wrong')}
+ if(Q.type==='cloze'){const sels=$$('#quiz .qsel');if(sels.some(s=>s.value==='')){toast('Заповни всі пропуски');return}
+  let good=0;sels.forEach(s=>{const g=s.value===Q.blanks[+s.dataset.b].ok;if(g)good++;s.classList.toggle('good',g);s.classList.toggle('wrong',!g)});
+  ok=good===sels.length;msg=`Правильно заповнено: ${good} з ${sels.length}. ${Q.hint||''}`}
+ if(Q.type==='order'){let good=0;$$('#quiz .qorder li').forEach((li,k)=>{const g=li.dataset.t===Q.items[k];if(g)good++;li.classList.toggle('good',g);li.classList.toggle('wrong',!g)});
+  ok=good===Q.items.length;msg=`На своїх місцях ${good} з ${Q.items.length} (позначено зеленим). ${Q.hint||''}`}
  if(Q.type==='single')$$('#quiz .opt').forEach(b=>{if(+b.dataset.o===curSel[0])b.classList.add(ok?'good':'wrong')});
  if(!st.done)st.tries++;
  if(ok){if(!st.done&&st.tries===1)st.first=true;st.done=true;save();showCorrect(false);return}
  save();const fb=$('#qFb');fb.className='fb show bad';
  fb.innerHTML=`<h4>Поки що не так</h4><p>${esc(msg)}</p><p>Цю тему пояснено в кроці теорії <b>«${esc(THEORY[Q.ref].t)}»</b>.</p>
   <div class="row"><button class="btn pri" id="qTheory" type="button">Переглянути крок теорії</button><button class="btn" id="qRetry" type="button">Спробувати ще раз</button>${st.tries>=3?'<button class="btn" id="qShow" type="button">Показати правильну відповідь</button>':''}</div>`;
- $$('#quiz .opt').forEach(b=>b.disabled=true);$$('#quiz select').forEach(s=>s.disabled=true);$('#qCheck').disabled=true;
+ $$('#quiz .opt').forEach(b=>b.disabled=true);$$('#quiz select, #quiz input').forEach(s=>s.disabled=true);$('#qCheck').disabled=true;
  $('#qTheory').addEventListener('click',()=>openTheory(Q.ref));$('#qRetry').addEventListener('click',renderQuiz);
  const sh=$('#qShow');sh&&sh.addEventListener('click',()=>{st.done=true;save();showCorrect(true)})}
 function showCorrect(restored){const i=S.qi,Q=QUESTIONS[i];
- if(Q.type!=='match')$$('#quiz .opt').forEach(b=>{const o=Q.opts[+b.dataset.o];b.disabled=true;b.classList.remove('wrong','sel');if(o.ok)b.classList.add('good')});
- else $$('#quiz .mrow').forEach(r=>{const s=$('select',r);s.value=Q.pairs[+r.dataset.m][1];s.disabled=true;r.classList.remove('wrong');r.classList.add('good')});
+ if(Q.type==='single'||Q.type==='multi')$$('#quiz .opt').forEach(b=>{const o=Q.opts[+b.dataset.o];b.disabled=true;b.classList.remove('wrong','sel');if(o.ok)b.classList.add('good')});
+ if(Q.type==='match')$$('#quiz .mrow').forEach(r=>{const s=$('select',r);s.value=String(Q._r.indexOf(Q.pairs[+r.dataset.m][1]));s.disabled=true;r.classList.remove('wrong');r.classList.add('good')});
+ if(Q.type==='input'){const inp=$('#qIn');if(restored||!inp.value.trim())inp.value=Q.answers[0];inp.disabled=true;inp.classList.remove('wrong');inp.classList.add('good')}
+ if(Q.type==='line'){$$('#quiz .qlines .ln').forEach((el,k)=>{el.classList.remove('pick','wrong');el.classList.toggle('good',k===Q.line)})}
+ if(Q.type==='cloze')$$('#quiz .qsel').forEach(s=>{s.value=Q.blanks[+s.dataset.b].ok;s.disabled=true;s.classList.remove('wrong');s.classList.add('good')});
+ if(Q.type==='order'){curOrd=Q.items.slice();const ol=$('#quiz .qorder');ol.innerHTML=orderHtml();$$('li',ol).forEach(li=>li.classList.add('good'));$$('.mv',ol).forEach(b=>b.disabled=true)}
  $('#qCheck').disabled=true;const fb=$('#qFb');fb.className='fb show good';
  const last=i===QUESTIONS.length-1;
  fb.innerHTML=`<h4>${restored?'Правильна відповідь':'Правильно!'}</h4><p>${esc(Q.why)}</p><div class="row"><button class="btn pri" id="qNext" type="button">${last?'Підсумок тесту':'Наступне питання →'}</button></div>`;
  $('#qNext').addEventListener('click',()=>{if(last)quizSummary();else{S.qi=i+1;save();renderQuiz()}});
  $$('.qdots button')[i].classList.add('ok')}
-function quizSummary(){const done=QUESTIONS.filter((q,k)=>S.q[k]&&S.q[k].done).length,first=QUESTIONS.filter((q,k)=>S.q[k]&&S.q[k].first).length;
+function quizSummary(){const n=QUESTIONS.length,done=QUESTIONS.filter((q,k)=>S.q[k]&&S.q[k].done).length,first=QUESTIONS.filter((q,k)=>S.q[k]&&S.q[k].first).length;
  const left=QUESTIONS.map((q,k)=>k).filter(k=>!(S.q[k]&&S.q[k].done));
- $('#quiz').innerHTML=`<h3>Підсумок тесту</h3><div class="stat"><div><b>${first} з ${QUESTIONS.length}</b>правильно з першої спроби</div><div><b>${done} з ${QUESTIONS.length}</b>питань розв’язано</div></div>
- <p>${first>=7?'Чудово! Ти добре зрозумів тему.':first>=5?'Добре! Переглянь кроки теорії, де були помилки.':'Варто ще раз переглянути теорію і пройти тест знову.'}</p>
- <div class="row">${left.length?`<button class="btn blue" id="qLeft" type="button">До нерозв’язаного питання</button>`:''}<button class="btn" id="qAgain" type="button">Пройти тест ще раз</button><button class="btn pri" data-go="5" type="button">До закріплення →</button></div>`;
+ $('#quiz').innerHTML=`<h3>Підсумок тесту</h3><div class="stat"><div><b>${first} з ${n}</b>правильно з першої спроби</div><div><b>${done} з ${n}</b>питань розв’язано</div></div>
+ <p>${first>=n*0.8?'Чудово! Ти добре зрозумів тему.':first>=n*0.6?'Добре! Переглянь кроки теорії, де були помилки.':'Варто ще раз переглянути теорію і пройти тест знову.'}</p>
+ <div class="row">${left.length?`<button class="btn blue" id="qLeft" type="button">До нерозв’язаного питання</button>`:''}<button class="btn" id="qAgain" type="button">Пройти тест ще раз</button><button class="btn pri" data-go="${STAGES.findIndex(s=>s.id==='vpravy')}" type="button">До закріплення →</button></div>`;
  const ql=$('#qLeft');ql&&ql.addEventListener('click',()=>{S.qi=left[0];save();renderQuiz()});
- $('#qAgain').addEventListener('click',()=>{S.q={};S.qi=0;QUESTIONS.forEach(q=>{delete q._ord;delete q._r});save();renderQuiz()})}
+ $('#qAgain').addEventListener('click',()=>{S.q={};S.qi=0;QUESTIONS.forEach(q=>{delete q._ord;delete q._r;delete q._sh;(q.blanks||[]).forEach(b=>delete b._o)});save();renderQuiz()})}
 function openTheory(k){$('#thModal').classList.add('show');modalPlayer.show(k);$('#thClose').focus()}
 $('#thClose').addEventListener('click',()=>{modalPlayer.stop();$('#thModal').classList.remove('show');renderQuiz()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#thModal').classList.contains('show'))$('#thClose').click()});
