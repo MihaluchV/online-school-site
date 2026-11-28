@@ -612,25 +612,27 @@ const PY={p:null,loading:null,
  load(statusEl){if(this.p)return Promise.resolve(this.p);if(this.loading)return this.loading;
   statusEl&&(statusEl.textContent='Завантажую Python (лише перший раз, ≈ 10–30 с)…');
   this.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=res;s.onerror=()=>rej(new Error('net'));document.head.appendChild(s)})
-   .then(()=>loadPyodide()).then(p=>{p.runPython(`
-def __mk_input(vals, echo):
+   .then(()=>loadPyodide()).then(p=>{p.runPython('exec(compile('+JSON.stringify(`
+def __mk_input(vals, echo, dflt=None):
     it = iter(list(vals))
     def input(prompt=''):
         try:
             v = next(it)
         except StopIteration:
-            raise EOFError('програмі бракує введених даних')
+            if dflt is None:
+                raise EOFError('програмі бракує введених даних')
+            v = dflt
         if echo:
             print(str(prompt) + v)
         return v
     return input
-`);this.p=p;statusEl&&(statusEl.textContent='');return p})
+`)+',"<helper>","exec"))');this.p=p;statusEl&&(statusEl.textContent='');return p})
    .catch(e=>{this.loading=null;statusEl&&(statusEl.textContent='');throw e});
   return this.loading},
  /* виконує код; повертає {out, err, line} */
- async run(code,inputs=[],echo=true,statusEl){const p=await this.load(statusEl);let out='';
+ async run(code,inputs=[],echo=true,statusEl,dflt){const p=await this.load(statusEl);let out='';
   p.setStdout({batched:s=>{out+=s+'\n'}});p.setStderr({batched:s=>{out+=s+'\n'}});
-  const g=p.toPy({});g.set('input',p.globals.get('__mk_input')(p.toPy(inputs),echo));
+  const g=p.toPy({});g.set('input',p.globals.get('__mk_input')(p.toPy(inputs),echo,dflt==null?null:String(dflt)));
   try{await p.runPythonAsync(code,{globals:g});return{out,err:null,line:null}}
   catch(e){const msg=String(e.message||e).trim();const m=[...msg.matchAll(/File "<exec>", line (\d+)/g)].pop();
    const last=msg.split('\n').pop();return{out,err:last,line:m?+m[1]:null}}
@@ -774,6 +776,7 @@ function renderTask(){const T=A.tasks[A.cur],Q=T.q,B=BANK[T.i],locked=T.st==='do
  if(Q.type==='order')body='<ol class="sortlist qorder"></ol>';
  if(Q.type==='code'||Q.type==='func')body=`${Q.ex?`<div class="caption-tag">Приклад роботи</div><div class="console" style="margin-bottom:10px">${esc(Q.ex)}</div>`:''}
   ${Q.type==='code'?`<label class="caption-tag" for="aInp">Що введе користувач (кожне значення з нового рядка) — для твоєї перевірки</label><textarea class="ed" id="aInp" rows="2" style="min-height:60px" spellcheck="false" ${locked?'disabled':''}>${esc(Q.tests[0][0].join('\n'))}</textarea>`:''}
+  ${Q.type==='func'?`<label class="caption-tag" for="aInp">Якщо твоя програма використовує input(), впиши тут, що введе користувач (кожне значення з нового рядка)</label><textarea class="ed" id="aInp" rows="2" style="min-height:60px" spellcheck="false" ${locked?'disabled':''}></textarea>`:''}
   <textarea class="ed" id="aCode" spellcheck="false" autocapitalize="off" aria-label="Код Python" rows="7" style="margin-top:8px" ${locked?'disabled':''}>${esc(T.ans!=null?T.ans:Q.start)}</textarea>
   <div class="row" style="margin-top:8px"><button class="btn" type="button" id="aRun" ${locked?'disabled':''}>Запустити</button><span id="aSt" style="color:var(--mute);font-size:14px"></span></div>
   <div class="caption-tag" style="margin-top:8px">Оболонка</div><div class="console" id="aOut"></div>`;
@@ -794,8 +797,8 @@ function renderTask(){const T=A.tasks[A.cur],Q=T.q,B=BANK[T.i],locked=T.st==='do
    if(u){const k=+u.dataset.up;if(k>0){[W.ord[k-1],W.ord[k]]=[W.ord[k],W.ord[k-1]];draw()}}if(d){const k=+d.dataset.dn;if(k<W.ord.length-1){[W.ord[k+1],W.ord[k]]=[W.ord[k],W.ord[k+1]];draw()}}});
   if(window.Sortable&&!locked)Sortable.create(ol,{animation:150,handle:'.grip',onEnd:()=>{W.ord=$$('li',ol).map(li=>li.dataset.t);draw()}})}
  if(Q.type==='code'||Q.type==='func'){const ta=$('#aCode');ta.addEventListener('input',()=>{T.ans=ta.value;saveA()});
-  $('#aRun').addEventListener('click',async()=>{$('#aRun').disabled=true;try{const ins=Q.type==='code'?$('#aInp').value.split('\n').map(s=>s.replace(/\r/g,'')).filter((s,i,a)=>!(i===a.length-1&&s==='')):[];
-   const r=await PY.run(ta.value,ins,true,$('#aSt'));showRun($('#aOut'),r);if(r.err)$('#aOut').insertAdjacentHTML('beforeend','\n<span style="color:#ffd43b">'+errHelp(r).replace(/<[^>]+>/g,'')+'</span>')}catch(e){$('#aOut').innerHTML=NOPY}$('#aRun').disabled=false})}
+  $('#aRun').addEventListener('click',async()=>{$('#aRun').disabled=true;try{const ins=$('#aInp')?$('#aInp').value.split('\n').map(s=>s.replace(/\r/g,'')).filter((s,i,a)=>!(i===a.length-1&&s==='')):[];
+   const r=await PY.run(ta.value,ins,true,$('#aSt'));showRun($('#aOut'),r);if(Q.type==='func'&&!r.out&&!r.err)$('#aOut').textContent='(програма нічого не вивела)\nЩоб побачити, що повертає функція, виклич її всередині print(...).';if(r.err)$('#aOut').insertAdjacentHTML('beforeend','\n<span style="color:#ffd43b">'+errHelp(r).replace(/<[^>]+>/g,'')+'</span>')}catch(e){$('#aOut').innerHTML=NOPY}$('#aRun').disabled=false})}
  $$('#task [data-hint]').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.hint;if(T.hints>k)return;T.hints=k+1;saveA();renderTask()}));
  $('#aPrev').addEventListener('click',()=>go2(A.cur-1));$('#aNext').addEventListener('click',()=>go2(A.cur+1));
  $('#aSkip').addEventListener('click',()=>{T.st='skip';saveA();go2(nextOpen(A.cur))});
@@ -814,7 +817,7 @@ async function submit(){const T=A.tasks[A.cur],Q=T.q,B=BANK[T.i];let frac=0,ans=
  if(Q.type==='code'||Q.type==='func'){const c=$('#aCode').value;ans=c;$('#aSubmit').disabled=true;$('#aFb').className='fb show';$('#aFb').innerHTML='<p>Перевіряю розв’язок на тестах…</p>';
   try{let pass=0;
    if(Q.type==='code'){for(const [inp,want] of Q.tests){const r=await PY.run(c,inp,false,$('#aSt'));if(!r.err&&r.out.replace(/[ \t]+$/gm,'').trim()===want)pass++}}
-   else{if(new RegExp('def\\s+'+Q.fname+'\\s*\\(').test(c)){const r=await PY.run(c+'\nprint("<<<T>>>")\n'+Q.calls.map(x=>`print(repr(${x[0]}))`).join('\n'),[],false,$('#aSt'));
+   else{if(new RegExp('def\\s+'+Q.fname+'\\s*\\(').test(c)){const r=await PY.run(c+'\nprint("<<<T>>>")\n'+Q.calls.map(x=>`print(repr(${x[0]}))`).join('\n'),[],false,$('#aSt'),'2');
     if(!r.err){const got=(r.out.split('<<<T>>>\n')[1]||'').trim().split('\n');if(got.length===Q.calls.length)Q.calls.forEach((x,k)=>{if(got[k]===x[1])pass++})}}}
    const n=Q.type==='code'?Q.tests.length:Q.calls.length;frac=pass/n;detail=`${pass}/${n} тестів`}
   catch(e){$('#aSubmit').disabled=false;$('#aFb').innerHTML=NOPY;return}}
