@@ -162,7 +162,7 @@
          "title": "Інтерактивний урок",
          "file": "7/python/urok-1.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -175,7 +175,7 @@
          "title": "Інтерактивний урок",
          "file": "7/python/urok-2.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -188,14 +188,14 @@
          "title": "Інтерактивний урок",
          "file": "7/python/urok-3.html",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "theory",
          "title": "",
          "file": "https://drive.google.com/file/d/1vd24fSSS7Bsv63BfvhbsGYpZM0QgSCUn/view?usp=sharing",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -208,21 +208,21 @@
          "title": "Інтерактивний урок",
          "file": "7/python/urok-4.html",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "theory",
          "title": "",
          "file": "https://drive.google.com/file/d/1WnySfytvX-pG3JhCWog0ABO33HmcuGTr/view?usp=sharing",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "trainer",
          "title": "",
          "file": "7/python/typy-danykh-peretvorennia-matematychni-o-trainer.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -232,7 +232,7 @@
        "materials": [
         {
          "type": "lesson",
-         "title": "",
+         "title": "Інтерактивний урок",
          "file": "7/python/urok-5.html",
          "open": true,
          "new": true
