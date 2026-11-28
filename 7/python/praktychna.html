@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практична робота · Алгоритми та програми 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружній, ясний, для 12-13 років; коротко й наочно
+   IDEA: зошит юного програміста — від блоків Scratch до рядка коду Python
+   PICTURE: блоки Scratch, що перетворюються на код, і анімовані схеми кожного кроку
+   COLOUR and TYPE: глибокий синій (#0b1f4b), білі панелі, маджента-акцент, жовтий Python для коду; Rubik + Inter + JetBrains Mono
+   LAYOUT: верхня смуга з навігацією етапів, одна колонка до 1100px, кожен етап — окремий екран */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#ffffff,#0f1c3d);--soft:light-dark(#eef2fb,#132452);
+--ink:light-dark(#10183a,#e9edf8);--mute:light-dark(#55608a,#a6b0d2);--line:light-dark(#d6dcef,#25366a);
+--navy:#0b1f4b;--mag:#e0115f;--mag-soft:light-dark(#fde6ef,#3d1330);--yel:#ffd43b;--pyb:#3776ab;
+--ok:light-dark(#0f8a4f,#43d18d);--ok-soft:light-dark(#e3f6ec,#0f3324);--bad:light-dark(#c2410c,#ff9b6a);--bad-soft:light-dark(#fff0e6,#3a1d10);
+--code:light-dark(#0f1730,#050a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(28px,4.4vw,46px)}h2{font-size:clamp(24px,3.2vw,34px)}h3{font-size:20px}
+p{margin:0 0 .8em}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+
+/* верхня смуга */
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px max(3vw,12px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.brand{font-family:Rubik,Inter,Arial,sans-serif;font-weight:600;font-size:15px;opacity:.9;margin-right:auto}
+.brand b{color:var(--yel);font-weight:600}
+.tbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:8px 12px;min-height:40px;font-size:14px}
+.tbtn:hover{background:rgba(255,255,255,.22)}
+select.tbtn option{color:#10183a}
+@media(max-width:600px){.brand{font-size:13px;flex-basis:100%}.top-in{padding-top:8px;padding-bottom:6px}.top-in .tbtn{flex:1;min-height:38px;padding:6px 10px}}
+.steps{max-width:1180px;margin:0 auto;padding:0 max(3vw,12px) 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.steps button{flex:none;border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.1);color:#cfd7f3;font-size:13.5px;min-height:36px;white-space:nowrap}
+.steps button .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.18);font-size:12px;margin-right:6px}
+.steps button.cur{background:var(--yel);color:#10183a;font-weight:600}
+.steps button.cur .n{background:#10183a;color:var(--yel)}
+.steps button.seen:not(.cur) .n{background:var(--ok);color:#fff}
+
+main{max-width:1100px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,14px) 60px}
+.stage{display:none;animation:fade .35s ease}
+.stage.cur{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{color:var(--mag);font-weight:600;font-size:15px;margin-bottom:6px}
+.lead{font-size:18px;color:var(--mute);max-width:68ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,28px);margin:18px 0}
+.soft{background:var(--soft);border-radius:14px;padding:14px 18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:600;background:var(--soft);color:var(--ink)}
+.btn:hover{filter:brightness(.96)}
+.btn.pri{background:var(--mag);color:#fff}
+.btn.blue{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nav-bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+
+/* вітання */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;height:auto;display:block}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.plan div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.plan b{display:block;font-family:Rubik,Inter,Arial,sans-serif;font-size:15px}
+.plan span{color:var(--mute)}
+ul.goals{padding-left:1.2em;margin:.4em 0}ul.goals li{margin:.25em 0}
+
+/* огляд розділу */
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+.lcard .num{font-family:Rubik,Inter,Arial,sans-serif;font-weight:700;color:var(--pyb);font-size:14px}
+.lcard.now{border:2px solid var(--mag);background:var(--mag-soft)}
+.lcard.now .num{color:var(--mag)}
+.lcard h3{font-size:17px;margin:.2em 0 .3em}
+.lcard p{font-size:14px;color:var(--mute);margin:0}
+
+/* scratch-блоки */
+.sb{display:inline-block;position:relative;color:#fff;font-weight:600;font-size:14px;padding:8px 14px 8px 12px;border-radius:6px;margin:0;line-height:1.3;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sb-ev{background:#ffbf00;color:#4a3500;border-radius:16px 16px 6px 6px}
+.sb-lk{background:#9966ff}.sb-mo{background:#4c97ff}.sb-ct{background:#ffab19;color:#4a3000}
+.sb i{font-style:normal;background:#fff;color:#333;border-radius:10px;padding:0 8px;margin:0 3px;font-weight:500}
+.stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+
+/* актуалізація */
+.kitchen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+@media(max-width:760px){.kitchen{grid-template-columns:minmax(0,1fr)}}
+.robot-wrap{position:relative;text-align:center}
+.robot-wrap svg{width:min(260px,70%);height:auto}
+.bubble{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-weight:500;min-height:48px;margin:0 auto 10px;max-width:320px;transition:.3s}
+.bubble.err{border-color:var(--bad);background:var(--bad-soft)}
+.bubble.good{border-color:var(--ok);background:var(--ok-soft)}
+.robot.shake{animation:shake .5s}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-3deg)}75%{transform:translateX(8px) rotate(3deg)}}
+ol.recipe{list-style:none;padding:0;margin:0;counter-reset:r}
+ol.recipe li{counter-increment:r;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;transition:.3s;background:var(--panel)}
+ol.recipe li::before{content:counter(r);display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);font-weight:600;font-size:14px}
+ol.recipe li.run{border-color:var(--pyb);box-shadow:0 0 0 3px rgba(55,118,171,.25)}
+ol.recipe li.done{border-color:var(--ok)}
+ol.recipe li.done::before{background:var(--ok);color:#fff}
+ol.recipe li.err{border-color:var(--bad);background:var(--bad-soft)}
+ol.recipe li.fixed span{color:var(--ok);font-weight:600}
+
+/* плеєр теорії */
+.player{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+.tp-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.tp-title{font-family:Rubik,Inter,Arial,sans-serif;font-weight:600;font-size:18px}
+.tp-count{font-size:14px;color:var(--mute)}
+.tp-dots{display:flex;gap:5px;flex-wrap:wrap}
+.tp-dots button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:12px;padding:0}
+.tp-dots button.cur{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tp-dots button.seen:not(.cur){background:var(--ok-soft);border-color:var(--ok)}
+.tp-stage{min-height:380px;padding:clamp(14px,2.5vw,28px);position:relative}
+.tp-cap{border-top:1px solid var(--line);padding:14px 18px;background:light-dark(#fffbea,#1a1a10);font-size:17px;line-height:1.5;min-height:78px;display:flex;gap:12px;align-items:flex-start}
+.tp-text{max-height:42vh;overflow-y:auto}
+.tp-cap .ico{flex:none;width:28px;height:28px;border-radius:50%;background:var(--yel);display:grid;place-items:center;color:#10183a;font-weight:700;font-size:14px}
+.tp-ctrl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;border-top:1px solid var(--line);justify-content:space-between}
+.tp-ctrl .row{gap:8px}
+@media(max-width:600px){.tp-ctrl{padding:10px}.tp-ctrl .row{width:100%}.tp-ctrl .btn{flex:1 1 auto;padding:8px 10px;font-size:14px;min-height:42px}.tp-stage{min-height:300px}}
+.tts-note{font-size:13px;color:var(--mute);padding:0 18px 10px}
+.b{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.b.on{opacity:1;transform:none}
+.hl{background:var(--yel)!important;color:#10183a!important;border-radius:4px;box-shadow:0 0 0 3px var(--yel);transition:.3s}
+.def{border-left:5px solid var(--mag);background:var(--mag-soft);padding:12px 16px;border-radius:0 12px 12px 0;font-size:17px;margin-top:16px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}.duo .arr{transform:rotate(90deg);justify-self:center}}
+.arr{font-size:36px;color:var(--mag);text-align:center;font-weight:700}
+.codebox{background:var(--code);color:#e8ecff;border-radius:12px;padding:14px 16px;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.7;overflow-x:auto;white-space:pre}
+.codebox .k{color:var(--yel)}.codebox .s{color:#9ee6a8}.codebox .p{color:#ff9fc4}.codebox .c{color:#7f8bb5}
+.codebox .ln{display:block;padding:0 6px;border-radius:6px;transition:.3s}
+.codebox .ln.run{background:rgba(55,118,171,.45)}
+.codebox .ln.err{background:rgba(224,17,95,.45)}
+.codebox .ln.skip{opacity:.35;text-decoration:line-through}
+.console{background:#000;color:#d7ffd9;border-radius:10px;padding:10px 14px;font-family:"JetBrains Mono",monospace;font-size:14px;min-height:60px;white-space:pre-wrap}
+.console .e{color:#ff8a8a}
+.caption-tag{font-size:13px;color:var(--mute);margin-bottom:6px}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:700px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.part{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:var(--panel)}
+.part b{display:block;font-family:Rubik,Inter,Arial,sans-serif;font-size:16px;color:var(--pyb)}
+.meanings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:560px){.meanings{grid-template-columns:minmax(0,1fr)}}
+.meaning{border:1px dashed var(--line);border-radius:12px;padding:12px;text-align:center;font-size:15px}
+.meaning svg{width:56px;height:56px;display:block;margin:0 auto 6px}
+.phrase{font-family:Rubik,Inter,Arial,sans-serif;font-size:clamp(22px,3vw,30px);text-align:center;padding:10px;border-radius:14px;background:var(--soft)}
+.ladder{display:grid;gap:10px}
+.rung{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--panel)}
+@media(max-width:560px){.rung{grid-template-columns:minmax(0,1fr)}}
+.rung .lv{font-family:Rubik,Inter,Arial,sans-serif;font-weight:600}
+.rung .mono{font-size:16px}
+.rung.hi{border-color:var(--pyb);background:light-dark(#e9f2fb,#10284a)}
+.rung.lo{border-color:var(--line);background:var(--soft)}
+.cpu{display:flex;align-items:center;gap:12px;justify-content:center;font-weight:600}
+.cpu svg{width:64px;height:64px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-left:6px}
+.tag.lo{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.tag.hi{background:var(--pyb);color:#fff}
+
+/* транслятори */
+.lane{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);align-items:center;gap:10px;padding:14px;border-radius:14px;background:var(--soft);margin-bottom:12px;position:relative;overflow:hidden}
+@media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr)}}
+.lane h4{grid-column:1/-1;margin:0 0 4px;font-family:Rubik,Inter,Arial,sans-serif;font-size:17px}
+.tbox{background:var(--navy);color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:600;font-family:Rubik,Inter,Arial,sans-serif;position:relative;z-index:2}
+.tbox small{display:block;font-weight:400;font-family:Inter,Arial,sans-serif;font-size:12px;opacity:.8}
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.5}
+.lchip{display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-family:"JetBrains Mono",monospace;font-size:13px;margin:3px 0}
+.outfile{background:#1d7a46;color:#fff;border-radius:10px;padding:10px;text-align:center;font-weight:600;opacity:0}
+.on .outfile{animation:pop .5s 2.2s forwards}
+.on .docmove{animation:slide 1.6s .3s forwards}
+@keyframes slide{0%{transform:none;opacity:1}70%{transform:translateX(120%);opacity:.6}100%{transform:translateX(150%);opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.on .lchip.l1{animation:slide 1.1s .3s forwards}.on .lchip.l2{animation:slide 1.1s 1.9s forwards}.on .lchip.l3{animation:slide 1.1s 3.5s forwards}
+.outl{opacity:0}.on .outl.o1{animation:pop .4s 1.3s forwards}.on .outl.o2{animation:pop .4s 2.9s forwards}.on .outl.o3{animation:pop .4s 4.5s forwards}
+.analogy{font-size:14px;color:var(--mute);grid-column:1/-1;margin-top:4px}
+@media(max-width:600px){.on .docmove,.on .lchip{animation-name:slidev}@keyframes slidev{to{transform:translateY(40px);opacity:0}}}
+
+/* таймлайн */
+.tl{position:relative;padding-left:28px;display:grid;gap:10px}
+.tl::before{content:"";position:absolute;left:9px;top:4px;bottom:4px;width:3px;background:var(--line);border-radius:3px}
+.ev{position:relative;padding:8px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.ev::before{content:"";position:absolute;left:-26px;top:14px;width:15px;height:15px;border-radius:50%;background:var(--pyb);border:3px solid var(--bg)}
+.ev.ua::before{background:var(--yel)}
+.ev .y{font-family:Rubik,Inter,Arial,sans-serif;font-weight:700;color:var(--mag);margin-right:8px}
+.ev small{color:var(--mute)}
+.tlgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px}
+@media(max-width:700px){.tlgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* мови/професії */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.lang{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--panel)}
+.lang b{font-family:Rubik,Inter,Arial,sans-serif;font-size:17px;display:block}
+.lang span{font-size:14px;color:var(--mute)}
+.lang.no{border-style:dashed;background:var(--soft)}
+.lang.no b{text-decoration:line-through;text-decoration-color:var(--mag)}
+.cmp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:14px}
+@media(max-width:640px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.prof{border-radius:12px;padding:12px;background:var(--soft)}
+.prof b{display:block;font-family:Rubik,Inter,Arial,sans-serif}
+.prof span{font-size:14px;color:var(--mute)}
+.prof.out{background:var(--mag-soft)}
+
+/* тести */
+.qhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qdots{display:flex;gap:6px;flex-wrap:wrap}
+.qdots button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.qdots button.cur{border:2px solid var(--navy)}
+.qdots button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.qdots button.tried{background:var(--bad-soft);border-color:var(--bad)}
+.qtype{font-size:13px;font-weight:600;color:var(--pyb);text-transform:none}
+.qtext{font-family:Rubik,Inter,Arial,sans-serif;font-size:clamp(19px,2.4vw,23px);font-weight:500;margin:6px 0 14px;line-height:1.3}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;min-height:48px}
+.opt .mk{flex:none;width:22px;height:22px;border:2px solid var(--mute);border-radius:50%;margin-top:1px}
+.opt.multi .mk{border-radius:6px}
+.opt.sel{border-color:var(--navy);background:var(--soft)}
+.opt.sel .mk{background:var(--navy);border-color:var(--navy);box-shadow:inset 0 0 0 3px var(--panel)}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.match{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line)}
+@media(max-width:560px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.mrow b{font-family:Rubik,Inter,Arial,sans-serif}
+.mrow select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px;font-size:15px}
+.mrow.good{border-color:var(--ok);background:var(--ok-soft)}.mrow.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{margin-top:14px;border-radius:14px;padding:14px 16px;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.good{background:var(--ok-soft);border:1px solid var(--ok)}
+.fb.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.fb h4{margin:0 0 6px;font-family:Rubik,Inter,Arial,sans-serif;font-size:17px}
+.fb.good h4{color:var(--ok)}.fb.bad h4{color:var(--bad)}
+
+/* модальне вікно */
+.modal{position:fixed;inset:0;background:rgba(5,10,30,.6);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:20px 10px;overflow-y:auto}
+.modal.show{display:flex}
+.modal-box{background:var(--bg);border-radius:20px;max-width:960px;width:100%;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.modal-top b{font-family:Rubik,Inter,Arial,sans-serif;font-size:18px}
+
+/* вправи */
+.ex{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px);margin:18px 0;background:var(--panel)}
+.ex-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;justify-content:space-between}
+.ex-type{font-size:13px;font-weight:600;color:#fff;background:var(--pyb);border-radius:999px;padding:3px 10px}
+.ex-type.star{background:var(--mag)}
+.ex.done{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}
+.hints{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{display:none;margin-top:10px;background:light-dark(#fffbea,#1a1a10);border-left:4px solid var(--yel);border-radius:0 10px 10px 0;padding:10px 14px;font-size:15px}
+.hint.show{display:block;animation:fade .3s}
+.lines .ln{cursor:pointer}
+.lines .ln:hover{background:rgba(255,255,255,.08)}
+.lines .ln.pick{background:rgba(224,17,95,.45)}
+.sortlist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.sortlist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);touch-action:none}
+.sortlist li .grip{cursor:grab;color:var(--mute);font-size:20px;padding:0 4px;user-select:none}
+.sortlist li .txt{flex:1}
+.sortlist li.good{border-color:var(--ok);background:var(--ok-soft)}
+.sortlist li.wrong{border-color:var(--bad)}
+.mv{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:16px}
+.sortable-ghost{opacity:.4}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line);border-radius:14px;margin-bottom:12px}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:500;min-height:42px;touch-action:none}
+.chip.sel{border-color:var(--mag);background:var(--mag-soft)}
+.chip.good{border-color:var(--ok);background:var(--ok-soft)}.chip.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.buckets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.buckets{grid-template-columns:minmax(0,1fr)}}
+.bucket{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:130px;background:var(--soft);cursor:pointer}
+.bucket h4{margin:0 0 8px;font-family:Rubik,Inter,Arial,sans-serif;font-size:16px}
+.bucket .in{display:flex;flex-wrap:wrap;gap:6px;min-height:60px}
+.case{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:2px solid var(--line);margin-bottom:8px}
+@media(max-width:560px){.case{grid-template-columns:minmax(0,1fr)}}
+.case select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px;font-size:16px}
+.case.good{border-color:var(--ok);background:var(--ok-soft)}.case.wrong{border-color:var(--bad);background:var(--bad-soft)}
+textarea.ed{width:100%;min-height:110px;background:var(--code);color:#e8ecff;border-radius:12px;border:1px solid var(--line);padding:12px;font-family:"JetBrains Mono",monospace;font-size:16px;line-height:1.6;resize:vertical}
+.res{margin-top:12px;border-radius:12px;padding:10px 14px;display:none}
+.res.show{display:block}
+.res.good{background:var(--ok-soft);border:1px solid var(--ok)}.res.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+
+/* ДЗ */
+.konspekt{border:2px solid var(--navy);border-radius:18px;overflow:hidden}
+.konspekt .kh{background:var(--navy);color:#fff;padding:12px 18px;font-family:Rubik,Inter,Arial,sans-serif;font-weight:600;font-size:19px}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+@media(max-width:700px){.kgrid{grid-template-columns:minmax(0,1fr)}}
+.kc{padding:14px 18px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.kc h4{margin:0 0 6px;font-family:Rubik,Inter,Arial,sans-serif;color:var(--pyb);font-size:16px}
+.kc p,.kc li{font-size:15px}
+.kc ul{margin:0;padding-left:1.1em}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.stat div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:Rubik,Inter,Arial,sans-serif;font-size:28px;color:var(--mag)}
+.crit li{margin:.2em 0}
+table.ex-t{border-collapse:collapse;width:100%;font-size:15px}
+table.ex-t td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+table.ex-t td:first-child{font-weight:600;width:38%}
+.dlg{position:fixed;inset:0;background:rgba(5,10,30,.55);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+.dlg.show{display:flex}
+.dlg>div{background:var(--bg);border-radius:18px;padding:22px;max-width:420px;width:100%}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;z-index:80;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.qsel{font-family:"JetBrains Mono",monospace;font-size:15px;background:#fff8c2;color:#10183a;border:2px dashed var(--yel);border-radius:6px;padding:1px 4px;min-height:32px;margin:0 2px}
+.qsel.good{border:2px solid var(--ok);background:#d9f5e5}.qsel.wrong{border:2px solid var(--bad);background:#ffe1d1}
+.codebox.cloze{white-space:pre-wrap;line-height:2.1}
+.qlines .ln{cursor:pointer}.qlines .ln:hover{background:rgba(255,255,255,.08)}
+.qlines .ln.pick{background:rgba(55,118,171,.55)}.qlines .ln.good{background:rgba(46,160,67,.5)}.qlines .ln.wrong{background:rgba(224,17,95,.5)}
+.gutn{display:inline-block;width:1.8em;color:#7f8bb5;user-select:none}
+.qin{max-width:420px}.qin.good{border:2px solid var(--ok);background:var(--ok-soft)}.qin.wrong{border:2px solid var(--bad);background:var(--bad-soft)}
+.qorder .txt{font-family:"JetBrains Mono",monospace;white-space:pre}
+.mrow b.mono{font-family:"JetBrains Mono",monospace;font-weight:600}
+@media print{.top,.nav-bottom,.btn,.stage:not(#st-dz){display:none!important}#st-dz{display:block!important}}
+/* ---- урок 2: макети вікон середовищ ---- */
+.win{border:1px solid #b8bfd0;border-radius:10px;overflow:visible;background:#fff;color:#1b1f2a;font-size:13px;box-shadow:0 6px 18px rgba(10,20,50,.12);position:relative}
+.win .tt{background:#e6e9f0;padding:6px 10px;display:flex;gap:6px;align-items:center;font-size:12.5px;color:#333;white-space:nowrap;overflow:hidden;border-radius:10px 10px 0 0}
+.win .tt i{width:10px;height:10px;border-radius:50%;background:#c4c9d6;display:inline-block;flex:none}
+.win .tt span{overflow:hidden;text-overflow:ellipsis}
+.win .mb{display:flex;gap:2px;padding:2px 6px;background:#f4f5f8;border-bottom:1px solid #d5d9e3;font-size:13px;flex-wrap:wrap}
+.win .mb>span{padding:3px 7px;border-radius:4px;position:relative}
+.dd{position:absolute;top:100%;left:0;z-index:5;background:#fff;border:1px solid #b8bfd0;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.18);padding:4px 0;min-width:210px;font-size:13px}
+.dd div{padding:4px 12px;display:flex;justify-content:space-between;gap:16px;white-space:nowrap}
+.dd div small{color:#667}
+.win .tbar{display:flex;gap:3px;padding:5px 8px;background:#f4f5f8;border-bottom:1px solid #d5d9e3;flex-wrap:wrap}
+.win .ic{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;border:1px solid transparent;background:none;padding:0}
+.win .ic svg{width:20px;height:20px}
+.win .pane{font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.65;padding:8px 10px;white-space:pre;overflow-x:auto;min-height:60px}
+.win .plabel{font-family:Inter,Arial,sans-serif;font-size:11.5px;color:#556;background:#eef0f5;padding:2px 8px;border-top:1px solid #d5d9e3;border-bottom:1px solid #d5d9e3}
+.win .gut{color:#9aa2b5;display:inline-block;width:1.6em;user-select:none}
+.thonny .tgrid{display:grid;grid-template-columns:minmax(0,1fr) 180px}
+.thonny .vars{border-left:1px solid #d5d9e3}
+@media(max-width:600px){.thonny .tgrid{grid-template-columns:minmax(0,1fr)}.thonny .vars{border-left:0;border-top:1px solid #d5d9e3}}
+.vars table{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:13px}
+.vars th,.vars td{border-bottom:1px solid #e3e6ee;padding:3px 8px;text-align:left}
+.vars th{font-family:Inter,Arial,sans-serif;font-weight:600;font-size:12px;color:#556}
+.py-b{color:#900090}.py-s{color:#008000}.py-o{color:#0645ad}.py-e{color:#c00000}.py-p{color:#7a0000;font-weight:600}.py-c{color:#888}
+.curline{background:#fff1a8;display:inline-block;width:100%}
+.wins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:700px){.wins{grid-template-columns:minmax(0,1fr)}}
+.savedlg{position:absolute;right:12px;bottom:12px;background:#fff;border:1px solid #9aa3c0;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.25);padding:10px 12px;font-size:13px;color:#1b1f2a;z-index:6;width:230px}
+.savedlg .fld{border:1px solid #9aa3c0;border-radius:4px;padding:3px 6px;font-family:"JetBrains Mono",monospace;margin:4px 0 8px}
+.savedlg .sv{display:inline-block;background:#2f6fb3;color:#fff;border-radius:4px;padding:2px 12px}
+.map{display:grid;gap:8px}
+.map div{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:8px;align-items:center}
+.map span{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14.5px}
+.map span.py{background:light-dark(#e9f2fb,#10284a)}
+.map b.ar{color:var(--mag);text-align:center;font-size:20px}
+.scr{display:grid;grid-template-columns:90px minmax(0,1fr) 120px;grid-template-rows:auto 1fr;gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel);min-height:190px;font-size:12.5px}
+.scr .bar{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:#855cd6;color:#fff;border-radius:6px;padding:4px 8px;font-weight:600}
+.scr .bar .fl{margin-left:auto;background:#fff;border-radius:6px;padding:2px 6px;color:#2ea043}
+.scr .pal,.scr .area,.scr .stg{border-radius:8px;padding:6px;background:var(--soft)}
+.scr .stg{background:#fff;border:1px solid var(--line);color:#555;display:grid;place-items:center;text-align:center}
+@media(max-width:520px){.scr{grid-template-columns:70px minmax(0,1fr)}.scr .stg{grid-column:1/-1;min-height:70px}}
+.envs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:600px){.envs{grid-template-columns:minmax(0,1fr)}}
+.envs div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.envs b{font-family:Rubik,Inter,Arial,sans-serif;font-size:17px;display:block}
+.envs span{font-size:14px;color:var(--mute)}
+.browser .tt{gap:8px}.browser .addr{background:#fff;border:1px solid #cdd3e0;border-radius:999px;padding:2px 12px;font-family:Inter,Arial,sans-serif;color:#333;flex:1}
+.runbtn{display:inline-block;background:#2ea043;color:#fff;border-radius:6px;padding:3px 12px;font-family:Inter,Arial,sans-serif;font-weight:600;font-size:13px}
+.cmp-t{border-collapse:collapse;width:100%;font-size:14.5px}
+.cmp-t th,.cmp-t td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.cmp-t th{background:var(--soft);font-family:Rubik,Inter,Arial,sans-serif}
+/* хмара асоціацій */
+.cloud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:18px;border-radius:16px;background:var(--soft)}
+.cloud .w{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:500;min-height:42px;transition:.25s}
+.cloud .w.big{font-size:20px}.cloud .w.mid{font-size:17px}.cloud .w.sm{font-size:15px}
+.cloud .w.sel{border-color:var(--mag);background:var(--mag-soft)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:700px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.cols3>div{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:90px}
+.cols3 h4{margin:0 0 8px;font-family:Rubik,Inter,Arial,sans-serif;font-size:16px}
+.cols3 .in{display:flex;flex-wrap:wrap;gap:6px}
+.cols3 .w{font-size:14px!important}
+.cols3 .w.sel::after{content:" ✓";color:var(--mag)}
+/* розбір ДЗ */
+.pass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+@media(max-width:760px){.pass{grid-template-columns:minmax(0,1fr)}}
+.langs{display:flex;flex-wrap:wrap;gap:8px}
+.langs button{border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 14px;font-weight:600;min-height:44px}
+.langs button.sel{border-color:var(--navy);background:var(--navy);color:#fff}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;background:var(--panel)}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.reveal{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--panel)}
+.reveal summary{padding:10px 14px;cursor:pointer;font-weight:600;min-height:44px}
+.reveal p{padding:0 14px 12px;margin:0}
+/* REPL */
+.console{overflow-x:auto}
+.repl{background:#fff;color:#1b1f2a;border:1px solid #b8bfd0;border-radius:10px;font-family:"JetBrains Mono",monospace;font-size:14.5px;line-height:1.6;padding:10px 12px;max-height:340px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.repl .in-row{display:flex;gap:8px;align-items:center}
+.repl input{flex:1;border:0;outline:0;font:inherit;background:transparent;color:#1b1f2a;min-height:30px;font-size:16px}
+.goals2{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.goals2 li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--soft)}
+.goals2 li::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);flex:none}
+.goals2 li.ok{background:var(--ok-soft)}.goals2 li.ok::before{background:var(--ok);border-color:var(--ok)}
+.zone{cursor:pointer;outline-offset:-2px}
+.zone:hover{outline:2px dashed var(--pyb)}
+.zone.found{outline:3px solid #2ea043}
+.zone.miss{outline:3px solid #d1242f}
+.taskline{font-weight:600;font-size:17px;margin:8px 0}
+/* ---- урок 3 ---- */
+.io{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:640px){.io{grid-template-columns:minmax(0,1fr)}}
+.io .codebox .ln,.io .console .ln{display:block;min-height:1.6em}
+.console .sp{background:var(--yel);color:#10183a;border-radius:3px;padding:0 1px}
+.vars-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:14px 0 4px}
+.vb{position:relative;width:130px;text-align:center}
+.vb .lid{font-family:"JetBrains Mono",monospace;font-weight:600;background:var(--navy);color:#fff;border-radius:8px 8px 0 0;padding:4px 8px;font-size:15px}
+.vb .body{height:74px;border:3px solid var(--navy);border-top:0;border-radius:0 0 12px 12px;background:light-dark(#fff8e1,#2a2410);display:grid;place-items:center;position:relative;overflow:hidden}
+.vb .val{font-family:"JetBrains Mono",monospace;font-size:18px;font-weight:600;background:#fff;color:#10183a;border:2px solid var(--line);border-radius:8px;padding:4px 10px;position:absolute}
+.vb .type{display:block;font-size:12.5px;color:var(--mute);margin-top:4px}
+.drop.b{transform:translateY(-70px);opacity:0;transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.drop.b.on{transform:none;opacity:1}
+.val.out{animation:flyout .7s forwards}
+@keyframes flyout{to{transform:translate(90px,-80px) rotate(25deg);opacity:0}}
+.sbv{display:inline-block;background:#ff8c1a;color:#fff;font-weight:600;border-radius:6px;padding:8px 12px;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sbv i{font-style:normal;background:#fff;color:#333;border-radius:10px;padding:0 8px;margin:0 3px;font-weight:500}
+.names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:640px){.names{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.names div{border-radius:10px;padding:8px 10px;font-size:14px;border:2px solid var(--line)}
+.names div code{font-size:16px;font-weight:600;display:block}
+.names .y{border-color:var(--ok);background:var(--ok-soft)}.names .n{border-color:var(--bad);background:var(--bad-soft)}
+.typed-in{color:#0645ad;font-weight:600}
+/* вправи */
+.pred{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:12px;border:2px solid var(--line);margin-bottom:10px}
+@media(max-width:600px){.pred{grid-template-columns:minmax(0,1fr)}}
+.pred.good{border-color:var(--ok);background:var(--ok-soft)}.pred.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.pin{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:8px 10px;font-family:"JetBrains Mono",monospace;font-size:16px}
+.pfb{margin-top:6px;font-size:15px}
+.fill{padding:10px;border-radius:12px;border:2px solid var(--line);margin-bottom:10px}
+.fill.good{border-color:var(--ok);background:var(--ok-soft)}.fill.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fill .codebox{white-space:pre-wrap}
+.blank{font:inherit;font-family:"JetBrains Mono",monospace;font-size:15px;background:#fff8c2;color:#10183a;border:2px dashed var(--yel);border-radius:6px;padding:2px 6px;width:9.5em;max-width:100%}
+.fout{margin-top:6px;min-height:36px}
+.boxes{display:flex;flex-wrap:wrap;gap:12px}
+.vbox{display:flex;flex-direction:column;width:110px;border:3px solid var(--navy);border-radius:10px;overflow:hidden}
+.vbox .vname{background:var(--navy);color:#fff;font-family:"JetBrains Mono",monospace;font-weight:600;text-align:center;padding:3px}
+.vbox input{border:0;min-height:48px;text-align:center;font-size:17px;background:light-dark(#fff8e1,#2a2410);color:var(--ink)}
+.vbox.good{border-color:var(--ok)}.vbox.good .vname{background:var(--ok)}
+.vbox.wrong{border-color:var(--bad)}.vbox.wrong .vname{background:var(--bad)}
+/* ---- урок 4 ---- */
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:640px){.ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ops div{border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;background:var(--panel)}
+.ops code{display:block;font-size:24px;font-weight:700;color:var(--mag)}
+.ops span{font-size:13.5px;color:var(--mute)}
+.pile{font-family:Rubik,Inter,Arial,sans-serif;font-size:20px;text-align:center;margin-bottom:10px}
+.plates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.plates{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.plate{border:2px solid var(--line);border-radius:999px 999px 14px 14px;padding:8px 4px;text-align:center;background:var(--soft);min-height:84px}
+.plate small{display:block;font-size:12.5px;color:var(--mute)}
+.plate.rest{border-style:dashed;background:var(--mag-soft)}
+.cnd{display:inline-block;width:16px;height:16px;border-radius:50%;margin:2px;background:#e0115f;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+.cnd.c2{background:#ffab19}.cnd.c3{background:#4c97ff}.cnd.c4{background:#2ea043}.cnd.c5{background:#9966ff}
+.prio{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prio span{background:var(--soft);border-radius:10px;padding:6px 12px;font-weight:600}
+.prio b{color:var(--mag)}
+.evalc{font-family:"JetBrains Mono",monospace;font-size:clamp(18px,2.6vw,24px);line-height:1.8;background:var(--soft);border-radius:12px;padding:10px 16px}
+.evalc u{text-decoration:none;border-bottom:3px solid var(--mag)}
+.calcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.calcgrid{grid-template-columns:minmax(0,1fr)}}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 20px 90px;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.calc code{font-size:17px}
+.calc.good{border-color:var(--ok);background:var(--ok-soft)}.calc.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.spec{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start;justify-content:center;font-family:"JetBrains Mono",monospace;font-size:clamp(20px,3vw,30px);margin:6px 0 4px}
+.spec span{display:flex;flex-direction:column;align-items:center;padding:4px 6px;border-radius:8px}
+.spec small{font-family:Inter,Arial,sans-serif;font-size:12.5px;color:var(--mute);max-width:120px;text-align:center}
+.ruler{color:var(--mute)}
+.tcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:700px){.tcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tcard{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.tcard b{font-family:"JetBrains Mono",monospace;font-size:22px;color:var(--pyb);display:block}
+.tcard span{font-size:14px;color:var(--mute);display:block}
+.tcard code{display:block;margin-top:6px;font-size:15px}
+.console .ln{display:block;min-height:1.6em}
+/* ---- урок 5 ---- */
+.flow{width:100%;height:auto;max-width:620px;display:block;margin:0 auto}
+.flow .shp{fill:var(--panel);stroke:var(--mute);stroke-width:2;transition:.4s}
+.flow .ln2{fill:none;stroke:var(--mute);stroke-width:2.5;transition:.4s}
+.flow text{fill:var(--ink);font-family:Inter,Arial,sans-serif;font-size:14px}
+.flow .lbl{font-weight:700;fill:var(--mute)}
+.flow .path.shp{fill:var(--mag-soft);stroke:var(--mag);stroke-width:3}
+.flow .path.ln2{stroke:var(--mag);stroke-width:4}
+.sif{display:inline-block;background:#ffab19;color:#4a3000;border-radius:8px;padding:6px 10px 8px;font-weight:600;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sif .cond{display:inline-block;background:#5cb1d6;color:#fff;border-radius:12px;padding:2px 10px;margin:0 4px}
+.sif .slot{margin:6px 0 6px 16px;background:var(--bg);border-radius:6px;padding:4px}
+.sif .slot span{display:inline-block;background:#9966ff;color:#fff;border-radius:6px;padding:4px 10px}
+.chainbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:56px;padding:10px;border:2px dashed var(--line);border-radius:14px}
+.chainbox .link{background:var(--navy);color:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:15px}
+.chainbox .ar{color:var(--mag)}
+.cv{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--mag);min-height:1.6em;margin-top:6px}
+.ind{background:rgba(255,212,59,.25);border-radius:3px}
+.logic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.logic{grid-template-columns:minmax(0,1fr)}}
+.logic div{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.logic b{font-family:"JetBrains Mono",monospace;font-size:22px;color:var(--pyb);display:block}
+.logic span{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+.logic code{display:block;font-size:13.5px;line-height:1.7}
+.errs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.errs{grid-template-columns:minmax(0,1fr)}}
+.errs .codebox{white-space:pre}
+/* ---- урок 6 ---- */
+.sdef{display:inline-block;background:#ff6680;color:#fff;border-radius:14px 14px 6px 6px;padding:8px 12px;font-weight:600;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.sdef .slot{margin:6px 0 2px 14px;background:var(--bg);border-radius:6px;padding:4px}
+.sdef .slot span{display:inline-block;background:#9966ff;color:#fff;border-radius:6px;padding:4px 10px}
+.scall{display:inline-block;background:#ff6680;color:#fff;border-radius:6px;padding:6px 12px;font-weight:600;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.srep{display:inline-block;background:#5cb1d6;color:#fff;border-radius:999px;padding:4px 14px;font-weight:600;font-size:14px}
+.chipc{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:15px}
+.ttab tr.good td{background:var(--ok-soft)}.ttab tr.wrong td{background:var(--bad-soft)}
+.recap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.recap{grid-template-columns:minmax(0,1fr)}}
+.recap a{display:block;border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit;background:var(--panel)}
+.recap a:hover{border-color:var(--mag)}
+.recap b{font-family:Rubik,Inter,Arial,sans-serif;display:block;color:var(--pyb)}
+.recap span{font-size:14px;color:var(--mute)}
+/* ---- практична робота ---- */
+.screen{display:none;animation:fade .35s ease}.screen.cur{display:block}
+.prdots{margin:6px 0 4px}
+.prdots button{width:40px;height:40px}
+.prdots button.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.prdots button.skip{background:#ffe7a3;border-color:#e3b341;color:#10183a}
+.prdots button.cur{outline:3px solid var(--mag);outline-offset:2px}
+.resTop{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.grade{width:130px;height:130px;border-radius:50%;background:var(--mag);color:#fff;display:grid;place-items:center;align-content:center}
+.grade b{font-family:Rubik,Inter,Arial,sans-serif;font-size:56px;line-height:1}
+.grade span{font-size:14px}
+.rtab{border-collapse:collapse;width:100%;font-size:15px}
+.rtab th,.rtab td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left}
+.rtab th{background:var(--soft);font-family:Rubik,Inter,Arial,sans-serif}
+.rtab tr.good td{background:var(--ok-soft)}.rtab tr.wrong td{background:var(--bad-soft)}.rtab tr.part td{background:light-dark(#fff6d6,#2a2410)}.rtab tr.none td{color:var(--mute)}
+#startForm .pin{max-width:none}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.rtab{font-size:13px}.rtab th,.rtab td{padding:5px 6px}.grade{width:100px;height:100px}.grade b{font-size:44px}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Інформатика · 7 клас · <b>Алгоритми та програми</b></div>
+    <a class="tbtn" href="urok-6.html" style="text-decoration:none;display:inline-grid;place-items:center">← Урок 6</a>
+    <a class="tbtn" href="../../index.html#s-7--python" style="text-decoration:none;display:inline-grid;place-items:center">Усі матеріали розділу</a>
+  </div>
+</header>
+<main>
+<!-- СТАРТ -->
+<section class="screen" id="s-start">
+  <div class="hero">
+    <div>
+      <div class="kicker">Підсумкова практична робота</div>
+      <h1>Алгоритми та програми. Частина 1</h1>
+      <p class="lead">Робота перевіряє все, що ти вивчив за шість уроків: від понять про програми до власних функцій на Python. Результат автоматично надійде вчителю.</p>
+    </div>
+    <form class="panel" id="startForm" style="margin:0" autocomplete="on">
+      <h3>Хто виконує роботу?</h3>
+      <label class="caption-tag" for="sn">Прізвище</label><input class="pin" id="sn" name="family-name" autocomplete="family-name" required>
+      <label class="caption-tag" for="fn" style="margin-top:10px;display:block">Ім’я</label><input class="pin" id="fn" name="given-name" autocomplete="given-name" required>
+      <label class="caption-tag" for="cl" style="margin-top:10px;display:block">Клас</label><input class="pin" id="cl" placeholder="наприклад, 7-А" required>
+      <div class="row" style="margin-top:16px"><button class="btn pri" type="submit">Почати роботу</button></div>
+    </form>
+  </div>
+  <div class="panel">
+    <h3>Правила</h3>
+    <ul class="goals">
+      <li><b id="taskCount">12</b> завдань різних типів: тести, передбачення результату, пошук помилок, упорядкування коду і програми на Python з автоматичною перевіркою. Максимум — <b id="maxPts">16</b> балів, які переводяться в 12-бальну оцінку.</li>
+      <li>До кожного завдання є <b>дві підказки</b>: перша — загальна, друга — трохи конкретніша. Готової відповіді вони не дають, і бали за них не знімаються. Спробуй спершу впоратися сам!</li>
+      <li>Завдання можна <b>пропускати</b> і повертатися до них у будь-який момент: номери завдань угорі. Відповідь, яку ти здав, змінити вже не можна.</li>
+      <li>У задачах на Python код можна запускати скільки завгодно разів. Перевірка на тестах відбувається, коли натискаєш «Здати розв’язок».</li>
+      <li>Після завершення ти побачиш оцінку, а результат буде надіслано вчителю. Роботу можна виконати ще раз — з іншими варіантами завдань. <b>Кожну спробу буде зараховано і надіслано вчителю.</b></li>
+    </ul>
+  </div>
+</section>
+
+<!-- РОБОТА -->
+<section class="screen" id="s-work">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><div><div class="kicker" id="wWho"></div><div id="prog" style="color:var(--mute);font-size:14px"></div></div><button class="btn blue" type="button" id="finishBtn">Завершити роботу</button></div>
+  <div class="qdots prdots" id="dots"></div>
+  <div class="panel" id="task"></div>
+  <p style="color:var(--mute);font-size:14px">Сірі номери — ще не виконані, жовті — пропущені, зелені — відповідь здано. Правильність відповідей ти побачиш після завершення роботи.</p>
+</section>
+
+<!-- РЕЗУЛЬТАТ -->
+<section class="screen" id="s-res">
+  <div class="kicker" id="rWho"></div>
+  <div class="resTop"><div class="grade"><b id="rGrade"></b><span>з 12</span></div><div><h2>Роботу завершено!</h2><p id="sendMsg" style="font-weight:600"></p><button class="btn" type="button" id="resend" style="display:none">Надіслати ще раз</button></div></div>
+  <div class="stat" id="rStat"></div>
+  <div class="panel"><h3>Результати за завданнями</h3><div class="scroll"><table class="rtab" id="rTable"></table></div>
+    <p style="color:var(--mute);font-size:14px;margin-top:8px">Правильні відповіді не показуються, щоб під час наступної спроби ти міг перевірити себе чесно. Повтори теми завдань, де є помилки, в уроках 1–6.</p></div>
+  <div class="row"><button class="btn pri" type="button" id="again">Виконати роботу ще раз</button><button class="btn" type="button" id="saveImg">Зберегти як зображення</button><button class="btn" type="button" id="toStart">Змінити учня</button></div>
+  <div class="panel"><div class="caption-tag">Зображення підсумку (надсилається вчителю)</div><img id="rImg" alt="Підсумок практичної роботи" style="max-width:100%;border:1px solid var(--line);border-radius:12px"></div>
+</section>
+</main>
+<div class="dlg" id="finDlg"><div><h3>Завершити роботу?</h3><p id="fdText"></p><div class="row"><button class="btn pri" id="fdYes" type="button">Так, завершити</button><button class="btn" id="fdNo" type="button">Повернутися до завдань</button></div></div></div>
+<div class="dlg" id="agDlg"><div><h3>Виконати роботу ще раз?</h3><p>Почнеться нова спроба з іншими варіантами завдань. Її результат теж буде надіслано вчителю, і вчитель бачитиме номер спроби.</p><div class="row"><button class="btn pri" id="agYes" type="button">Так, нова спроба</button><button class="btn" id="agNo" type="button">Скасувати</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400)}
+/* ================== PYODIDE ================== */
+const PY={p:null,loading:null,
+ load(statusEl){if(this.p)return Promise.resolve(this.p);if(this.loading)return this.loading;
+  statusEl&&(statusEl.textContent='Завантажую Python (лише перший раз, ≈ 10–30 с)…');
+  this.loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=res;s.onerror=()=>rej(new Error('net'));document.head.appendChild(s)})
+   .then(()=>loadPyodide()).then(p=>{p.runPython(`
+def __mk_input(vals, echo):
+    it = iter(list(vals))
+    def input(prompt=''):
+        try:
+            v = next(it)
+        except StopIteration:
+            raise EOFError('програмі бракує введених даних')
+        if echo:
+            print(str(prompt) + v)
+        return v
+    return input
+`);this.p=p;statusEl&&(statusEl.textContent='');return p})
+   .catch(e=>{this.loading=null;statusEl&&(statusEl.textContent='');throw e});
+  return this.loading},
+ /* виконує код; повертає {out, err, line} */
+ async run(code,inputs=[],echo=true,statusEl){const p=await this.load(statusEl);let out='';
+  p.setStdout({batched:s=>{out+=s+'\n'}});p.setStderr({batched:s=>{out+=s+'\n'}});
+  const g=p.toPy({});g.set('input',p.globals.get('__mk_input')(p.toPy(inputs),echo));
+  try{await p.runPythonAsync(code,{globals:g});return{out,err:null,line:null}}
+  catch(e){const msg=String(e.message||e).trim();const m=[...msg.matchAll(/File "<exec>", line (\d+)/g)].pop();
+   const last=msg.split('\n').pop();return{out,err:last,line:m?+m[1]:null}}
+  finally{g.destroy&&g.destroy()}}};
+function errHelp(r){const l=r.line?` (рядок ${r.line})`:'';
+ if(/Maybe you meant '=='/.test(r.err))return `<b>SyntaxError</b>${l} — в умові потрібне порівняння ==, а не присвоювання =.`;
+ if(/expected ':'/.test(r.err))return `<b>SyntaxError: expected ':'</b>${l} — після заголовка (def …, if …, else) має стояти двокрапка.`;
+ if(/IndentationError/.test(r.err))return `<b>IndentationError</b>${l} — проблема з відступом. Команди всередині if / else пиши з відступом у 4 пробіли, однаковим для всього блоку.`;
+ if(/not supported between instances of 'str' and 'int'/.test(r.err))return `<b>TypeError</b>${l} — порівнюється текст із числом. Перетвори введення: int(input(...)).`;
+ if(/can only concatenate str/.test(r.err))return `<b>TypeError</b>${l} — не можна додати текст і число. Перетвори введення на число.`;
+ if(/missing \d+ required positional argument/.test(r.err))return `<b>TypeError</b>${l} — функції передано замало аргументів. Перевір виклик: скільки параметрів у заголовку, стільки й аргументів.`;
+ if(/takes \d+ positional argument/.test(r.err))return `<b>TypeError</b>${l} — функції передано забагато аргументів.`;
+ if(/IndentationError.*function definition/.test(r.err))return `<b>IndentationError</b>${l} — тіло функції треба писати з відступом у 4 пробіли.`;
+ if(/invalid literal for int/.test(r.err))return `<b>ValueError</b>${l} — int() не може перетворити цей текст на ціле число.`;
+ if(/could not convert string to float/.test(r.err))return `<b>ValueError</b>${l} — float() не може перетворити цей текст. Дробову частину пиши через крапку.`;
+
+ if(/invalid decimal literal/.test(r.err))return `<b>SyntaxError: invalid decimal literal</b>${l} — схоже, ім’я змінної починається з цифри. Так не можна.`;
+ if(/forgot a comma/.test(r.err))return `<b>SyntaxError: Perhaps you forgot a comma?</b>${l} — Python підказує: бракує коми між аргументами.`;
+ if(/unterminated string/.test(r.err))return `<b>SyntaxError: unterminated string literal</b>${l} — текст не закрито лапкою. Якщо в тексті є апостроф, бери текст у подвійні лапки.`;
+ if(/SyntaxError/.test(r.err))return `<b>SyntaxError</b>${l} — синтаксична помилка: перевір лапки, дужки й коми.`;
+ if(/NameError/.test(r.err))return `<b>NameError</b>${l} — Python не знає такого імені. Перевір назву змінної чи функції, а також лапки навколо тексту.`;
+ if(/EOFError/.test(r.err))return `<b>EOFError</b>${l} — програма просить більше даних, ніж введено. Додай ще рядок у поле введення.`;
+ return `Помилка${l}: ${esc(r.err||'')}`}
+function showRun(el,r){el.innerHTML=esc(r.out)+(r.err?'<span class="e">'+esc((r.line?'line '+r.line+'\n':'')+r.err)+'</span>':'')||'(програма нічого не вивела)';if(!r.out&&!r.err)el.textContent='(програма нічого не вивела)'}
+const NOPY='<span class="e">Не вдалося завантажити Python. Перевір інтернет і спробуй ще раз.</span>';
+
+
+/* ================== БАНК ЗАВДАНЬ (варіанти) ================== */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pickN=(a,n)=>shuffle(a).slice(0,n);
+/* кожне завдання: topic, pts, make() → матеріалізоване питання (JSON) */
+const BANK=[
+ {topic:'Програма і транслятори',pts:1,make(){const v=pick([
+   {id:'a',q:'Як називається програма-транслятор, що перекладає й одразу виконує команди програми по одній?',ok:'Інтерпретатор',wr:['Компілятор','Асемблер','Текстовий редактор','Операційна система'],h:['Згадай урок 1 і два види програм-трансляторів.','Один «перекладач» схожий на перекладача книжки, інший — на синхронного перекладача. Котрий із них працює фраза за фразою?']},
+   {id:'b',q:'Як називається програма-транслятор, що спочатку перекладає всю програму і створює готовий виконуваний файл?',ok:'Компілятор',wr:['Інтерпретатор','Браузер','Асемблер','Shell (оболонка)'],h:['Згадай урок 1 і два види програм-трансляторів.','Тут результат перекладу — окремий файл, який потім запускають. Котрий «перекладач» спершу перекладає всю книжку?']},
+   {id:'c',q:'Яке визначення комп’ютерної програми правильне?',ok:'Алгоритм, записаний мовою програмування для виконання комп’ютером',wr:['Будь-який текстовий документ на комп’ютері','Пристрій, що виконує команди','Набір малюнків для інтерфейсу','Список файлів у папці'],h:['Згадай перший крок теорії уроку 1.','Програма поєднує дві речі: що треба зробити і якою мовою це записано для комп’ютера.']}]);
+  return {type:'single',vid:v.id,q:v.q,opts:shuffle([v.ok,...pickN(v.wr,3)]),ok:v.ok,hints:v.h}}},
+ {topic:'Мови та середовища',pts:1,make(){const v=pick([
+   {id:'a',q:'Обери всі мови програмування високого рівня.',ok:['Python','Java','JavaScript','Scratch','C++'],wr:['Машинний код','Асемблер','HTML','CSS'],n:[3,2],h:['Згадай «сходинки» мов з уроку 1.','Серед варіантів є мови, близькі до процесора, і мови, які описують вигляд сторінки, а не алгоритми.']},
+   {id:'b',q:'Обери всі правильні твердження про інтерактивний режим (Shell).',ok:['Команда виконується одразу після натискання Enter','Зручно швидко перевірити вираз','Після помилки можна одразу ввести нову команду'],wr:['Команди автоматично зберігаються у файл .py','Перед виконанням команду треба зберегти','Shell закривається після першої помилки'],n:[2,2],h:['Згадай урок 2 і два режими роботи.','Подумай, що стається одразу після натискання Enter і чи зберігається введене кудись.']}]);
+  const ok=pickN(v.ok,v.n[0]);return {type:'multi',vid:v.id,q:v.q,opts:shuffle([...ok,...pickN(v.wr,v.n[1])]),ok,hints:v.h}}},
+ {topic:'Виведення: print, sep, end',pts:1,make(){const v=pick([
+   {id:'a',code:'print("Раз", "Два", sep="+")',ans:'Раз+Два'},{id:'b',code:'print(2, 0, 2, 6, sep="")',ans:'2026'},
+   {id:'c',code:'print("Ой", end="!")\nprint("Ура")',ans:'Ой!Ура'},{id:'d',code:'print("x =", 5)',ans:'x = 5'},{id:'e',code:'name = "Оля"\nprint("Привіт,", name)',ans:'Привіт, Оля'}]);
+  return {type:'input',vid:v.id,q:pick(['Що саме виведе програма? Впиши результат точно.','Впиши, що з’явиться на екрані після виконання програми.']),code:v.code,answers:[v.ans],
+   hints:['Згадай урок 3: що print() ставить між аргументами і в кінці рядка.','Звичайно між аргументами — пробіл, а в кінці — перехід на новий рядок, якщо sep чи end не задають іншого. Лапки на екран не потрапляють.']}}},
+ {topic:'Пошук помилок',pts:1,make(){const v=pick([
+   {id:'a',lines:['name = "Оля"','2age = 12','print(name, age)'],line:1,h:['Порівняй кожен рядок із правилами запису Python.','Перевір, чи всі імена змінних записано за правилами.']},
+   {id:'b',lines:['x = int(input())','if x = 5:','    print("п’ять")'],line:1,h:['Порівняй кожен рядок із правилами запису Python.','Подивись на умову: там має бути порівняння чи присвоювання?']},
+   {id:'c',lines:['print("Привіт!")','print("Як справи?)','print("Бувай!")'],line:1,h:['Порівняй кожен рядок із правилами запису Python.','Порахуй лапки в кожному рядку.']},
+   {id:'d',lines:['def hello():','print("Привіт")','hello()'],line:1,h:['Порівняй кожен рядок із правилами запису Python.','Згадай, як записують команди, що належать заголовку з двокрапкою.']},
+   {id:'e',lines:['a = 5','b = 7','if a > b','    print(a)'],line:2,h:['Порівняй кожен рядок із правилами запису Python.','Перевір, чи кожен заголовок закінчується потрібним символом.']}]);
+  return {type:'line',vid:v.id,q:pick(['Програма не запускається. Натисни на рядок, у якому помилка.','У якому рядку помилка? Натисни на нього.']),lines:v.lines,line:v.line,hints:v.h}}},
+ {topic:'Арифметичні операції',pts:1,make(){const kind=pick(['div','mod','prio','pow']);let code,ans,id=kind;
+   if(kind==='div'){const b=rnd(3,7),a=b*rnd(2,6)+rnd(1,b-1);code=`print(${a} // ${b})`;ans=String(Math.floor(a/b))}
+   if(kind==='mod'){const b=rnd(3,7),a=b*rnd(2,6)+rnd(1,b-1);code=`print(${a} % ${b})`;ans=String(a%b)}
+   if(kind==='prio'){const a=rnd(2,9),b=rnd(2,6),c=rnd(2,6);code=`print(${a} + ${b} * ${c})`;ans=String(a+b*c)}
+   if(kind==='pow'){const a=rnd(2,3),b=rnd(2,4);code=`print(${a} ** ${b})`;ans=String(a**b)}
+   const h2={div:'// показує, скільки разів дільник повністю вміщується в число.',mod:'% показує, що залишається після того, як від числа забрали якнайбільше «цілих» дільників.',prio:'Python дотримується того самого порядку дій, що й у математиці.',pow:'** означає, що число множиться саме на себе кілька разів.'}[kind];
+   return {type:'input',vid:id,q:'Обчисли так, як це зробить Python. Що виведе програма?',code,answers:[ans],
+    hints:['Згадай урок 4 і значення знаків операцій.',h2]}}},
+ {topic:'Типи даних',pts:1,make(){const I=pick(['42','-7','0','2026']),F=pick(['4.2','3.0','-0.5','12.0']),Sx=pick(['"42"','"True"','"Оля"','"3.5"']),B=pick(['True','False']);
+   return {type:'match',vid:'m',q:'Установи відповідність між значенням і його типом.',pairs:shuffle([[I,'int'],[F,'float'],[Sx,'str'],[B,'bool']]),rights:shuffle(['int','float','str','bool']),
+    hints:['Згадай чотири типи даних з уроку 4.','Придивись до запису кожного значення: чи є лапки, чи є крапка.']}}},
+ {topic:'Форматований рядок',pts:1,make(){const v=pick([
+   {id:'a',code:'price = 7.5\nprint(f"Ціна: {price{{0}}} грн")',want:'Ціна: 7.50 грн',ok:':.2f',opts:[':.2f',':.1f','.2f',':2f']},
+   {id:'b',code:'fuel = 18.75\nprint(f"Пальне: {fuel{{0}}} л")',want:'Пальне: 18.8 л',ok:':.1f',opts:[':.1f',':.2f','.1f',':1']},
+   {id:'c',code:'m = 5\nprint(f"9:{m{{0}}}")',want:'9:05',ok:':02',opts:[':02',':.2f',':2','02']}]);
+  return {type:'cloze',vid:v.id,q:`Обери формат, щоб програма вивела: «${v.want}».`,code:v.code,blanks:[{opts:shuffle(v.opts),ok:v.ok}],
+   hints:['Згадай урок 4: формати виведення чисел у f-рядку.','Порахуй, скільки цифр має бути після крапки (або скільки цифр загалом) у потрібному результаті. Формат починається з особливого знака.']}}},
+ {topic:'Розгалуження',pts:1,make(){const prog=pick(['t','b']);let code,val,labels,ans;
+   if(prog==='t'){val=pick([-3,0,7,15,20,25,31]);labels=['Мороз','Прохолодно','Тепло','Спекотно'];ans=val<0?labels[0]:val<15?labels[1]:val<25?labels[2]:labels[3];
+    code=`t = ${val}\nif t < 0:\n    print("Мороз")\nelif t < 15:\n    print("Прохолодно")\nelif t < 25:\n    print("Тепло")\nelse:\n    print("Спекотно")`}
+   else{val=pick([12,10,9,7,6,4,3]);labels=['високий','достатній','середній','початковий'];ans=val>=10?labels[0]:val>=7?labels[1]:val>=4?labels[2]:labels[3];
+    code=`b = ${val}\nif b >= 10:\n    print("високий")\nelif b >= 7:\n    print("достатній")\nelif b >= 4:\n    print("середній")\nelse:\n    print("початковий")`}
+   return {type:'single',vid:prog+val,q:'Що виведе програма?',code,opts:shuffle(labels),ok:ans,
+    hints:['Простеж умови згори вниз.','Виконується лише одна гілка. Уважно перевір межові значення: чи є знак «дорівнює» в порівнянні?']}}},
+ {topic:'Структура програми',pts:1,make(){const v=pick([
+   {id:'a',items:['n = int(input())','if n % 2 == 0:','    print("парне")','else:','    print("непарне")'],q:'Розстав рядки так, щоб програма визначала, чи є число парним.'},
+   {id:'b',items:['x = int(input())','if x > 0:','    print("додатне")','else:','    print("не додатне")'],q:'Розстав рядки так, щоб програма визначала, чи є число додатним.'},
+   {id:'c',items:['def square(x):','    return x * x','y = square(4)','print(y)'],q:'Розстав рядки так, щоб програма вивела квадрат числа 4.'}]);
+  let sh=shuffle(v.items);if(sh.join()===v.items.join())sh=sh.slice().reverse();
+  return {type:'order',vid:v.id,q:v.q,items:v.items,start:sh,hints:['Подумай, що програма має зробити спочатку, а що — потім.','Зверни увагу на відступи: вони підказують, який рядок належить до якого заголовка.']}}},
+ {topic:'Підпрограми',pts:1,make(){const v=pick([
+   {id:'a',q:'Що виведе програма?',code:'x = 10\n\ndef change():\n    x = 5\n    print(x)\n\nchange()\nprint(x)',ok:'5, а потім 10',wr:['5, а потім 5','10, а потім 10','Помилку NameError'],h:['Згадай урок 6: де «живе» змінна, створена всередині функції.','Чи впливає присвоєння всередині функції на змінну з тим самим ім’ям поза нею?']},
+   {id:'b',q:'Яка з підпрограм є функцією, тобто повертає результат?',ok:'def square(x): return x * x',wr:['def hello(): print("Привіт")','def line(n): print("-" * n)','def show(x): print(x * 2)'],h:['Згадай урок 6: чим функція відрізняється від процедури.','Функція не лише щось робить, а й віддає результат назад у програму.']},
+   {id:'c',q:'Що виведе програма?',code:'def show(x):\n    print(x * 2)\n\na = show(5)\nprint(a)',ok:'10, а потім None',wr:['10, а потім 10','Лише 10','Лише None'],h:['Згадай урок 6: print чи return?','Що потрапляє у змінну, якщо підпрограма нічого не повертає?']}]);
+  return {type:'single',vid:v.id,q:v.q,code:v.code,opts:shuffle([v.ok,...v.wr]),ok:v.ok,hints:v.h}}},
+ {topic:'Програма з розгалуженням',pts:3,make(){const v=pick([
+   {id:'a',q:'Напиши програму: користувач вводить ціле число, програма виводить «парне» або «непарне».',start:'n = int(input("Число: "))\n',ex:'Число: 7\nнепарне',tests:[[['7'],'непарне'],[['10'],'парне'],[['0'],'парне'],[['-3'],'непарне']],h:['Подумай, як перевірити, чи ділиться число на 2 без остачі.','Знадобиться операція, яка дає остачу від ділення, і розгалуження з двома гілками.']},
+   {id:'b',q:'Напиши програму: користувач вводить два цілих числа, програма виводить більше з них (якщо числа рівні — будь-яке з них).',start:'a = int(input("a = "))\nb = int(input("b = "))\n',ex:'a = 3\nb = 7\n7',tests:[[['3','7'],'7'],[['10','2'],'10'],[['5','5'],'5'],[['-1','-8'],'-1']],h:['Тобі потрібно порівняти два числа.','Розгалуження з двома гілками: у кожній — виведення одного з чисел.']},
+   {id:'c',q:'Напиши програму: користувач вводить ціле число, програма виводить «додатне», «від’ємне» або «нуль».',start:'n = int(input("Число: "))\n',ex:'Число: -4\nвід’ємне',tests:[[['5'],'додатне'],[['-4'],'від’ємне'],[['0'],'нуль'],[['1'],'додатне']],h:['Скільки можливих випадків є для числа?','Три випадки — тож, окрім if і else, знадобиться ще одна гілка.']}]);
+  return {type:'code',vid:v.id,q:v.q,start:v.start,ex:v.ex,tests:v.tests,hints:v.h}}},
+ {topic:'Власна функція',pts:3,make(){const v=pick([
+   {id:'a',q:'Напиши функцію cube(x), яка ПОВЕРТАЄ куб числа x (x · x · x).',fname:'cube',start:'def cube(x):\n    \n',calls:[['cube(2)','8'],['cube(0)','0'],['cube(-3)','-27'],['cube(1.5)','3.375']],h:['Згадай урок 6: функція має не друкувати, а віддавати результат.','Куб — це число, помножене саме на себе тричі. Згадай операцію піднесення до степеня.']},
+   {id:'b',q:'Напиши функцію perimeter(a, b), яка ПОВЕРТАЄ периметр прямокутника зі сторонами a і b.',fname:'perimeter',start:'def perimeter(a, b):\n    \n',calls:[['perimeter(3, 4)','14'],['perimeter(5, 5)','20'],['perimeter(1.5, 2)','7.0'],['perimeter(10, 1)','22']],h:['Згадай урок 6: функція має не друкувати, а віддавати результат.','Периметр — сума довжин усіх чотирьох сторін; у прямокутника протилежні сторони рівні.']},
+   {id:'c',q:'Напиши функцію is_even(n), яка ПОВЕРТАЄ True, якщо n парне, і False — якщо непарне.',fname:'is_even',start:'def is_even(n):\n    \n',calls:[['is_even(4)','True'],['is_even(7)','False'],['is_even(0)','True'],['is_even(-3)','False']],h:['Згадай урок 6: функція має не друкувати, а віддавати результат.','Парність перевіряють остачею від ділення на 2, а результат порівняння сам по собі є True або False.']}]);
+  return {type:'func',vid:v.id,q:v.q,start:v.start,fname:v.fname,calls:v.calls,hints:v.h}}}
+];
+
+/* ================== НАЛАШТУВАННЯ ================== */
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycby5JuoBDhkyMaeFKb3bjrhbHsIZIhM4f741IKFEZzoxtfYlNnycEXdbmtxjUtl1QQYyRw/exec';
+const KEY='змініть-на-свій-ключ';
+const TASK='ПР 7 клас Python ч1';
+const TITLE='Підсумкова практична робота «Алгоритми та програми. Частина 1»';
+const HINT_COST=0; /* підказки не знімають балів (практична, не контрольна) */
+const ST_KEY='inf7-alg1-pr';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let A=ls.get(ST_KEY,null); /* поточна спроба */
+const saveA=()=>ls.set(ST_KEY,A);
+const who=me=>(me.sn+' '+me.fn+' '+me.cl).trim().toLowerCase().replace(/\s+/g,' ');
+const MAX=BANK.reduce((s,t)=>s+t.pts,0);
+
+/* ================== ЕКРАНИ ================== */
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('cur',s.id===id));window.scrollTo({top:0})}
+function initStart(){const me=ls.get(ST_KEY+'-me',{sn:'',fn:'',cl:''});$('#sn').value=me.sn;$('#fn').value=me.fn;$('#cl').value=me.cl;
+ $('#maxPts').textContent=MAX;$('#taskCount').textContent=BANK.length;show('s-start')}
+$('#startForm').addEventListener('submit',e=>{e.preventDefault();const me={sn:$('#sn').value.trim(),fn:$('#fn').value.trim(),cl:$('#cl').value.trim()};
+ if(!me.sn||!me.fn||!me.cl){toast('Заповни прізвище, ім’я та клас');return}
+ ls.set(ST_KEY+'-me',me);newAttempt(me)});
+function newAttempt(me){const cnt=ls.get(ST_KEY+'-cnt',{});const k=who(me);cnt[k]=(cnt[k]||0)+1;ls.set(ST_KEY+'-cnt',cnt);
+ A={me,n:cnt[k],start:Date.now(),cur:0,finished:false,sent:false,tasks:BANK.map((b,i)=>({i,q:b.make(),st:'none',hints:0,ans:null,score:0,detail:''}))};
+ saveA();logJoin();renderWork()}
+function logJoin(){try{fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({key:KEY,task:'Приєднання',fields:{'ПІБ учня':(A.me.sn+' '+A.me.fn).trim(),'Клас':A.me.cl,'Назва проєкту':TASK+' · спроба '+A.n}})}).catch(()=>{})}catch(x){}}
+
+/* ================== РОБОТА ================== */
+function renderWork(){show('s-work');$('#wWho').textContent=`${A.me.sn} ${A.me.fn}, ${A.me.cl} · спроба ${A.n}`;renderDots();renderTask()}
+function renderDots(){$('#dots').innerHTML=A.tasks.map((t,k)=>`<button type="button" data-k="${k}" class="${k===A.cur?'cur':''} ${t.st}" aria-label="Завдання ${k+1}">${k+1}</button>`).join('');
+ const done=A.tasks.filter(t=>t.st==='done').length,skip=A.tasks.filter(t=>t.st==='skip').length;
+ $('#prog').textContent=`Виконано ${done} з ${A.tasks.length}${skip?` · пропущено ${skip}`:''}`}
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;A.cur=+b.dataset.k;saveA();renderDots();renderTask()});
+let W={}; /* робочий стан поточного завдання */
+function renderTask(){const T=A.tasks[A.cur],Q=T.q,B=BANK[T.i],locked=T.st==='done';W={sel:[],line:-1,ord:Q.start?Q.start.slice():null};
+ let body='';const code=Q.code&&Q.type!=='cloze'?`<div class="codebox" style="margin-bottom:12px">${esc(Q.code)}</div>`:'';
+ if(Q.type==='single'||Q.type==='multi')body=`<div class="opts">${Q.opts.map((o,k)=>`<button type="button" class="opt ${Q.type==='multi'?'multi':''}" data-o="${k}" ${locked?'disabled':''}><span class="mk"></span><span>${esc(o)}</span></button>`).join('')}</div>`;
+ if(Q.type==='input')body=`<label class="caption-tag" for="aIn">Твоя відповідь</label><input class="pin qin" id="aIn" autocomplete="off" spellcheck="false" autocapitalize="off" ${locked?'disabled':''}>`;
+ if(Q.type==='line')body=`<div class="codebox qlines">${Q.lines.map((l,k)=>`<span class="ln" data-l="${k}" role="button" tabindex="0"><span class="gutn">${k+1}</span>${esc(l)}</span>`).join('')}</div>`;
+ if(Q.type==='match')body=`<div class="match">${Q.pairs.map((p,k)=>`<div class="mrow" data-m="${k}"><b class="mono">${esc(p[0])}</b><select aria-label="${esc(p[0])}" ${locked?'disabled':''}><option value="">— тип —</option>${Q.rights.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div>`).join('')}</div>`;
+ if(Q.type==='cloze'){const parts=Q.code.split(/\{\{(\d+)\}\}/);body='<div class="codebox cloze">'+parts.map((p,k)=>k%2===0?esc(p):`<select class="qsel" data-b="${p}" ${locked?'disabled':''}><option value="">?</option>${Q.blanks[+p].opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`).join('')+'</div>'}
+ if(Q.type==='order')body='<ol class="sortlist qorder"></ol>';
+ if(Q.type==='code'||Q.type==='func')body=`${Q.ex?`<div class="caption-tag">Приклад роботи</div><div class="console" style="margin-bottom:10px">${esc(Q.ex)}</div>`:''}
+  ${Q.type==='code'?`<label class="caption-tag" for="aInp">Що введе користувач (кожне значення з нового рядка) — для твоєї перевірки</label><textarea class="ed" id="aInp" rows="2" style="min-height:60px" spellcheck="false" ${locked?'disabled':''}>${esc(Q.tests[0][0].join('\n'))}</textarea>`:''}
+  <textarea class="ed" id="aCode" spellcheck="false" autocapitalize="off" aria-label="Код Python" rows="7" style="margin-top:8px" ${locked?'disabled':''}>${esc(T.ans!=null?T.ans:Q.start)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" type="button" id="aRun" ${locked?'disabled':''}>Запустити</button><span id="aSt" style="color:var(--mute);font-size:14px"></span></div>
+  <div class="caption-tag" style="margin-top:8px">Оболонка</div><div class="console" id="aOut"></div>`;
+ const hintBtns=[0,1].map(k=>`<button class="btn" type="button" data-hint="${k}" ${T.hints>k||locked&&T.hints<=k?'disabled':''} ${k===1&&T.hints<1?'disabled':''}>Підказка ${k+1}</button>`).join('');
+ $('#task').innerHTML=`<div class="qhead"><span class="qtype">Завдання ${A.cur+1} з ${A.tasks.length} · ${esc(B.topic)} · ${B.pts} ${B.pts===1?'бал':'бали'}</span></div>
+  <div class="qtext">${esc(Q.q)}</div>${code}${body}
+  <div class="hints" style="margin-top:12px">${hintBtns}</div>
+  ${[0,1].map(k=>`<div class="hint ${T.hints>k?'show':''}">${esc(Q.hints[k])}</div>`).join('')}
+  <div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button class="btn" type="button" id="aPrev" ${A.cur===0?'disabled':''}>← Попереднє</button><button class="btn" type="button" id="aSkip" ${locked?'disabled':''}>Пропустити</button><button class="btn" type="button" id="aNext">Наступне →</button></div>
+  <button class="btn pri" type="button" id="aSubmit" ${locked?'disabled':''}>${Q.type==='code'||Q.type==='func'?'Здати розв’язок':'Відповісти'}</button></div>
+  <div class="fb ${locked?'show good':''}" id="aFb">${locked?'<h4>Відповідь збережено</h4><p>Результат побачиш наприкінці роботи.</p>':''}</div>`;
+ /* обробники */
+ $$('#task .opt').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.o;if(Q.type==='single'){W.sel=[k];$$('#task .opt').forEach(x=>x.classList.toggle('sel',x===b))}else{W.sel=W.sel.includes(k)?W.sel.filter(x=>x!==k):W.sel.concat(k);b.classList.toggle('sel')}}));
+ if(Q.type==='line'&&!locked)$$('#task .qlines .ln').forEach(el=>el.addEventListener('click',()=>{W.line=+el.dataset.l;$$('#task .qlines .ln').forEach(x=>x.classList.toggle('pick',x===el))}));
+ if(Q.type==='order'){const ol=$('#task .qorder');const draw=()=>{ol.innerHTML=W.ord.map((t,k)=>`<li data-t="${esc(t)}"><span class="grip">⋮⋮</span><span class="txt">${esc(t)}</span><button class="mv" type="button" data-up="${k}" ${locked?'disabled':''}>↑</button><button class="mv" type="button" data-dn="${k}" ${locked?'disabled':''}>↓</button></li>`).join('')};
+  if(locked&&T.ans)W.ord=T.ans;draw();
+  ol.addEventListener('click',e=>{if(locked)return;const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');
+   if(u){const k=+u.dataset.up;if(k>0){[W.ord[k-1],W.ord[k]]=[W.ord[k],W.ord[k-1]];draw()}}if(d){const k=+d.dataset.dn;if(k<W.ord.length-1){[W.ord[k+1],W.ord[k]]=[W.ord[k],W.ord[k+1]];draw()}}});
+  if(window.Sortable&&!locked)Sortable.create(ol,{animation:150,handle:'.grip',onEnd:()=>{W.ord=$$('li',ol).map(li=>li.dataset.t);draw()}})}
+ if(Q.type==='code'||Q.type==='func'){const ta=$('#aCode');ta.addEventListener('input',()=>{T.ans=ta.value;saveA()});
+  $('#aRun').addEventListener('click',async()=>{$('#aRun').disabled=true;try{const ins=Q.type==='code'?$('#aInp').value.split('\n').map(s=>s.replace(/\r/g,'')).filter((s,i,a)=>!(i===a.length-1&&s==='')):[];
+   const r=await PY.run(ta.value,ins,true,$('#aSt'));showRun($('#aOut'),r);if(r.err)$('#aOut').insertAdjacentHTML('beforeend','\n<span style="color:#ffd43b">'+errHelp(r).replace(/<[^>]+>/g,'')+'</span>')}catch(e){$('#aOut').innerHTML=NOPY}$('#aRun').disabled=false})}
+ $$('#task [data-hint]').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.hint;if(T.hints>k)return;T.hints=k+1;saveA();renderTask()}));
+ $('#aPrev').addEventListener('click',()=>go2(A.cur-1));$('#aNext').addEventListener('click',()=>go2(A.cur+1));
+ $('#aSkip').addEventListener('click',()=>{T.st='skip';saveA();go2(nextOpen(A.cur))});
+ $('#aSubmit').addEventListener('click',submit)}
+function go2(k){if(k<0)k=0;if(k>=A.tasks.length){k=A.tasks.length-1}A.cur=k;saveA();renderDots();renderTask()}
+function nextOpen(from){for(let d=1;d<=A.tasks.length;d++){const k=(from+d)%A.tasks.length;if(A.tasks[k].st!=='done')return k}return from}
+const qn=s=>String(s).trim().replace(/\s+/g,' ').replace(/^["'«]|["'»]$/g,'');
+async function submit(){const T=A.tasks[A.cur],Q=T.q,B=BANK[T.i];let frac=0,ans=null,detail='';
+ if(Q.type==='single'){if(!W.sel.length){toast('Обери відповідь');return}ans=Q.opts[W.sel[0]];frac=ans===Q.ok?1:0}
+ if(Q.type==='multi'){if(!W.sel.length){toast('Обери хоча б одну відповідь');return}ans=W.sel.map(k=>Q.opts[k]);const ok=new Set(Q.ok);frac=ans.length===ok.size&&ans.every(a=>ok.has(a))?1:0}
+ if(Q.type==='input'){const v=$('#aIn').value;if(!v.trim()){toast('Впиши відповідь');return}ans=v;frac=Q.answers.some(a=>qn(a)===qn(v))?1:0}
+ if(Q.type==='line'){if(W.line<0){toast('Натисни на рядок');return}ans=W.line+1;frac=W.line===Q.line?1:0}
+ if(Q.type==='match'){const vals=$$('#task .mrow select').map(s=>s.value);if(vals.some(v=>!v)){toast('Заповни всі пари');return}ans=vals;let g=0;Q.pairs.forEach((p,k)=>{if(vals[k]===p[1])g++});frac=g===Q.pairs.length?1:0;detail=`${g}/${Q.pairs.length} пар`}
+ if(Q.type==='cloze'){const vals=$$('#task .qsel').map(s=>s.value);if(vals.some(v=>!v)){toast('Обери формат');return}ans=vals;frac=vals.every((v,k)=>v===Q.blanks[k].ok)?1:0}
+ if(Q.type==='order'){ans=W.ord.slice();frac=ans.join('\n')===Q.items.join('\n')?1:0}
+ if(Q.type==='code'||Q.type==='func'){const c=$('#aCode').value;ans=c;$('#aSubmit').disabled=true;$('#aFb').className='fb show';$('#aFb').innerHTML='<p>Перевіряю розв’язок на тестах…</p>';
+  try{let pass=0;
+   if(Q.type==='code'){for(const [inp,want] of Q.tests){const r=await PY.run(c,inp,false,$('#aSt'));if(!r.err&&r.out.replace(/[ \t]+$/gm,'').trim()===want)pass++}}
+   else{if(new RegExp('def\\s+'+Q.fname+'\\s*\\(').test(c)){const r=await PY.run(c+'\nprint("<<<T>>>")\n'+Q.calls.map(x=>`print(repr(${x[0]}))`).join('\n'),[],false,$('#aSt'));
+    if(!r.err){const got=(r.out.split('<<<T>>>\n')[1]||'').trim().split('\n');if(got.length===Q.calls.length)Q.calls.forEach((x,k)=>{if(got[k]===x[1])pass++})}}}
+   const n=Q.type==='code'?Q.tests.length:Q.calls.length;frac=pass/n;detail=`${pass}/${n} тестів`}
+  catch(e){$('#aSubmit').disabled=false;$('#aFb').innerHTML=NOPY;return}}
+ T.ans=ans;T.detail=detail;T.frac=frac;T.score=Math.round(B.pts*frac*Math.max(0,1-HINT_COST*T.hints)*100)/100;T.st='done';saveA();
+ renderDots();renderTask();
+ if(A.tasks.every(t=>t.st==='done')){$('#aFb').insertAdjacentHTML('beforeend','<p><b>Усі завдання виконано.</b> Натисни «Завершити роботу», щоб отримати оцінку.</p>')}
+ else setTimeout(()=>go2(nextOpen(A.cur)),700)}
+
+/* ================== ЗАВЕРШЕННЯ ================== */
+$('#finishBtn').addEventListener('click',()=>{const open=A.tasks.filter(t=>t.st!=='done').length;
+ if(open){$('#fdText').textContent=`Без відповіді залишилось завдань: ${open}. Їх буде зараховано як невиконані. Завершити роботу?`;$('#finDlg').classList.add('show')}else finish()});
+$('#fdNo').addEventListener('click',()=>$('#finDlg').classList.remove('show'));
+$('#fdYes').addEventListener('click',()=>{$('#finDlg').classList.remove('show');finish()});
+function calc(){const raw=Math.round(A.tasks.reduce((s,t)=>s+(t.st==='done'?t.score:0),0)*10)/10;const grade=Math.max(1,Math.round(12*raw/MAX));
+ const full=A.tasks.filter(t=>t.st==='done'&&t.frac===1).length,hints=A.tasks.reduce((s,t)=>s+t.hints,0),open=A.tasks.filter(t=>t.st!=='done').length;
+ const mins=Math.max(1,Math.round(((A.end||Date.now())-A.start)/60000));return {raw,grade,full,hints,open,mins}}
+function status(t){return t.st!=='done'?'без відповіді':t.frac===1?'правильно':t.frac>0?'частково':'неправильно'}
+function finish(){A.finished=true;A.end=A.end||Date.now();saveA();renderResult();if(!A.sent)send()}
+function renderResult(){show('s-res');const R=calc();
+ $('#rWho').textContent=`${A.me.sn} ${A.me.fn}, ${A.me.cl} · спроба ${A.n}`;
+ $('#rGrade').textContent=R.grade;$('#rStat').innerHTML=`<div><b>${R.raw} / ${MAX}</b>балів</div><div><b>${R.full} з ${A.tasks.length}</b>завдань повністю правильно</div><div><b>${R.hints}</b>підказок використано</div><div><b>${R.mins} хв</b>час виконання</div>`;
+ $('#rTable').innerHTML=`<tr><th>№</th><th>Тема</th><th>Результат</th><th>Бали</th><th>Підказки</th></tr>`+A.tasks.map((t,k)=>`<tr class="${t.st!=='done'?'none':t.frac===1?'good':t.frac>0?'part':'wrong'}"><td>${k+1}</td><td>${esc(BANK[t.i].topic)}</td><td>${status(t)}${t.detail?` (${esc(t.detail)})`:''}</td><td>${t.st==='done'?t.score:0} / ${BANK[t.i].pts}</td><td>${t.hints||'—'}</td></tr>`).join('');
+ $('#rImg').src=buildCanvas().toDataURL('image/png');$('#sendMsg').textContent=A.sent?'Результат надіслано вчителю ✔':''}
+function fields(){const R=calc();return {'Прізвище':A.me.sn,"Ім'я":A.me.fn,'Клас':A.me.cl,'Спроба':A.n,'Оцінка (12 б.)':R.grade,'Бали':R.raw,'Макс. балів':MAX,
+ 'Виконано повністю правильно':`${R.full} з ${A.tasks.length}`,'Без відповіді':R.open,'Використано підказок':R.hints,'Час виконання, хв':R.mins,
+ 'Результати завдань':A.tasks.map((t,k)=>`${k+1}. ${BANK[t.i].topic}: ${status(t)}${t.detail?' ('+t.detail+')':''}, ${t.st==='done'?t.score:0}/${BANK[t.i].pts}${t.hints?', підказок '+t.hints:''}`).join('\n'),
+ 'Варіанти завдань':A.tasks.map((t,k)=>`${k+1}${t.q.vid}`).join(' ')}}
+async function send(){const m=$('#sendMsg');m.textContent='Надсилання результату вчителю…';$('#resend').style.display='none';
+ try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({key:KEY,task:TASK,fields:fields(),image:{name:'PR_7_python_'+(A.me.sn+'_'+A.me.fn).replace(/[^\p{L}\p{N}_-]+/gu,'_')+'_sproba'+A.n+'.png',data:buildCanvas().toDataURL('image/png').split(',')[1]}})});
+  A.sent=true;saveA();m.textContent='Результат надіслано вчителю ✔'}
+ catch(e){m.textContent='Не вдалося надіслати. Перевір інтернет і натисни «Надіслати ще раз».';$('#resend').style.display='inline-block'}}
+$('#resend').addEventListener('click',send);
+$('#again').addEventListener('click',()=>{$('#agDlg').classList.add('show')});
+$('#agNo').addEventListener('click',()=>$('#agDlg').classList.remove('show'));
+$('#agYes').addEventListener('click',()=>{$('#agDlg').classList.remove('show');newAttempt(A.me)});
+$('#saveImg').addEventListener('click',()=>{try{const c=buildCanvas();c.toBlob(b=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='PR_7_python_'+(A.me.sn+'_'+A.me.fn).replace(/[^\p{L}\p{N}_-]+/gu,'_')+'.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)})}catch(e){toast('Не вдалося зберегти зображення')}});
+
+/* ================== ЗОБРАЖЕННЯ ПІДСУМКУ ================== */
+function buildCanvas(){const R=calc(),W=900,pd=28,rowH=30;const H=pd*2+210+A.tasks.length*rowH+70;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#0b1f4b';g.fillRect(0,0,W,96);
+ g.fillStyle='#ffd43b';g.font='bold 15px Arial, sans-serif';g.fillText('Інформатика · 7 клас · Алгоритми та програми. Частина 1',pd,34);
+ g.fillStyle='#ffffff';g.font='bold 24px Arial, sans-serif';g.fillText('Підсумкова практична робота',pd,70);
+ let y=134;g.fillStyle='#10183a';g.font='bold 20px Arial, sans-serif';g.fillText(`${A.me.sn} ${A.me.fn}, ${A.me.cl}`,pd,y);
+ g.font='15px Arial, sans-serif';g.fillStyle='#55608a';const d=new Date(A.end||Date.now());g.fillText(`Спроба ${A.n} · ${d.toLocaleDateString('uk-UA')} ${d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})} · ${R.mins} хв · підказок: ${R.hints}`,pd,y+26);
+ g.fillStyle='#e0115f';g.beginPath();g.arc(W-pd-58,y-6,52,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='bold 40px Arial, sans-serif';g.textAlign='center';g.fillText(String(R.grade),W-pd-58,y+8);
+ g.font='13px Arial, sans-serif';g.fillText('з 12',W-pd-58,y+28);g.textAlign='left';
+ g.fillStyle='#10183a';g.font='bold 16px Arial, sans-serif';g.fillText(`Бали: ${R.raw} з ${MAX} · повністю правильно: ${R.full} з ${A.tasks.length}`,pd,y+64);
+ y+=96;g.font='bold 14px Arial, sans-serif';g.fillStyle='#55608a';g.fillText('№',pd,y);g.fillText('Тема',pd+40,y);g.fillText('Результат',pd+390,y);g.fillText('Бали',pd+640,y);g.fillText('Підказки',pd+730,y);
+ A.tasks.forEach((t,k)=>{const yy=y+12+k*rowH;const col=t.st!=='done'?'#eef0f5':t.frac===1?'#e3f6ec':t.frac>0?'#fff6d6':'#fde6e0';g.fillStyle=col;g.fillRect(pd-6,yy,W-2*pd+12,rowH-4);
+  g.fillStyle='#10183a';g.font='14px Arial, sans-serif';const ty=yy+19;g.fillText(String(k+1),pd,ty);g.fillText(BANK[t.i].topic,pd+40,ty);g.fillText(status(t)+(t.detail?` (${t.detail})`:''),pd+390,ty);g.fillText(`${t.st==='done'?t.score:0} / ${BANK[t.i].pts}`,pd+640,ty);g.fillText(t.hints?String(t.hints):'—',pd+730,ty)});
+ g.fillStyle='#55608a';g.font='13px Arial, sans-serif';g.fillText('Оцінку переведено у 12-бальну шкалу. Підказки бали не знижують.',pd,H-pd);
+ return c}
+
+/* ================== СТАРТ ================== */
+if(A&&A.me){if(A.finished)renderResult();else renderWork()}else initStart();
+$('#toStart').addEventListener('click',()=>{if(A&&!A.finished){toast('Спочатку заверши поточну спробу');return}initStart()});
+window.__pr={get A(){return A},BANK,calc};
+
+}
+</script>
+</body>
+</html>
