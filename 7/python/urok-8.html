@@ -1243,6 +1243,7 @@ const LESSONS=[
 
 /* ================== ДАНІ УРОКУ 8 ================== */
 const LESSON_KEY='inf7-alg2-u8';const CUR=8;
+const AUDIO={dir:'audio/urok-8/'};
 const STAGES=[
  {id:'vitannia',t:'Вітання',min:2},{id:'rozbir',t:'Розбір ДЗ',min:4},{id:'aktual',t:'Актуалізація',min:3},
  {id:'teoria',t:'Теорія',min:14},{id:'testy',t:'Тести',min:8},{id:'vpravy',t:'Закріплення',min:11},{id:'dz',t:'ДЗ і підготовка до ПР',min:3}
@@ -1380,7 +1381,7 @@ const BLITZ=[['Команда Tk() створює вікно.',true,'Так, а 
 /* ================== ЗБЕРЕЖЕННЯ ================== */
 const store={get(){try{return JSON.parse(localStorage.getItem(LESSON_KEY))||{}}catch(e){return{}}},
  set(o){try{localStorage.setItem(LESSON_KEY,JSON.stringify(o))}catch(e){}}};
-let S=Object.assign({stage:0,seen:[0],th:0,thSeen:[],q:{},qi:0,ex:{},tts:false},store.get());
+let S=Object.assign({stage:0,seen:[0],th:0,thSeen:[],q:{},qi:0,ex:{},tts:typeof AUDIO!=='undefined'},store.get());
 const save=()=>store.set(S);
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1436,7 +1437,18 @@ const TTS={voice:null,ok:'speechSynthesis' in window,
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=this.voice;u.lang=this.voice.lang;u.rate=.95;
   let f=false;const end=()=>{if(f)return;f=true;cb&&cb(true)};u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){cb&&cb(false)}},
  cancel(){try{this.ok&&speechSynthesis.cancel()}catch(e){}}};
-function updNote(n){n.textContent=!TTS.ok?'Озвучка в цьому браузері недоступна. Текст завжди є в жовтому рядку.':
+/* записаний голос учителя: audio/urok-N/kSS-B.mp3 */
+const VOICE={has:typeof AUDIO!=='undefined',bad:{},cur:null,
+ url(i,b){return `${AUDIO.dir}k${String(i+1).padStart(2,'0')}-${b}.mp3`},
+ play(i,b,cb){const u=this.url(i,b);if(!this.has||this.bad[u]){cb(false);return}
+  this.stop();const a=new Audio(u);a.preload='auto';this.cur=a;let done=false;const fin=ok=>{if(done)return;done=true;if(this.cur===a)this.cur=null;cb(ok)};
+  a.addEventListener('ended',()=>fin(true));a.addEventListener('error',()=>{this.bad[u]=1;fin(false)});
+  const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){toast('Натисни «Повторити крок», щоб увімкнути звук');}else this.bad[u]=1;fin(false)});
+  /* попередньо завантажуємо наступний запис */
+  const caps=THEORY[i].caps;const nx=b<caps.length?this.url(i,b+1):(i+1<THEORY.length?this.url(i+1,1):null);if(nx&&!this.bad[nx]){const p2=new Audio();p2.preload='auto';p2.src=nx}},
+ pause(){if(this.cur)this.cur.pause()},resume(){if(this.cur&&this.cur.currentTime>0&&!this.cur.ended){this.cur.play().catch(()=>{});return true}return false},
+ stop(){if(this.cur){try{this.cur.pause()}catch(e){}this.cur=null}}};
+function updNote(n){if(VOICE.has){n.textContent='Озвучка — голос учителя. Текст завжди є в жовтому рядку.';return}n.textContent=!TTS.ok?'Озвучка в цьому браузері недоступна. Текст завжди є в жовтому рядку.':
  (TTS.voice?'':'У цьому браузері немає українського голосу для озвучки. Спробуй Microsoft Edge, Chrome на Android або Safari на iPhone. Текст завжди є в жовтому рядку.')}
 
 /* ================== ПЛЕЄР ТЕОРІЇ ================== */
@@ -1456,11 +1468,11 @@ class Player{
    if(act==='prev')this.show(this.i-1);if(act==='next'){if(this.i<THEORY.length-1)this.show(this.i+1);else if(this.main)go(STAGES.findIndex(s=>s.id==='testy'))}
    if(act==='replay')this.show(this.i);if(act==='all')this.showAll();if(act==='pause')this.togglePause();
    if(act==='tts'){S.tts=!S.tts;save();$$('[data-a="tts"]').forEach(b=>b.textContent='Озвучка: '+(S.tts?'увімк.':'вимк.'));
-    if(S.tts&&!TTS.can())toast('Український голос недоступний у цьому браузері');
-    if(S.tts&&TTS.can()){this.clear();this.speakCur()}else{TTS.cancel()}}});
+    if(S.tts&&!TTS.can()&&!VOICE.has)toast('Український голос недоступний у цьому браузері');
+    if(S.tts&&(TTS.can()||VOICE.has)){this.clear();VOICE.stop();this.speakCur()}else{TTS.cancel();VOICE.stop()}}});
   $('[data-a="tts"]',root).textContent='Озвучка: '+(S.tts?'увімк.':'вимк.');updNote($('.tts-note',root))}
  clear(){this.timers.forEach(clearTimeout);this.timers=[];this.tok++}
- stop(){this.clear();TTS.cancel()}
+ stop(){this.clear();TTS.cancel();VOICE.stop()}
  show(i){if(i<0||i>=THEORY.length)return;this.stop();this.i=i;this.beat=0;this.paused=false;$('[data-a="pause"]',this.root).textContent='Пауза';
   const T=THEORY[i];this.st.innerHTML='';this.st.appendChild(document.getElementById('ts'+i).content.cloneNode(true));
   $('.tp-title',this.root).textContent=T.t;$('.tp-count',this.root).textContent=`Крок ${i+1} з ${THEORY.length}`;
@@ -1478,10 +1490,11 @@ class Player{
   this.beat++;this.apply();this.cap.textContent=caps[this.beat-1];this.speakCur()}
  speakCur(){if(this.paused)return;const tok=++this.tok;const text=THEORY[this.i].caps[this.beat-1]||'';
   const cont=()=>{if(tok!==this.tok||this.paused)return;this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},700))};
+  if(S.tts&&VOICE.has){const i=this.i,b=this.beat;VOICE.play(i,b,ok=>{if(tok!==this.tok)return;if(ok)cont();else if(TTS.can()){TTS.speak(text,cont)}else this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},Math.max(2500,text.length*50)))});return}
   if(S.tts&&TTS.can()){TTS.speak(text,cont);this.timers.push(setTimeout(()=>{if(tok===this.tok){TTS.cancel();cont()}},text.length*110+6000))}
   else this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},Math.max(3500,text.length*62)))}
  togglePause(){this.paused=!this.paused;$('[data-a="pause"]',this.root).textContent=this.paused?'Продовжити':'Пауза';
-  if(this.paused){this.clear();TTS.cancel()}else this.speakCur()}
+  if(this.paused){this.clear();TTS.cancel();VOICE.pause()}else{if(S.tts&&VOICE.cur){const tok=++this.tok;const a=VOICE.cur;if(VOICE.resume()){a.addEventListener('ended',()=>{if(tok===this.tok)this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},700))},{once:true});return}}this.speakCur()}}
  showAll(){this.stop();const caps=THEORY[this.i].caps;this.beat=caps.length;$$('[data-b]',this.st).forEach(el=>{if(!el.classList.contains('on')){el.classList.add('on');$$('[data-type]',el).forEach(typeIt)}});
   this.apply();this.cap.textContent=caps.join(' ')}
 }
