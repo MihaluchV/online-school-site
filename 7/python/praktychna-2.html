@@ -647,6 +647,23 @@ table.ex-t td:first-child{font-weight:600;width:38%}
 .coordlbl{position:absolute;font:700 12px "JetBrains Mono",monospace;color:#e0115f;background:#fff;border-radius:6px;padding:1px 5px;transition:left .7s ease,top .7s ease;white-space:nowrap}
 .keycap{display:inline-grid;place-items:center;min-width:40px;height:36px;padding:0 8px;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;font:600 14px Inter,Arial;background:var(--panel)}
 .keycap.on{border-color:var(--mag);background:var(--mag-soft)}
+svg .b{transform:none!important;transition:opacity .5s}
+.coordgame{touch-action:manipulation;cursor:crosshair;background:#fff;border:2px solid #e0e0e0;border-radius:6px;max-width:440px;width:100%;display:block}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.pics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pics figure{margin:0;border:2px solid var(--line);border-radius:12px;padding:6px;text-align:center;background:var(--panel)}
+.pics figcaption{font:700 18px Rubik,Inter,Arial,sans-serif;color:var(--mag)}
+/* урок 10: клікабельні числа в коді */
+.akcode .aknum{font:inherit;color:#ffd8a8;background:transparent;border:1px dashed transparent;border-radius:5px;padding:0 3px;margin:0 -1px;cursor:pointer}
+.akcode button.aknum{border-color:#55608a}
+.akcode button.aknum:hover{background:#26325a}
+.akcode .aknum.fix{color:#e8ecff}
+.akcode .aknum.sel{background:#e0115f;color:#fff;border-color:#e0115f}
+.akcode .aknum.good{background:#1b9e5a;color:#fff;border-color:#1b9e5a}
+.akcode .aknum.wrong{background:#d93025;color:#fff;border-color:#d93025;text-decoration:line-through}
+.akcode .aknum.miss{border:2px dashed #ffd43b}
+.io.wide{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media(max-width:640px){.io.wide{grid-template-columns:minmax(0,1fr)}}
 
 .tkhost{margin-top:8px}
 </style>
@@ -1077,8 +1094,8 @@ function errHelp(r){const l=r.line?` (рядок ${r.line})`:'';const e=r.err||'
  if(/forgot a comma/.test(e))return `<b>SyntaxError: Perhaps you forgot a comma?</b>${l} — бракує коми між аргументами або лапок навколо тексту.`;
  if(/SyntaxError/.test(e))return `<b>SyntaxError</b>${l} — синтаксична помилка: перевір лапки, дужки й коми.`;
  if(/NameError/.test(e))return `<b>NameError</b>${l} — Python не знає такого імені. Перевір назву змінної чи функції і лапки навколо тексту.`;
- if(/missing \d+ required positional argument/.test(e))return `<b>TypeError</b>${l} — функції передано замало аргументів.`;
- if(/takes \d+ positional argument/.test(e))return `<b>TypeError</b>${l} — функції передано забагато аргументів.`;
+ if(/missing \d+ required positional argument/.test(e))return `<b>TypeError</b>${l} — функції передано замало аргументів. Кількість аргументів у виклику має дорівнювати кількості параметрів у заголовку <code>def</code>.`;
+ if(/takes \d+ positional argument/.test(e))return `<b>TypeError</b>${l} — функції передано забагато аргументів. Порівняй виклик із заголовком <code>def</code>: скільки там параметрів?`;
  if(/can only concatenate str/.test(e))return `<b>TypeError</b>${l} — не можна додати текст і число. Скористайся f-рядком.`;
  return `Помилка${l}: ${esc(e)}`}
 const NOPY='<span class="e">Не вдалося завантажити Python. Перевір інтернет і спробуй ще раз.</span>';
