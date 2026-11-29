@@ -898,7 +898,7 @@ const QUESTIONS=[
 /* ================== ЗБЕРЕЖЕННЯ ================== */
 const store={get(){try{return JSON.parse(localStorage.getItem(LESSON_KEY))||{}}catch(e){return{}}},
  set(o){try{localStorage.setItem(LESSON_KEY,JSON.stringify(o))}catch(e){}}};
-let S=Object.assign({stage:0,seen:[0],th:0,thSeen:[],q:{},qi:0,ex:{},tts:false},store.get());
+let S=Object.assign({stage:0,seen:[0],th:0,thSeen:[],q:{},qi:0,ex:{},tts:true},store.get());
 const save=()=>store.set(S);
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -949,7 +949,17 @@ const TTS={voice:null,ok:'speechSynthesis' in window,
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=this.voice;u.lang=this.voice.lang;u.rate=.95;
   let f=false;const end=()=>{if(f)return;f=true;cb&&cb(true)};u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch(e){cb&&cb(false)}},
  cancel(){try{this.ok&&speechSynthesis.cancel()}catch(e){}}};
-function updNote(n){n.textContent=!TTS.ok?'Озвучка в цьому браузері недоступна. Текст завжди є в жовтому рядку.':
+/* записаний голос: audio/urok-N/kSS-B.mp3; якщо файлів немає — голос браузера */
+const AUD={dir:'audio/urok-'+CUR+'/',has:null,el:null,src:'',
+ init(){try{this.el=new Audio();this.el.preload='auto';const p=new Audio();p.preload='metadata';
+  p.onloadedmetadata=()=>{this.has=true;$$('.tts-note').forEach(updNote)};p.onerror=()=>{this.has=false};p.src=this.file(0,1)}catch(e){this.el=null}},
+ file(i,b){return this.dir+'k'+String(i+1).padStart(2,'0')+'-'+b+'.mp3'},
+ play(src,cb,resume){const a=this.el;let f=false;const end=r=>{if(f)return;f=true;a.onended=a.onerror=null;cb(r)};
+  if(!(resume&&this.src===src)){this.src=src;a.src=src}
+  a.onended=()=>end(true);a.onerror=()=>{this.src='';end(false)};
+  try{const pr=a.play();if(pr&&pr.catch)pr.catch(err=>end(err&&err.name==='NotAllowedError'?'blocked':false))}catch(e){end(false)}},
+ stop(){try{this.el&&this.el.pause()}catch(e){}}};
+function updNote(n){n.textContent=AUD.has?'':!TTS.ok?'Озвучка в цьому браузері недоступна. Текст завжди є в жовтому рядку.':
  (TTS.voice?'':'У цьому браузері немає українського голосу для озвучки. Спробуй Microsoft Edge, Chrome на Android або Safari на iPhone. Текст завжди є в жовтому рядку.')}
 
 /* ================== ПЛЕЄР ТЕОРІЇ ================== */
@@ -969,11 +979,11 @@ class Player{
    if(act==='prev')this.show(this.i-1);if(act==='next'){if(this.i<THEORY.length-1)this.show(this.i+1);else if(this.main)go(STAGES.findIndex(s=>s.id==='testy'))}
    if(act==='replay')this.show(this.i);if(act==='all')this.showAll();if(act==='pause')this.togglePause();
    if(act==='tts'){S.tts=!S.tts;save();$$('[data-a="tts"]').forEach(b=>b.textContent='Озвучка: '+(S.tts?'увімк.':'вимк.'));
-    if(S.tts&&!TTS.can())toast('Український голос недоступний у цьому браузері');
-    if(S.tts&&TTS.can()){this.clear();this.speakCur()}else{TTS.cancel()}}});
+    if(S.tts&&!AUD.has&&!TTS.can())toast('Український голос недоступний у цьому браузері');
+    if(S.tts){this.clear();this.speakCur()}else{TTS.cancel();AUD.stop()}}});
   $('[data-a="tts"]',root).textContent='Озвучка: '+(S.tts?'увімк.':'вимк.');updNote($('.tts-note',root))}
  clear(){this.timers.forEach(clearTimeout);this.timers=[];this.tok++}
- stop(){this.clear();TTS.cancel()}
+ stop(){this.clear();TTS.cancel();AUD.stop()}
  show(i){if(i<0||i>=THEORY.length)return;this.stop();this.i=i;this.beat=0;this.paused=false;$('[data-a="pause"]',this.root).textContent='Пауза';
   const T=THEORY[i];this.st.innerHTML='';this.st.appendChild(document.getElementById('ts'+i).content.cloneNode(true));
   $('.tp-title',this.root).textContent=T.t;$('.tp-count',this.root).textContent=`Крок ${i+1} з ${THEORY.length}`;
@@ -989,12 +999,15 @@ class Player{
   const fx=THEORY[this.i].fx;if(fx)fx(this.st,b)}
  nextBeat(){const caps=THEORY[this.i].caps;if(this.beat>=caps.length){this.cap.textContent=caps[caps.length-1]+(this.main&&this.i<THEORY.length-1?'  (Натисни «Наступний крок».)':'');return}
   this.beat++;this.apply();this.cap.textContent=caps[this.beat-1];this.speakCur()}
- speakCur(){if(this.paused)return;const tok=++this.tok;const text=THEORY[this.i].caps[this.beat-1]||'';
+ speakCur(resume){if(this.paused)return;const tok=++this.tok;const text=THEORY[this.i].caps[this.beat-1]||'';
   const cont=()=>{if(tok!==this.tok||this.paused)return;this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},700))};
-  if(S.tts&&TTS.can()){TTS.speak(text,cont);this.timers.push(setTimeout(()=>{if(tok===this.tok){TTS.cancel();cont()}},text.length*110+6000))}
-  else this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},Math.max(3500,text.length*62)))}
+  const timer=()=>this.timers.push(setTimeout(()=>{if(tok===this.tok)this.nextBeat()},Math.max(3500,text.length*62)));
+  const tts=()=>{if(S.tts&&TTS.can()){TTS.speak(text,cont);this.timers.push(setTimeout(()=>{if(tok===this.tok){TTS.cancel();cont()}},text.length*110+6000))}else timer()};
+  if(S.tts&&AUD.el&&AUD.has!==false){AUD.play(AUD.file(this.i,this.beat),r=>{if(tok!==this.tok)return;if(r===true)cont();else if(r==='blocked')timer();else tts()},resume);
+   this.timers.push(setTimeout(()=>{if(tok===this.tok){AUD.stop();cont()}},text.length*130+15000))}
+  else tts()}
  togglePause(){this.paused=!this.paused;$('[data-a="pause"]',this.root).textContent=this.paused?'Продовжити':'Пауза';
-  if(this.paused){this.clear();TTS.cancel()}else this.speakCur()}
+  if(this.paused){this.clear();TTS.cancel();AUD.stop()}else this.speakCur(true)}
  showAll(){this.stop();const caps=THEORY[this.i].caps;this.beat=caps.length;$$('[data-b]',this.st).forEach(el=>{if(!el.classList.contains('on')){el.classList.add('on');$$('[data-type]',el).forEach(typeIt)}});
   this.apply();this.cap.textContent=caps.join(' ')}
 }
@@ -1258,7 +1271,7 @@ $('#btnCopyK').addEventListener('click',async()=>{const t=$$('#konspekt .kc').ma
 $('#btnPrintK').addEventListener('click',()=>{try{window.print()}catch(e){toast('Друк недоступний у цьому вікні')}});
 
 /* ================== СТАРТ ================== */
-TTS.init();
+TTS.init();AUD.init();
 mainPlayer=new Player($('#mainPlayer'),true);
 modalPlayer=new Player($('#modalPlayer'),false);
 renderQuiz();
