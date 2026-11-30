@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практикум: Python — типи даних, введення, виведення, обчислення</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружній шкільний тренажер, спокійний і ясний
+   IDEA: змінна як підписана коробка зі значенням певного типу
+   PICTURE: саме завдання — блоки, лінії, коробки-змінні, консоль
+   COLOUR and TYPE: синій і жовтий кольори Python, Nunito + JetBrains Mono
+   LAYOUT: вкладки 1–6 угорі, одне завдання на екран, панель кнопок унизу */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f6fb,#0f1520);--card:light-dark(#ffffff,#172131);--ink:light-dark(#152033,#e6ecf6);--muted:light-dark(#5b6880,#9aa8bf);
+--line:light-dark(#dbe3ef,#2a3850);--blue:#3776ab;--blue2:light-dark(#e7f0fa,#1d3550);--yel:#ffd43b;--yel2:light-dark(#fff6d1,#3a3418);
+--ok:light-dark(#178a52,#4ccf8c);--okbg:light-dark(#e3f6ec,#173a2a);--bad:light-dark(#c93c3c,#ff7b7b);--badbg:light-dark(#fdecec,#3d1f22);
+--code:#14203a;--codeink:#e6ecf8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;max-width:1100px;margin:auto}
+header h1{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:0;font-weight:800}
+header .sub{opacity:.85;font-size:15px}
+.prg{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px;font-weight:600}
+.bar{width:140px;height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yel);transition:width .3s}
+.tabs{display:flex;gap:6px;max-width:1100px;margin:14px auto 0;overflow-x:auto}
+.tab{flex:none;border:0;border-radius:12px 12px 0 0;padding:10px 16px;min-height:44px;font:600 15px Nunito,sans-serif;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tab.on{background:var(--bg);color:var(--ink)}
+.tab .tl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .st{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}
+.tab.on .st{background:var(--line)}
+.tab .st.ok{background:#4ccf8c}.tab .st.bad{background:#ffb020}
+main{max-width:1100px;margin:auto;padding:22px max(4vw,16px) 40px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.thead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.ttype{background:var(--yel2);color:var(--ink);border-radius:20px;padding:2px 12px;font-weight:600}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:6px 0 8px}
+.story{max-width:800px}.story p{margin:.3em 0 .6em}
+pre.code{background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 16px;margin:10px 0;font:14px/1.6 "JetBrains Mono",Consolas,monospace;overflow-x:auto;white-space:pre}
+.t-s{color:#ffd479}.t-n{color:#8fd3ff}.t-k{color:#ff9ecf}.t-c{color:#8190ad;font-style:italic}
+.lbl{font-weight:800;font-size:14px;color:var(--muted)}
+/* chips & zones */
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 12px;font:14px "JetBrains Mono",monospace;cursor:grab;touch-action:none;user-select:none;min-height:42px;box-shadow:0 2px 0 var(--line);transition:transform .12s}
+.chip:hover{border-color:var(--blue)}
+.chip.dragging{opacity:.3}
+.chip.ghost{position:fixed;z-index:99;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.25);transform:rotate(-2deg);border-color:var(--blue)}
+.chip.good{border-color:var(--ok);background:var(--okbg)}.chip.wrong{border-color:var(--bad);background:var(--badbg)}
+.zone{border:2px dashed var(--line);border-radius:14px;padding:10px;min-height:64px;transition:background .15s,border-color .15s}
+.zone.over{border-color:var(--blue);background:var(--blue2)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.zh{font-weight:800;font-size:14px;margin:0 0 8px;color:var(--muted)}
+.zh span{font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.basket{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-height:170px}
+.basket .zh{color:var(--ink)}
+.basket .zh small{display:block;color:var(--muted);font-weight:600}
+.prog{display:flex;flex-direction:column;gap:6px;min-height:200px}
+.prog .chip{width:100%}
+/* match */
+.match{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,160px) minmax(0,1fr);margin-top:14px}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.mi{position:relative;display:flex;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font:15px "JetBrains Mono",monospace;cursor:pointer;user-select:none;touch-action:none}
+.mi.L{justify-content:flex-start;padding-right:30px}.mi.R{padding-left:30px}
+.mi.sel{border-color:var(--yel);background:var(--yel2)}
+.mi.good{border-color:var(--ok)}.mi.wrong{border-color:var(--bad)}
+.dot{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--blue);border:3px solid var(--card);box-shadow:0 0 0 2px var(--blue)}
+.mi.L .dot{right:-10px}.mi.R .dot{left:-10px}
+.match svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.match svg path.hit{pointer-events:stroke;cursor:pointer}
+/* test */
+.sit{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.sit>p{margin:0 0 6px;font-weight:700}
+.sit .kind{font-weight:600;color:var(--muted);font-size:13px}
+.sit pre.code{margin:6px 0 10px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:10px 12px;font:14px/1.45 "JetBrains Mono",monospace;cursor:pointer;min-height:44px;white-space:pre-wrap}
+.opt .mk{flex:none;font-family:Nunito,sans-serif;color:var(--muted)}
+.opt.on{border-color:var(--blue);background:var(--blue2)}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+/* editor & console */
+.ed{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:12px}
+textarea{width:100%;min-height:300px;resize:vertical;background:var(--code);color:var(--codeink);border:2px solid transparent;border-radius:12px;padding:12px 14px;font:15px/1.6 "JetBrains Mono",Consolas,monospace;tab-size:4}
+textarea.inp{min-height:84px;margin-bottom:12px}
+textarea:focus{outline:none;border-color:var(--yel)}
+.console{background:#0b1222;color:#d8e2f5;border-radius:12px;padding:10px 14px;min-height:110px;font:14px/1.55 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.console .err{color:#ff8b8b}
+.console .in{color:#ffd479}
+.console .tip{display:block;margin-top:8px;color:#bcd0ee;font-family:Nunito,sans-serif;white-space:normal}
+.console .lbl{color:#8190ad}
+.crit{list-style:none;padding:0;margin:8px 0 0}.crit li{padding:3px 0}
+table.tests{border-collapse:collapse;margin-top:10px;font-size:14px;width:100%}
+.tests td,.tests th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.tests td code{white-space:pre-wrap}
+/* trace */
+.steps{display:grid;gap:8px;margin-top:10px}
+.steprow{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.steprow code{font-size:13px}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.var{display:inline-flex;gap:6px;align-items:baseline;background:var(--blue2);border:1.5px solid var(--blue);border-radius:8px;padding:3px 9px;font:13px "JetBrains Mono",monospace}
+.var small{color:var(--muted);font-size:11px}
+.var.new{background:var(--yel2);border-color:#d9a900}
+/* tools, feedback */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.sp{flex:1}
+.btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 16px;min-height:44px;font:700 15px Nunito,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.yel{background:var(--yel);border-color:var(--yel);color:#1a1a1a}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.hints{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.hint{background:var(--yel2);border-left:5px solid var(--yel);border-radius:8px;padding:8px 12px}
+.fb{margin-top:14px;border-radius:12px;padding:0}
+.fb:not(:empty){padding:12px 16px}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}.fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+.fb ul{margin:6px 0 0;padding-left:20px}.fb li{margin:3px 0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+/* trace table */
+.trw{display:grid;gap:6px;margin-top:12px}
+.trow{display:grid;grid-template-columns:30px minmax(0,1.5fr) 70px 130px 120px;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.trow code{font-size:14px}.trow .n{color:var(--muted);font:13px "JetBrains Mono",monospace}
+.trh{font-weight:800;font-size:13px;color:var(--muted)}
+.fld{font:15px "JetBrains Mono",monospace;padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:40px;width:100%}
+.fld:focus{outline:none;border-color:var(--yel)}
+.fld:disabled{background:var(--blue2);color:var(--ink);opacity:1}
+.fld.good{border-color:var(--ok);background:var(--okbg)}.fld.wrong{border-color:var(--bad);background:var(--badbg)}
+/* matching rows */
+.mlist{display:grid;gap:8px;margin-top:14px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:12px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:8px;font-weight:600}
+.slotz{min-height:56px;display:flex;align-items:center;justify-content:center;padding:6px}
+.slotz .chip{width:100%;justify-content:center}
+/* detective */
+.det{display:grid;gap:6px;margin-top:12px}
+.drow{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,320px);gap:10px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer;background:var(--card);min-height:48px}
+.drow:hover{border-color:var(--blue)}
+.drow .n{color:var(--muted);font:13px "JetBrains Mono",monospace}
+.drow code{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.drow .lbl{font-weight:600;font-size:13px;justify-self:end}
+.drow.on{border-color:#e08a00;background:var(--yel2)}
+.drow.good{border-color:var(--ok);background:var(--okbg)}.drow.wrong{border-color:var(--bad);background:var(--badbg)}.drow.half{border-color:#e08a00;box-shadow:inset 4px 0 0 var(--bad)}
+.drow select.fld{font-size:13px;font-family:Nunito,sans-serif;font-weight:600}
+/* cloze */
+.cz{background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 14px;font:15px/2.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.zone.gap{display:inline-flex;vertical-align:middle;min-width:76px;min-height:40px;padding:2px;margin:2px 2px;border-color:#5d7099;border-radius:9px;align-items:center;justify-content:center;line-height:1.2}
+.zone.gap.over{border-color:var(--yel);background:#24365a}
+.zone.gap .chip{min-height:32px;padding:3px 10px;color:var(--ink)}
+@media(max-width:760px){.trow{grid-template-columns:58px minmax(0,1fr) minmax(0,1fr)}.trow .n{display:none}.trow code{grid-column:1/4}.trow>b{grid-column:1/2;font-size:14px}.trh{display:none}.mrow{grid-template-columns:minmax(0,1fr)}.drow{grid-template-columns:24px minmax(0,1fr)}.drow>select,.drow>.lbl{grid-column:2/3;justify-self:stretch}.drow>.lbl{justify-self:start}.grid2,.grid3,.ed{grid-template-columns:minmax(0,1fr)}.match{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)}.mi{font-size:13px;padding:6px 8px}.mi.L{padding-right:18px}.mi.R{padding-left:18px}.steprow{grid-template-columns:minmax(0,1fr)}.prg{margin-left:0}.basket{min-height:110px}}
+@media(max-width:920px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding-bottom:12px}.tab{border-radius:10px;padding:8px;min-height:42px;font-size:14px;gap:6px}.tab .st{flex:none}}
+@media(max-width:400px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1>Python: типи, введення, виведення, обчислення</h1><span class="sub">7 клас · 6 завдань · без оцінок — з підказками</span>
+    <div class="prg"><span>Прогрес: <b id="pn">0</b> з 6</span><div class="bar"><i id="pb"></i></div></div></div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main>
+  <div id="stage"></div>
+  <div class="nav"><button class="btn" id="prev">← Попереднє</button><button class="btn" id="next">Наступне →</button></div>
+</main>
+<script>
+{
+/* ================= mini Python: числа, рядки, input/print ================= */
+class PyErr extends Error{constructor(t,m){super(t+': '+m);this.t=t;this.m=m}}
+class F{constructor(v){this.v=v}}
+const mkF=v=>new F(v);
+const isStr=v=>typeof v==='string', isInt=v=>typeof v==='number', isFl=v=>v instanceof F;
+const isNum=v=>isInt(v)||isFl(v)||typeof v==='boolean';
+const nv=v=>isFl(v)?v.v:(v===true?1:v===false?0:v);
+function fstr(x){if(Number.isNaN(x))return 'nan';if(!isFinite(x))return x>0?'inf':'-inf';if(Number.isInteger(x)&&Math.abs(x)<1e16)return (Object.is(x,-0)?'-0':String(x))+'.0';return String(x).replace(/e([+-])(\d)$/,'e$10$2')}
+function tname(v){if(typeof v==='boolean')return 'bool';if(isInt(v))return 'int';if(isFl(v))return 'float';if(isStr(v))return 'str';if(v===null||v===undefined)return 'NoneType';if(v.kind==='type')return 'type';return 'builtin_function_or_method'}
+function repr(v){if(isStr(v)){const q=v.includes("'")&&!v.includes('"')?'"':"'";return q+v.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/\t/g,'\\t')+q}
+ if(isInt(v))return String(v);if(isFl(v))return fstr(v.v);if(v===true)return 'True';if(v===false)return 'False';if(v===null||v===undefined)return 'None';
+ if(v.kind==='type')return "<class '"+v.name+"'>";return '<built-in function '+v.fn+'>'}
+const pstr=v=>isStr(v)?v:repr(v);
+function binop(op,a,b){const ta=tname(a),tb=tname(b);
+ const unsup=()=>{throw new PyErr('TypeError',"unsupported operand type(s) for "+op+": '"+ta+"' and '"+tb+"'")};
+ if(op==='+'){if(isStr(a)&&isStr(b))return a+b;if(isStr(a))throw new PyErr('TypeError','can only concatenate str (not "'+tb+'") to str');}
+ if(op==='*'&&(isStr(a)||isStr(b))){const s=isStr(a)?a:b,n=isStr(a)?b:a;if(isInt(n)||typeof n==='boolean')return s.repeat(Math.max(0,nv(n)));throw new PyErr('TypeError',"can't multiply sequence by non-int of type '"+tname(n)+"'")}
+ if(!isNum(a)||!isNum(b))unsup();
+ const x=nv(a),y=nv(b),fl=isFl(a)||isFl(b),w=r=>fl?mkF(r):r;
+ switch(op){
+  case '+':return w(x+y);case '-':return w(x-y);case '*':return w(x*y);
+  case '/':if(y===0)throw new PyErr('ZeroDivisionError','division by zero');return mkF(x/y);
+  case '//':if(y===0)throw new PyErr('ZeroDivisionError',fl?'float floor division by zero':'integer division or modulo by zero');return w(Math.floor(x/y));
+  case '%':{if(y===0)throw new PyErr('ZeroDivisionError',fl?'float modulo':'integer modulo by zero');let r=x%y;if(r!==0&&(r<0)!==(y<0))r+=y;return w(r)}
+  case '**':if(!fl&&y>=0)return Math.pow(x,y);if(x===0&&y<0)throw new PyErr('ZeroDivisionError','0.0 cannot be raised to a negative power');return mkF(Math.pow(x,y));
+ }}
+const KW=['if','else','elif','for','while','def','import','from','return','and','or','not','in','is','class','lambda','with','try','except','pass','break','continue'];
+function tokenize(s){const t=[];let i=0;
+ while(i<s.length){const c=s[i];
+  if(c===' '||c==='\t'){i++;continue}
+  if(c==='#')break;
+  if(c==='"'||c==="'"){let j=i+1,v='';while(j<s.length&&s[j]!==c){if(s[j]==='\\'&&j+1<s.length){const e=s[j+1];v+=e==='n'?'\n':e==='t'?'\t':e;j+=2;continue}v+=s[j];j++}
+   if(j>=s.length)throw new PyErr('SyntaxError','unterminated string literal');t.push({k:'str',v});i=j+1;continue}
+  if('“”«»„’‘'.includes(c))throw new PyErr('SyntaxError','invalid character «'+c+'» — використовуй звичайні лапки " або \'');
+  if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(s[i+1]||''))){let j=i;while(j<s.length&&/[0-9]/.test(s[j]))j++;let fl=false;
+   if(s[j]==='.'){fl=true;j++;while(j<s.length&&/[0-9]/.test(s[j]))j++}
+   if(/[A-Za-z_Ѐ-ӿ]/.test(s[j]||''))throw new PyErr('SyntaxError','invalid decimal literal');
+   t.push({k:'num',v:parseFloat(s.slice(i,j)),fl});i=j;continue}
+  if(/[A-Za-z_Ѐ-ӿ]/.test(c)){let j=i;while(j<s.length&&/[A-Za-z0-9_Ѐ-ӿ]/.test(s[j]))j++;t.push({k:'name',v:s.slice(i,j)});i=j;continue}
+  const two=s.substr(i,2);
+  if(['**','//','==','!=','<=','>=','+=','-=','*=','/='].includes(two)){t.push({k:'op',v:two});i+=2;continue}
+  if('+-*/%()=,.<>:[]'.includes(c)){t.push({k:'op',v:c});i++;continue}
+  throw new PyErr('SyntaxError',"invalid character '"+c+"'");}
+ return t}
+function parser(toks){let p=0;
+ const peek=v=>toks[p]&&toks[p].k==='op'&&toks[p].v===v;
+ const fail=()=>{throw new PyErr('SyntaxError','invalid syntax')};
+ const unclosed=()=>{throw new PyErr('SyntaxError',"'(' was never closed")};
+ function add(){let a=mul();while(peek('+')||peek('-')){const op=toks[p++].v;a={t:'bin',op,a,b:mul()}}return a}
+ function mul(){let a=un();while(peek('*')||peek('/')||peek('//')||peek('%')){const op=toks[p++].v;a={t:'bin',op,a,b:un()}}return a}
+ function un(){if(peek('-')||peek('+')){const op=toks[p++].v;return{t:'un',op,e:un()}}return pw()}
+ function pw(){const b=post();if(peek('**')){p++;return{t:'bin',op:'**',a:b,b:un()}}return b}
+ function post(){let e=prim();while(peek('(')){p++;e=Object.assign({t:'call',f:e},args())}return e}
+ function args(){const a=[],kw={};if(peek(')')){p++;return{a,kw}}
+  while(true){if(p>=toks.length)unclosed();
+   if(toks[p].k==='name'&&toks[p+1]&&toks[p+1].k==='op'&&toks[p+1].v==='='){const n=toks[p].v;p+=2;kw[n]=add()}
+   else{if(Object.keys(kw).length)throw new PyErr('SyntaxError','positional argument follows keyword argument');a.push(add())}
+   if(peek(',')){p++;if(peek(')')){p++;return{a,kw}}continue}
+   if(peek(')')){p++;return{a,kw}}
+   if(p>=toks.length)unclosed();
+   throw new PyErr('SyntaxError','invalid syntax. Perhaps you forgot a comma?')}}
+ function prim(){const k=toks[p];if(!k)fail();
+  if(k.k==='num'){p++;return{t:'lit',v:k.fl?mkF(k.v):k.v}}
+  if(k.k==='str'){p++;return{t:'lit',v:k.v}}
+  if(k.k==='name'){if(KW.includes(k.v))throw new PyErr('SyntaxError','у цьому практикумі програми лінійні — «'+k.v+'» тут не потрібне');p++;
+   if(k.v==='True')return{t:'lit',v:true};if(k.v==='False')return{t:'lit',v:false};if(k.v==='None')return{t:'lit',v:null};return{t:'name',n:k.v}}
+  if(peek('(')){p++;const e=add();if(p>=toks.length)unclosed();if(!peek(')'))fail();p++;return e}
+  if(peek(')'))throw new PyErr('SyntaxError',"unmatched ')'");
+  fail()}
+ return{add,peek,done:()=>p>=toks.length}}
+const COMMA='кома тут зайва. Дробові числа в Python записують через крапку: 3.14, а не 3,14';
+function parseLine(line){
+ if(/^\s+\S/.test(line)&&!/^\s+#/.test(line))throw new PyErr('IndentationError','unexpected indent');
+ const toks=tokenize(line);if(!toks.length)return null;
+ let d=0,at=-1;toks.forEach((t,i)=>{if(t.k!=='op')return;if(t.v==='(')d++;else if(t.v===')')d--;else if(d===0&&at<0&&['=','+=','-=','*=','/='].includes(t.v))at=i});
+ if(at>=0){const lhs=toks.slice(0,at),op=toks[at].v;
+  if(lhs.length!==1||lhs[0].k!=='name'){if(lhs.some(t=>t.k==='op'&&t.v==='('))throw new PyErr('SyntaxError',"cannot assign to function call here. Maybe you meant '==' instead of '='?");if(lhs.length===1)throw new PyErr('SyntaxError','cannot assign to literal');throw new PyErr('SyntaxError','invalid syntax')}
+  if(KW.includes(lhs[0].v)||['True','False','None'].includes(lhs[0].v))throw new PyErr('SyntaxError','invalid syntax');
+  const rt=toks.slice(at+1);if(!rt.length)throw new PyErr('SyntaxError','invalid syntax');
+  const P=parser(rt),e=P.add();if(!P.done()){if(P.peek(','))throw new PyErr('Увага',COMMA);if(P.peek(')'))throw new PyErr('SyntaxError',"unmatched ')'");throw new PyErr('SyntaxError','invalid syntax')}
+  return{t:'asg',n:lhs[0].v,op,e}}
+ const P=parser(toks),e=P.add();if(!P.done()){if(P.peek(')'))throw new PyErr('SyntaxError',"unmatched ')'");throw new PyErr('SyntaxError','invalid syntax')}
+ return{t:'expr',e}}
+const noKw=(name,kw)=>{const k=Object.keys(kw)[0];if(k)throw new PyErr('TypeError',name+"() got an unexpected keyword argument '"+k+"'")};
+const BI={
+ print(a,kw,ctx){for(const k in kw)if(k!=='sep'&&k!=='end')throw new PyErr('TypeError',"'"+k+"' is an invalid keyword argument for print()");
+  const sep='sep' in kw?pstr(kw.sep):' ',end='end' in kw?pstr(kw.end):'\n';ctx.write('out',a.map(pstr).join(sep)+end);return null},
+ input(a,kw,ctx){noKw('input',kw);if(a.length>1)throw new PyErr('TypeError','input expected at most 1 argument, got '+a.length);if(a.length)ctx.write('prompt',pstr(a[0]));
+  if(!ctx.inputs.length)throw new PyErr('EOFError','EOF when reading a line');const v=ctx.inputs.shift();ctx.write('in',v+'\n');return v},
+ int(a,kw){noKw('int',kw);if(!a.length)return 0;const v=a[0];
+  if(isStr(v)){const s=v.trim();if(/^[+-]?\d+$/.test(s))return parseInt(s,10);throw new PyErr('ValueError','invalid literal for int() with base 10: '+repr(v))}
+  if(isFl(v))return Math.trunc(v.v);if(isNum(v))return nv(v);throw new PyErr('TypeError',"int() argument must be a string or a real number, not '"+tname(v)+"'")},
+ float(a,kw){noKw('float',kw);if(!a.length)return mkF(0);const v=a[0];
+  if(isStr(v)){const s=v.trim();if(/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s))return mkF(parseFloat(s));throw new PyErr('ValueError','could not convert string to float: '+repr(v))}
+  if(isNum(v))return mkF(nv(v));throw new PyErr('TypeError',"float() argument must be a string or a real number, not '"+tname(v)+"'")},
+ str(a,kw){noKw('str',kw);return a.length?pstr(a[0]):''},
+ type(a,kw){noKw('type',kw);if(a.length!==1)throw new PyErr('TypeError','type() takes 1 or 3 arguments');return{kind:'type',name:tname(a[0])}},
+ round(a,kw){noKw('round',kw);const x=a[0];if(!isNum(x))throw new PyErr('TypeError','type '+tname(x)+" doesn't define __round__ method");
+  const n=a.length>1&&a[1]!==null?nv(a[1]):null,v=nv(x);
+  if(n===null){let r=Math.round(v);if(Math.abs(v%1)===0.5)r=2*Math.round(v/2);return r}
+  if(!isFl(x))return v;if(n>=0)return mkF(Number(v.toFixed(Math.min(20,n))));const m=Math.pow(10,-n);return mkF(Math.round(v/m)*m)},
+ abs(a,kw){noKw('abs',kw);const x=a[0];if(!isNum(x))throw new PyErr('TypeError',"bad operand type for abs(): '"+tname(x)+"'");return isFl(x)?mkF(Math.abs(x.v)):Math.abs(nv(x))},
+ len(a,kw){noKw('len',kw);const x=a[0];if(isStr(x))return x.length;throw new PyErr('TypeError',"object of type '"+tname(x)+"' has no len()")}
+};
+function ev(n,ctx){switch(n.t){
+ case 'lit':return n.v;
+ case 'name':{if(n.n in ctx.env)return ctx.env[n.n];if(n.n in BI)return{kind:'fn',fn:n.n};
+  const sim=[...Object.keys(ctx.env),...Object.keys(BI)].find(x=>x.toLowerCase()===n.n.toLowerCase());
+  throw new PyErr('NameError',"name '"+n.n+"' is not defined"+(sim?". Did you mean: '"+sim+"'?":''))}
+ case 'un':{const v=ev(n.e,ctx);if(!isNum(v))throw new PyErr('TypeError','bad operand type for unary '+n.op+": '"+tname(v)+"'");if(n.op==='+')return isFl(v)?v:nv(v);return isFl(v)?mkF(-v.v):-nv(v)}
+ case 'bin':return binop(n.op,ev(n.a,ctx),ev(n.b,ctx));
+ case 'call':{const f=ev(n.f,ctx);if(!f||f.kind!=='fn')throw new PyErr('TypeError',"'"+tname(f)+"' object is not callable");
+  const a=n.a.map(x=>ev(x,ctx)),kw={};for(const k in n.kw)kw[k]=ev(n.kw[k],ctx);return BI[f.fn](a,kw,ctx)}}}
+function exec(s,ctx){if(s.t==='expr'){ev(s.e,ctx);return}
+ const v=ev(s.e,ctx);if(s.op==='='){ctx.env[s.n]=v;return}
+ if(!(s.n in ctx.env))throw new PyErr('NameError',"name '"+s.n+"' is not defined");ctx.env[s.n]=binop(s.op[0],ctx.env[s.n],v)}
+function run(src,inputs,trace){const lines=src.replace(/\r/g,'').split('\n');
+ const ctx={env:{},inputs:(inputs||[]).slice(),segs:[],write(k,s){this.segs.push({k,s})}};
+ const res={env:ctx.env,segs:ctx.segs,err:null,trace:[]};
+ const fail=(e,i)=>{if(!(e instanceof PyErr))throw e;res.err={line:i+1,t:e.t,text:e.message,src:lines[i]};return res};
+ const st=[];for(let i=0;i<lines.length;i++){try{st.push(parseLine(lines[i]))}catch(e){return fail(e,i)}}
+ for(let i=0;i<st.length;i++){if(!st[i])continue;try{exec(st[i],ctx)}catch(e){return fail(e,i)}
+  if(trace)res.trace.push({line:i+1,src:lines[i],env:Object.assign({},ctx.env)})}
+ return res}
+const outText=r=>r.segs.filter(s=>s.k==='out').map(s=>s.s).join('');
+const allText=r=>r.segs.map(s=>s.s).join('');
+const inLines=s=>s.replace(/\r/g,'').split('\n').filter((l,i,a)=>!(i===a.length-1&&l===''));
+function explain(e){const m=e.text;
+ if(e.t==='SyntaxError'){if(/never closed/.test(m))return 'Не вистачає закривної дужки ). Скільки дужок відкрито — стільки й треба закрити.';if(/unmatched/.test(m))return 'Зайва закривна дужка ).';
+  if(/unterminated/.test(m))return 'Лапки відкрито, але не закрито.';if(/assign to function call/.test(m))return 'Ліворуч від = має стояти ім’я змінної.';if(/decimal literal/.test(m))return 'Ім’я змінної не може починатися з цифри.';
+  if(/лінійні|лапки/.test(m))return '';return 'Помилка запису: перевір дужки, лапки, коми та знаки операцій.'}
+ if(e.t==='NameError')return /Did you mean/.test(m)?'Python розрізняє великі й малі літери. Перевір написання імені.':'Такої змінної ще немає: змінну спершу створюють (присвоюють їй значення), а вже потім використовують. Перевір і написання.';
+ if(e.t==='TypeError'){if(/concatenate/.test(m))return 'Не можна склеїти рядок і число через +. Перелічи значення в print() через кому — або перетвори рядок на число через int().';
+  if(/'str'/.test(m))return 'Одне зі значень — рядок str (рядок). Мабуть, забули перетворити input() через int() або float().';if(/not callable/.test(m))return 'Після цього імені стоять дужки, але це не функція.';return 'Операція з несумісними типами даних.'}
+ if(e.t==='ValueError')return /int\(\)/.test(m)?'int() перетворює лише цілі числа без крапки й літер. Для дробових чисел використовуй float().':'Дробові числа вводять через крапку: 3.5, а не 3,5.';
+ if(e.t==='ZeroDivisionError')return 'Ділити на нуль не можна.';
+ if(e.t==='EOFError')return 'Програма чекає ще одне значення: допиши його новим рядком у поле «Вхідні дані».';
+ if(e.t==='IndentationError')return 'Зайвий пробіл на початку рядка. У лінійній програмі всі рядки починаються з краю.';
+ return ''}
+
+/* ================= помічники ================= */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function hl(src){return src.split('\n').map(line=>{let o='',last=0,m;const re=/(f?"[^"]*"|f?'[^']*')|(#.*$)|(\b\d+(?:\.\d+)?\b)|(\b(?:print|input|int|float|str|type|round|abs|len|True|False|None)\b)/g;
+ while((m=re.exec(line))){o+=esc(line.slice(last,m.index));const c=m[1]?'s':m[2]?'c':m[3]?'n':'k';o+='<span class="t-'+c+'">'+esc(m[0])+'</span>';last=re.lastIndex}
+ return o+esc(line.slice(last))}).join('\n')}
+const code=s=>'<pre class="code">'+hl(s)+'</pre>';
+const icode=s=>'<code>'+esc(s)+'</code>';
+const $=id=>document.getElementById(id);
+const same=(a,b)=>tname(a)===tname(b)&&repr(a)===repr(b);
+function varsView(env,prev){const ks=Object.keys(env);if(!ks.length)return '<span class="lbl">змінних ще немає</span>';
+ return '<div class="vars">'+ks.map(k=>{const ch=!prev||!(k in prev)||!same(prev[k],env[k]);return '<span class="var'+(ch?' new':'')+'"><b>'+esc(k)+'</b> = '+esc(repr(env[k]))+' <small>'+tname(env[k])+'</small></span>'}).join('')+'</div>'}
+function conHtml(r){let h=r.segs.map(s=>s.k==='in'?'<span class="in">'+esc(s.s)+'</span>':esc(s.s)).join('');
+ if(r.err){if(h&&!h.endsWith('\n'))h+='\n';const ex=explain(r.err);h+='<span class="err">Рядок '+r.err.line+': '+esc(r.err.src.trim())+'\n'+esc(r.err.text)+'</span>'+(ex?'<span class="tip">💬 '+esc(ex)+'</span>':'')}
+ return h||'<span class="lbl">(програма нічого не вивела)</span>'}
+
+/* ================= завдання ================= */
+const T=[];
+
+/* ---------- 1. Симуляція: таблиця трасування ---------- */
+T.push({title:'Скарбничка Остапа',short:'Скарбничка',type:'Симуляція · таблиця трасування',
+ story:'<p>Остап складає гроші у скарбничку й рахує їх програмою. Виконай програму «вручну», як комп’ютер: після кожного рядка запиши <b>нове значення</b> змінної, яка змінилася, і вибери її <b>тип</b>. Перший рядок заповнено як приклад.</p>',
+ src:'money = 120\nweek = 35\nmoney = money + week * 2\nmoney = money - 45\nhalf = money / 2\nbills = money // 20\ncoins = money % 20',
+ why:['','Звичайне присвоєння: week отримує значення 35.','Спершу множення: 35 * 2 = 70, потім 120 + 70 = 190. Старе значення money замінюється новим.','190 − 45 = 145.','Ділення / завжди дає float: 145 / 2 = 72.5.','145 // 20 = 7 — стільки повних купюр по 20 грн.','145 % 20 = 5 — остача: 145 = 7·20 + 5.'],
+ hints:['Змінна зберігає лише ОСТАННЄ присвоєне значення. У рядку money = money + … Python бере старе значення money, обчислює праву частину й записує результат назад у money.','Порядок дій як у математиці: спершу **, потім * / // %, потім + і −. Ділення / завжди дає float (дійсне число) з крапкою; // і % для цілих чисел дають int (ціле число).'],
+ init:()=>({v:{},ty:{}}),
+ rows(){const r=run(this.src,[],true);return r.trace.map(t=>{const nm=t.src.split('=')[0].trim();return{src:t.src,nm,val:t.env[nm],env:t.env}})},
+ render(){const s=this.state,mk=this.marks||{},rows=this.rows();
+  let h='<div class="trw"><div class="trow trh"><span>№</span><span>Рядок програми</span><span>Змінна</span><span>Значення</span><span>Тип</span></div>'+rows.map((r,i)=>{
+   const ex=i===0,v=ex?repr(r.val):(s.v[i]||''),ty=ex?tname(r.val):(s.ty[i]||'');
+   return '<div class="trow"><span class="n">'+(i+1)+'</span><code>'+hl(r.src)+'</code><b class="mono">'+esc(r.nm)+'</b>'+
+   '<input class="fld '+(mk['v'+i]||'')+'" data-i="'+i+'" inputmode="decimal" autocomplete="off" aria-label="Значення після рядка '+(i+1)+'" value="'+esc(v)+'"'+(ex?' disabled':'')+'>'+
+   '<select class="fld '+(mk['t'+i]||'')+'" data-i="'+i+'" aria-label="Тип"'+(ex?' disabled':'')+'><option value="">— тип —</option>'+['int','float','str'].map(o=>'<option'+(o===ty?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'}).join('')+'</div>';
+  if(this.showSim){let prev=null;h+='<p class="zh" style="margin-top:16px">Симуляція: так програму виконує Python</p><div class="steps">'+rows.map(r=>{const x='<div class="steprow"><code>'+esc(r.src)+'</code>'+varsView(r.env,prev)+'</div>';prev=r.env;return x}).join('')+'</div>'}
+  $('tbody').innerHTML=h;
+  $('tbody').querySelectorAll('input.fld').forEach(el=>el.addEventListener('input',()=>{if(!this._typing){this.hist.push(JSON.stringify(this.state));this._typing=true;setTimeout(()=>this._typing=false,900)}s.v[el.dataset.i]=el.value;el.classList.remove('good','wrong')}));
+  $('tbody').querySelectorAll('select.fld').forEach(el=>el.addEventListener('change',()=>{pushHist(this);s.ty[el.dataset.i]=el.value;el.classList.remove('good','wrong')}))},
+ check(){const s=this.state,rows=this.rows(),mk={},items=[];let n=0,empty=0;
+  rows.forEach((r,i)=>{if(!i)return;const raw=(s.v[i]||'').trim(),ty=s.ty[i]||'';if(!raw&&!ty){empty++;return}
+   const vOk=raw===repr(r.val),tOk=ty===tname(r.val);mk['v'+i]=raw?(vOk?'good':'wrong'):'';mk['t'+i]=ty?(tOk?'good':'wrong'):'';
+   if(vOk&&tOk){n++;return}
+   let note=[];if(!vOk)note.push(/,/.test(raw)?'дробові числа записують через крапку':raw&&raw.replace(/\.0$/,'')===repr(r.val)?'значення правильне, але для цілого числа крапка не потрібна':'значення неправильне');
+   if(!tOk)note.push(ty?'тип неправильний':'не вибрано тип');
+   items.push('<li>Рядок '+(i+1)+' '+icode(r.src)+': '+note.join(', ')+'.'+(this.hintN>=2?' '+esc(this.why[i]):'')+'</li>')});
+  this.marks=mk;const total=rows.length-1;
+  if(n===total){this.showSim=true;return fb(true,'<b>Ти виконав(-ла) програму точно як Python!</b> Нижче — симуляція: жовтим позначено змінну, яка змінилася на кожному кроці.')}
+  fb(false,'<b>Правильних рядків: '+n+' з '+total+'.</b>'+(empty?' Не заповнено рядків: '+empty+'.':'')+(items.length?'<ul>'+items.join('')+'</ul>':'')+(this.hintN>=2?'':'<div>Відкрий обидві підказки — тоді тут з’являться пояснення.</div>'))}
+});
+
+/* ---------- 2. Співставлення перетягуванням ---------- */
+T.push({title:'Ремонт у класі',short:'Ремонт',type:'Співставлення (перетягування)',
+ story:'<p>У класі ремонт, і завгосп рахує матеріали на Python. Змінні: <code>a</code> і <code>b</code> — довжина й ширина класу (м), <code>s</code> — сторона квадратної плитки (м), <code>n</code> — кількість плиток, <code>p1</code> і <code>p2</code> — ціни двох фарб. Перетягни до кожного опису правильний вираз. Є зайві вирази!</p>',
+ rowsD:[{d:'Площа підлоги класу',a:'e0',why:'Площа прямокутника — добуток сторін: a * b.'},
+  {d:'Довжина плінтуса — периметр класу',a:'e1',why:'Периметр = 2·(a + b). Без дужок 2 * a + b подвоїть лише a.'},
+  {d:'Площа однієї плитки',a:'e2',why:'Квадрат сторони — s ** 2 (або s * s). А s * 2 — це подвоєна сторона.'},
+  {d:'Скільки повних пачок по 8 плиток вийде з n плиток',a:'e3',why:'Повні пачки — ціла частка: //. Звичайне / дасть дробове число.'},
+  {d:'Скільки плиток залишиться поза пачками',a:'e4',why:'Залишок — це остача від ділення: %.'},
+  {d:'Середня ціна двох фарб',a:'e5',why:'Спершу сума, потім ділення — тому потрібні дужки: (p1 + p2) / 2.'}],
+ ex:{e0:'a * b',e1:'2 * (a + b)',e2:'s ** 2',e3:'n // 8',e4:'n % 8',e5:'(p1 + p2) / 2',x0:'2 * a + b',x1:'s * 2',x2:'n / 8',x3:'p1 + p2 / 2'},
+ order:['x2','e4','e1','x3','e2','e0','x0','e5','x1','e3'],
+ hints:['Згадай формули з математики: площа прямокутника, периметр, площа квадрата, середнє арифметичне. Порядок дій у Python такий самий, як у математиці.','// — скільки разів ціле число вміщується повністю, % — що залишилося. Дужки потрібні там, де додавання треба виконати раніше за множення чи ділення.'],
+ init(){return{slots:Array(6).fill(null)}},
+ render(){const s=this.state,mk=this.marks||{};const pool=this.order.filter(id=>!s.slots.includes(id));
+  $('tbody').innerHTML='<p class="zh" style="margin-top:10px">Вирази</p><div class="zone pool" data-zone="pool">'+(pool.length?pool.map(id=>chip(id,this.ex[id])).join(''):'<span class="lbl">усі вирази розставлено</span>')+'</div>'+
+  '<div class="mlist">'+this.rowsD.map((r,i)=>'<div class="mrow"><span>'+(i+1)+'. '+esc(r.d)+'</span><div class="zone slotz" data-zone="slot" data-i="'+i+'">'+(s.slots[i]?chip(s.slots[i],this.ex[s.slots[i]],mk[i]):'<span class="lbl">перетягни сюди</span>')+'</div></div>').join('')+'</div>'},
+ drop(id,zone){if(!zone)return;const s=this.state,from=s.slots.indexOf(id);
+  if(zone.dataset.zone==='pool'){if(from<0)return;pushHist(this);s.slots[from]=null;return this.render()}
+  if(zone.dataset.zone==='slot'){const i=+zone.dataset.i;if(from===i)return;pushHist(this);const prev=s.slots[i];s.slots[i]=id;if(from>=0)s.slots[from]=prev;this.render()}},
+ click(id){const s=this.state,from=s.slots.indexOf(id);if(from>=0){pushHist(this);s.slots[from]=null;return this.render()}const e=s.slots.indexOf(null);if(e<0)return;pushHist(this);s.slots[e]=id;this.render()},
+ check(){const s=this.state,mk={},bad=[];let n=0;
+  this.rowsD.forEach((r,i)=>{if(!s.slots[i])return;if(s.slots[i]===r.a){mk[i]='good';n++}else{mk[i]='wrong';bad.push(i)}});this.marks=mk;
+  const left=s.slots.filter(x=>!x).length;
+  if(n===this.rowsD.length)return fb(true,'<b>Кошторис складено правильно!</b> Зайві вирази були пастками: без дужок змінюється порядок дій, а / замість // дає дробову кількість пачок.');
+  fb(false,'<b>Правильно: '+n+' з '+this.rowsD.length+'.</b>'+(left?' Порожніх місць: '+left+'.':'')+(bad.length?'<ul>'+bad.map(i=>'<li>'+esc(this.rowsD[i].d)+': '+icode(this.ex[s.slots[i]])+' — не підходить. '+(this.hintN>=1?esc(this.rowsD[i].why):'')+'</li>').join('')+'</ul>':''))}
+});
+
+/* ---------- 3. Тест ---------- */
+T.push({title:'Правила Python',short:'Тест',type:'Тест: одна або кілька відповідей',
+ story:'<p>Перевір, чи добре ти знаєш правила мови. Там, де написано «кілька відповідей», обери <b>усі</b> правильні.</p>',
+ qs:[{id:'q1',q:'Які імена змінних допустимі в Python?',code:null,many:true,o:{a:'my_age',b:'2class',c:'score2',d:'first name',e:'_total',f:'class'},ans:['a','c','e'],
+   nudge:'Ім’я змінної не може починатися з цифри, містити пробіл або збігатися зі службовим словом Python.',why:'Допустимі my_age, score2, _total. 2class починається з цифри, у first name є пробіл, class — службове слово.'},
+  {id:'q2',q:'Яка функція перетворить рядок "3.75" на число?',code:null,many:false,o:{a:'int("3.75")',b:'float("3.75")',c:'str("3.75")',d:'input("3.75")'},ans:['b'],
+   nudge:'Число з крапкою — це дійсне число. Яка функція створює такі числа?',why:'float() перетворює рядок на дійсне число: 3.75. int("3.75") дасть помилку ValueError.'},
+  {id:'q3',q:'Що виведе програма?',code:'print("Рахунок:", 3, "-", 1)',many:false,o:{a:'Рахунок: 3 - 1',b:'Рахунок:3-1',c:'Рахунок: 2',d:'Помилку TypeError'},ans:['a'],
+   nudge:'"-" у лапках — це текст, а не дія. Що print() ставить між значеннями, перерахованими через кому?',why:'"-" — рядок, тому віднімання немає. print() розділяє значення пробілами: Рахунок: 3 - 1.'},
+  {id:'q4',q:'Які вирази дають значення типу float?',code:null,many:true,o:{a:'7 / 7',b:'7 // 7',c:'3 * 1.0',d:'int(2.9)',e:'float(5)',f:'2 ** 3'},ans:['a','c','e'],
+   nudge:'Правильних варіантів кілька. Згадай, яка операція завжди дає float і що буває, коли в дії бере участь дробове число.',why:'7 / 7 = 1.0, 3 * 1.0 = 3.0, float(5) = 5.0. А 7 // 7 = 1, int(2.9) = 2, 2 ** 3 = 8 — це int.'},
+  {id:'q5',q:'Що виведе програма?',code:'print(int(9.99))',many:false,o:{a:'10',b:'9',c:'9.99',d:'Помилку ValueError'},ans:['b'],
+   nudge:'int() не округлює.',why:'int() відкидає дробову частину без округлення: 9.'},
+  {id:'q6',q:'Що виведе програма?',code:'print(2 + 3 * 2 ** 2)',many:false,o:{a:'100',b:'20',c:'14',d:'38'},ans:['c'],
+   nudge:'Спершу степінь, потім множення, потім додавання.',why:'2 ** 2 = 4, 3 * 4 = 12, 2 + 12 = 14.'}],
+ hints:['Не поспішай: розбирай вираз за порядком дій і стеж за типом результату.','Ключі: ім’я змінної — літери, цифри, _ (не з цифри, без пробілів); / завжди дає float; int() відкидає дробову частину; текст у лапках не обчислюється.'],
+ init:()=>({sel:{}}),
+ render(){const s=this.state,mk=this.marks||{};
+  $('tbody').innerHTML=this.qs.map((q,k)=>'<div class="sit"><p>'+(k+1)+'. '+esc(q.q)+' <span class="kind">'+(q.many?'(кілька відповідей)':'(одна відповідь)')+'</span></p>'+(q.code?code(q.code):'')+'<div class="opts">'+Object.entries(q.o).map(([oid,c])=>{
+   const on=(s.sel[q.id]||[]).includes(oid);let cl=on?'on':'';if(on&&mk[q.id])cl=mk[q.id][oid]||cl;
+   return '<button class="opt '+cl+'" data-q="'+q.id+'" data-o="'+oid+'"><span class="mk">'+(q.many?(on?'☑':'☐'):(on?'●':'○'))+'</span><span>'+esc(c)+'</span></button>'}).join('')+'</div></div>').join('');
+  $('tbody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const q=this.qs.find(x=>x.id===b.dataset.q),o=b.dataset.o;pushHist(this);
+   let cur=s.sel[q.id]||[];if(q.many)cur=cur.includes(o)?cur.filter(x=>x!==o):cur.concat(o);else cur=[o];s.sel[q.id]=cur;if(!cur.length)delete s.sel[q.id];this.render()})},
+ check(){const s=this.state,mk={},items=[];let n=0;
+  this.qs.forEach((q,k)=>{const sel=s.sel[q.id];if(!sel)return;const ok=sel.slice().sort().join()===q.ans.slice().sort().join();mk[q.id]={};
+   sel.forEach(o=>mk[q.id][o]=q.ans.includes(o)?'good':'wrong');if(ok)n++;
+   items.push('<li><b>'+(k+1)+'.</b> '+(ok?'✔ '+esc(q.why):'✗ '+esc(q.nudge)+(q.many&&sel.every(o=>q.ans.includes(o))?' Ти обрав(-ла) не всі правильні.':''))+'</li>')});
+  this.marks=mk;const left=this.qs.filter(q=>!s.sel[q.id]).length;
+  if(n===this.qs.length)return fb(true,'<b>Усі відповіді правильні!</b><ul>'+items.join('')+'</ul>');
+  fb(false,'<b>Правильних відповідей: '+n+' з '+this.qs.length+'.</b>'+(left?' Без відповіді: '+left+'.':'')+(items.length?'<ul>'+items.join('')+'</ul>':''))}
+});
+
+/* ---------- 4. Детектив помилок ---------- */
+const ETYPES={SyntaxError:'SyntaxError (помилка запису)',NameError:'NameError (невідоме ім’я)',TypeError:'TypeError (несумісні типи)',ValueError:'ValueError (неправильне значення)',Logic:'Логічна помилка (без повідомлення)'};
+T.push({title:'Квиток у кіно',short:'Детектив',type:'Пошук помилок',
+ story:'<p>Програма рахує вартість квитків у кіно, але в ній повно помилок. Стань детективом: <b>клацни на рядки з помилками</b> і вибери тип помилки. Про більшість помилок Python повідомить і зупинить програму. Але є й <b>логічні помилки</b>: Python їх не помічає, програма працює, а результат виходить хибний.</p><p>Перевіряй кожен рядок окремо, вважаючи, що всі рядки над ним уже правильні. Користувач вводить 2 і 3.</p>',
+ lines:['film = "Пригоди в космосі"','price = 120','kids = input("Скільки дітей? ")','adults = int(input("Скільки дорослих? ")','print("Дітей: " + kids)','total = price * kids + 150 * adults','discount = 10%','print("Фільм:", film)','print("Сума:" total)','print("Знижка:", Discount)','rate = float("12,5")','pay = round(total * 0.9)','print(f"До сплати: pay грн")'],
+ errs:{3:{t:'Logic',why:'input() повертає рядок "2", а не число. Python тут не зупиниться, але далі price * kids дасть не 240, а рядок із 120 двійок, і програма зламається. Виправлення: kids = int(input("Скільки дітей? ")).'},
+  4:{t:'SyntaxError',why:'Не закрито дужку: відкрито дві ( — закрито одну. Виправлення: adults = int(input("Скільки дорослих? ")).'},
+  5:{t:'TypeError',why:'Склеїти рядок і число через + не можна: kids — int. Виправлення: print("Дітей:", kids).'},
+  7:{t:'SyntaxError',why:'Знак % у Python — остача від ділення, після нього має бути число. 10 відсотків записують як 0.1 або 10 / 100.'},
+  9:{t:'SyntaxError',why:'Між значеннями в print() бракує коми: print("Сума:", total).'},
+  10:{t:'NameError',why:'Python розрізняє великі й малі літери: Discount ≠ discount.'},
+  11:{t:'ValueError',why:'float() не розуміє кому в числі: має бути "12.5".'},
+  13:{t:'Logic',why:'Без фігурних дужок f-рядок не підставляє значення змінної: на екрані буде слово «pay», а не сума. Виправлення: print(f"До сплати: {pay} грн").'}},
+ hints:['Перевіряй кожен рядок за чотирма питаннями: чи правильно записано (дужки, коми, знаки) → SyntaxError; чи існує таке ім’я саме з такими літерами → NameError; чи не змішано рядок і число → TypeError; чи можна перетворити значення → ValueError. А якщо Python рядок виконає, але результат буде не той, що треба, — це логічна помилка.','Помилок у програмі 8, і кожен із п’яти типів трапляється хоча б раз. Логічних помилок дві: подумай, де забули перетворити введення на число і де у f-рядку значення змінної не потрапить у текст.'],
+ init:()=>({mark:{}}),
+ render(){const s=this.state,mk=this.marks||{};
+  $('tbody').innerHTML='<div class="det">'+this.lines.map((l,i)=>{const n=i+1,on=n in s.mark;
+   return '<div class="drow'+(on?' on':'')+(mk[n]?' '+mk[n]:'')+'" data-n="'+n+'" role="button" tabindex="0"><span class="n">'+n+'</span><code>'+hl(l)+'</code>'+
+   (on?'<select class="fld" data-n="'+n+'" aria-label="Тип помилки"><option value="">— тип помилки —</option>'+Object.entries(ETYPES).map(([k,v])=>'<option value="'+k+'"'+(s.mark[n]===k?' selected':'')+'>'+v+'</option>').join('')+'</select>':'<span class="lbl">✓ без помилки?</span>')+'</div>'}).join('')+'</div>';
+  $('tbody').querySelectorAll('.drow').forEach(r=>{const tog=()=>{const n=+r.dataset.n;pushHist(this);if(n in s.mark)delete s.mark[n];else s.mark[n]='';this.render()};
+   r.addEventListener('click',e=>{if(e.target.closest('select'))return;tog()});r.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('select')){e.preventDefault();tog()}})});
+  $('tbody').querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{pushHist(this);s.mark[el.dataset.n]=el.value;this.render()}))},
+ check(){const s=this.state,mk={},items=[];let found=0,typed=0;const tot=Object.keys(this.errs).length;
+  if(!Object.keys(s.mark).length)return fb(false,'Поки не позначено жодного рядка — клацни на рядок, у якому, на твою думку, є помилка.');
+  Object.keys(s.mark).map(Number).sort((a,b)=>a-b).forEach(n=>{const e=this.errs[n],t=s.mark[n];
+   if(!e){mk[n]='wrong';items.push('<li>Рядок '+n+' — тут помилки немає.</li>');return}
+   found++;if(t===e.t){typed++;mk[n]='good';items.push('<li>✔ Рядок '+n+' — '+ETYPES[e.t]+'. '+esc(e.why)+'</li>')}
+   else{mk[n]='half';items.push('<li>Рядок '+n+' — помилку знайдено, але '+(t?'тип інший.':'тип не вибрано.')+(this.hintN>=1&&t?' Підказка: '+esc(e.why):'')+'</li>')}});
+  this.marks=mk;
+  const ok=typed===tot&&Object.keys(s.mark).length===tot;
+  fb(ok,(ok?'<b>Справу розкрито! Усі '+tot+' помилок знайдено й правильно названо.</b>':'<b>Знайдено помилок: '+found+' з '+tot+'. Тип визначено правильно: '+typed+'.</b>')+'<ul>'+items.join('')+'</ul>')}
+});
+
+/* ---------- 5. Заповни пропуски ---------- */
+const TPL5='bill = {0}(input("Сума рахунку, грн: "))\nfriends = {1}(input("Скільки друзів? "))\ntip = bill * 10 {2} 100\ntotal = bill {3} tip\nshare = round(total {4} friends, 2)\n{5}("Кожен платить:", share, "грн")';
+const REF5=['float','int','/','+','/','print'];
+T.push({title:'Кафе після екскурсії',short:'Кафе',type:'Заповни пропуски (перетягування)',
+ story:'<p>Після екскурсії друзі зайшли в кафе. До рахунку вони додають 10% на чай і ділять суму порівну. Перетягни в пропуски потрібні функції та знаки операцій (одну картку можна використати кілька разів). Сума рахунку може бути дробовою, наприклад 99.9 грн. Натисни «Запустити», щоб випробувати програму на даних <code>350</code> і <code>4</code>.</p>',
+ tokens:['int','float','str','input','print','+','-','*','/','//','%'],
+ tests:[['350','4'],['1200','5'],['99.9','3']],
+ extra:'<button class="btn yel" id="bRun">▶ Запустити</button>',
+ hints:['Програма має: прочитати суму (може бути дробовою!) і кількість друзів (ціле число), обчислити 10% чайових, додати їх до рахунку і поділити порівну.','Для дробових чисел — float() (дійсне число), для кількості людей — int() (ціле число). 10% від суми — це bill * 10 / 100. Звичайне ділення / не відкидає копійки, на відміну від //.'],
+ init:()=>({g:Array(6).fill(null)}),
+ code(g){return TPL5.replace(/\{(\d)\}/g,(m,i)=>g[i]||'___')},
+ render(){const s=this.state,mk=this.marks||{};
+  const parts=TPL5.split(/\{(\d)\}/);
+  const cz=parts.map((p,k)=>k%2?'<span class="zone gap" data-zone="gap" data-i="'+p+'">'+(s.g[p]?chip('g'+p,s.g[p],mk[p]):'')+'</span>':hl(p)).join('');
+  $('tbody').innerHTML='<p class="zh" style="margin-top:10px">Картки <span>(функції та знаки операцій)</span></p><div class="zone pool" data-zone="pool">'+this.tokens.map(t=>chip('t:'+t,t)).join('')+'</div>'+
+   '<p class="zh" style="margin-top:14px">Програма</p><div class="cz">'+cz+'</div><p class="zh" style="margin-top:14px">Консоль</p><div class="console" id="con"><span class="lbl">Натисни «▶ Запустити»</span></div>';
+  if(this.lastRun)$('con').innerHTML=conHtml(this.lastRun);
+  $('bRun').onclick=()=>{if(s.g.includes(null)){$('con').innerHTML='<span class="err">Ще є порожні пропуски ___</span>';return}this.lastRun=run(this.code(s.g),this.tests[0]);$('con').innerHTML=conHtml(this.lastRun)}},
+ drop(id,zone){if(!zone)return;const s=this.state;
+  if(id.startsWith('t:')){if(zone.dataset.zone!=='gap')return;const i=+zone.dataset.i,tok=id.slice(2);if(s.g[i]===tok)return;pushHist(this);s.g[i]=tok;this.lastRun=null;return this.render()}
+  const from=+id.slice(1);
+  if(zone.dataset.zone==='pool'){pushHist(this);s.g[from]=null;this.lastRun=null;return this.render()}
+  if(zone.dataset.zone==='gap'){const i=+zone.dataset.i;if(i===from)return;pushHist(this);const p=s.g[i];s.g[i]=s.g[from];s.g[from]=p;this.lastRun=null;this.render()}},
+ click(id){const s=this.state;if(id.startsWith('t:')){const e=s.g.indexOf(null);if(e<0)return;pushHist(this);s.g[e]=id.slice(2)}else{pushHist(this);s.g[+id.slice(1)]=null}this.lastRun=null;this.render()},
+ check(){const s=this.state;if(s.g.includes(null))return fb(false,'Заповни всі пропуски: ще порожніх — '+s.g.filter(x=>!x).length+'.');
+  const src=this.code(s.g),ref=this.code(REF5);this.lastRun=run(src,this.tests[0]);
+  const rows=this.tests.map(t=>{const a=run(src,t),b=run(ref,t);return{t,err:a.err,got:outText(a).trim(),exp:outText(b).trim(),ok:!a.err&&outText(a).trim()===outText(b).trim()}});
+  const ok=rows.every(x=>x.ok),mk={};
+  if(ok){s.g.forEach((v,i)=>mk[i]='good');this.marks=mk;return fb(true,'<b>Програма рахує правильно для всіх перевірок!</b> float() потрібен, бо сума буває з копійками, а int() — бо людей завжди ціла кількість.'+testTable(['Сума, друзі','Має вивести','Твоя програма'],rows.map(x=>[x.t.join(', '),x.exp,x.got,true])))}
+  let tips=[];
+  if(s.g[0]==='int')tips.push('Сума рахунку може бути дробовою (99.9): int() такого рядка не перетворить.');
+  if(['str','input','print'].includes(s.g[0])||['str','input','print'].includes(s.g[1]))tips.push('Значення з input() треба перетворити на число.');
+  if(s.g[2]==='//'||s.g[4]==='//')tips.push('// відкидає дробову частину — копійки загубляться. Потрібне звичайне ділення.');
+  if(s.g[5]!=='print')tips.push('Яка функція виводить текст на екран?');
+  this.marks=mk;
+  fb(false,'<b>Програма поки працює не так, як треба.</b>'+(tips.length?'<ul>'+tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+   testTable(['Сума, друзі','Має вивести','Твоя програма'],rows.map(x=>[x.t.join(', '),x.exp,x.err?'⚠ '+x.err.text:x.got||'(нічого)',x.ok])))}
+});
+
+/* ---------- 6. Написання коду ---------- */
+const START6='# Щасливе число: сума цифр тризначного числа\n# 1) Запитай тризначне число\n\n# 2) Знайди цифру сотень, десятків і одиниць\n\n# 3) Виведи суму цифр, наприклад: Сума цифр числа 905: 14\n';
+T.push(editorTask({title:'Щасливий номер автобуса',short:'Сума цифр',type:'Напиши код',
+ story:'<p>Учні вірять: якщо сума цифр номера автобуса більша за 15, день буде вдалим. Напиши програму, яка запитує тризначний номер і виводить суму його цифр.</p><p>Приклад: введено <code>905</code> → <code>Сума цифр числа 905: 14</code> (9 + 0 + 5). Впиши число в поле «Вхідні дані» й натисни «Запустити». Під час перевірки програму буде запущено з різними номерами.</p>',
+ start:START6,inp:'905',tests:[905,123,700,999,481],
+ hints:['Число треба розібрати на цифри за допомогою // (ціла частка) і % (остача). Наприклад, остача від ділення на 10 — це остання цифра: 905 % 10 = 5.','Цифра сотень: n // 100. Цифра десятків: спершу «відріж» одиниці (n // 10 = 90), потім візьми останню цифру (90 % 10 = 0): n // 10 % 10.','Не забудь перетворити введення: n = int(input("Номер: ")). Виведення: print("Сума цифр числа", n, ":", …) або print("Сума цифр числа " + str(n) + ":", …)'],
+ grade(src,r){const clean=src.split('\n').map(l=>l.replace(/#.*$/,'')).join('\n');
+  const rows=this.tests.map(n=>{const rr=run(src,[String(n)]),out=outText(rr),nums=out.match(/-?\d+(?:\.\d+)?/g)||[],sum=String(n).split('').reduce((a,d)=>a+ +d,0);
+   return{n,sum,err:rr.err,out:out.trim(),ok:!rr.err&&nums.length>0&&nums[nums.length-1]===String(sum)}});
+  const c=[[!r.err&&rows.every(x=>!x.err),'Програма виконується без помилок'],[/input\s*\(/.test(clean),'Номер вводиться з клавіатури — input()'],
+   [/int\s*\(/.test(clean),'Введений рядок перетворено на число — int()'],[rows.every(x=>x.ok),'Сума цифр правильна для всіх перевірок']];
+  const ok=c.every(x=>x[0]);
+  let h=(ok?'<b>Програма працює!</b> Тепер можна перевіряти будь-який номер.':'<b>Перевір пункти, позначені ✗:</b>')+'<ul class="crit">'+c.map(x=>'<li>'+(x[0]?'✔':'✗')+' '+esc(x[1])+'</li>').join('')+'</ul>';
+  h+=testTable(['Введено','Сума цифр','Твоя програма'],rows.map(x=>[String(x.n),String(x.sum),x.err?'⚠ '+x.err.text:x.out||'(нічого)',x.ok]));
+  if(rows.some(x=>!x.err&&/\d\.\d/.test(x.out)))h+='<div>💬 У результаті є дробове число — схоже, використано / замість //.</div>';
+  if(ok)h+='<div>Прийом «// 10 і % 10» — універсальний: так можна розібрати на цифри будь-яке число.</div>';
+  fb(ok,h)}}));
+
+/* ================= редактор з консоллю ================= */
+function testTable(head,rows){return '<table class="tests"><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'<th></th></tr>'+rows.map(r=>'<tr><td><code>'+esc(r[0])+'</code></td><td><code>'+esc(r[1])+'</code></td><td><code>'+esc(r[2])+'</code></td><td>'+(r[3]?'✔':'✗')+'</td></tr>').join('')+'</table>'}
+function editorTask(cfg){return Object.assign({
+ extra:'<button class="btn yel" id="bRun">▶ Запустити</button>',
+ init(){return{code:cfg.start,inp:cfg.inp}},
+ render(){$('tbody').innerHTML='<div class="ed"><div><p class="zh">Редактор коду</p><textarea id="ta" spellcheck="false" aria-label="Редактор коду">'+esc(this.state.code)+'</textarea></div>'+
+  '<div><p class="zh">Вхідні дані <span>(що «вводить користувач»; кожне значення — з нового рядка)</span></p><textarea id="inp" class="inp" spellcheck="false" aria-label="Вхідні дані">'+esc(this.state.inp)+'</textarea>'+
+  '<p class="zh">Консоль</p><div class="console" id="con"><span class="lbl">Натисни «▶ Запустити»</span></div></div></div>';
+  const bind=(el,key)=>{el.addEventListener('input',()=>{if(!this._typing){this.hist.push(JSON.stringify(this.state));this._typing=true;setTimeout(()=>this._typing=false,900)}this.state[key]=el.value});
+   el.addEventListener('keydown',e=>{if(e.key==='Tab'&&key==='code'){e.preventDefault();el.setRangeText('    ',el.selectionStart,el.selectionEnd,'end');el.dispatchEvent(new Event('input'))}})};
+  bind($('ta'),'code');bind($('inp'),'inp');
+  if(this.lastRun)this.show(this.lastRun);
+  $('bRun').onclick=()=>{this.lastRun=run(this.state.code,inLines(this.state.inp));this.show(this.lastRun)}},
+ show(r){$('con').innerHTML=conHtml(r)},
+ check(){const r=run(this.state.code,inLines(this.state.inp));this.lastRun=r;this.show(r);this.grade(this.state.code,r)}
+},cfg)}
+
+/* ================= загальна логіка ================= */
+let cur=0;const STATUS=[];
+T.forEach(t=>{t.state=t.init();t.hist=[];t.hintN=0;t.fbHtml=''});
+function chip(id,c,mark){return '<div class="chip '+(mark||'')+'" data-drag="'+esc(id)+'">'+esc(c)+'</div>'}
+function pushHist(t){t.hist.push(JSON.stringify(t.state));t.marks=null;t.fbHtml='';t.fbOk=null;if(t===T[cur]){$('fb').className='fb';$('fb').innerHTML=''}}
+function fb(ok,html){const t=T[cur];t.fbHtml=html;t.fbOk=ok;STATUS[cur]=ok?'ok':'bad';if(!t.lastRun||!t.show)t.render();else{t.show(t.lastRun)}paintFb();tabs()}
+function paintFb(){const t=T[cur],f=$('fb');f.className='fb'+(t.fbHtml?(t.fbOk?' ok':' bad'):'');f.innerHTML=t.fbHtml||''}
+function paintHints(){const t=T[cur];$('hints').innerHTML=t.hints.slice(0,t.hintN).map((h,i)=>'<div class="hint"><b>Підказка '+(i+1)+'.</b> '+esc(h)+'</div>').join('');
+ const b=$('bHint');b.disabled=t.hintN>=t.hints.length;b.textContent=t.hintN>=t.hints.length?'💡 Підказок більше немає':'💡 Підказка '+(t.hintN+1)+' з '+t.hints.length}
+function tabs(){$('tabs').innerHTML=T.map((t,i)=>'<button class="tab'+(i===cur?' on':'')+'" data-i="'+i+'"><span class="st '+(STATUS[i]||'')+'"></span><span class="tl">'+(i+1)+'. '+esc(t.short)+'</span></button>').join('');
+ $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+ const n=STATUS.filter(x=>x==='ok').length;$('pn').textContent=n;$('pb').style.width=(n/T.length*100)+'%'}
+function show(i){cur=i;const t=T[i];
+ $('stage').innerHTML='<section class="task"><div class="thead"><span>Завдання '+(i+1)+' з '+T.length+'</span><span class="ttype">'+t.type+'</span></div><h2>'+t.title+'</h2><div class="story">'+t.story+'</div><div id="tbody"></div><div class="hints" id="hints"></div><div class="fb" id="fb"></div>'+
+ '<div class="tools"><button class="btn" id="bHint">💡 Підказка</button><button class="btn" id="bUndo">↶ Скасувати</button><button class="btn" id="bReset">⟲ Почати заново</button><span class="sp"></span>'+(t.extra||'')+'<button class="btn primary" id="bCheck">Перевірити</button><button class="btn" id="bNext">Далі →</button></div></section>';
+ t.render();paintHints();paintFb();tabs();
+ $('bHint').onclick=()=>{t.hintN++;paintHints();if(t.fbHtml&&!t.fbOk)t.check()};
+ $('bUndo').onclick=()=>{if(!t.hist.length)return;t.state=JSON.parse(t.hist.pop());t.marks=null;t.fbHtml='';t.lastRun=null;t.render();paintFb()};
+ $('bReset').onclick=()=>{t.hist.push(JSON.stringify(t.state));t.state=t.init();t.marks=null;t.fbHtml='';t.lastRun=null;t.showSim=false;t.render();paintFb()};
+ $('bCheck').onclick=()=>t.check();
+ $('bNext').disabled=i===T.length-1;$('bNext').onclick=()=>i<T.length-1&&show(i+1);
+ $('prev').disabled=i===0;$('next').disabled=i===T.length-1;
+ try{history.replaceState(null,'','#task-'+(i+1))}catch(e){}
+ window.scrollTo({top:0})}
+$('prev').onclick=()=>cur>0&&show(cur-1);$('next').onclick=()=>cur<T.length-1&&show(cur+1);
+
+/* ---- перетягування карток ---- */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+ const c=e.target.closest('.chip[data-drag]');if(!c||e.button>0)return;e.preventDefault();
+ const r=c.getBoundingClientRect();drag={chip:c,id:c.dataset.drag,dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,moved:false}});
+document.addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>5){drag.moved=true;
+  const g=drag.chip.cloneNode(true);g.classList.add('ghost');g.style.width=drag.chip.offsetWidth+'px';document.body.appendChild(g);drag.ghost=g;if(!drag.id.startsWith('t:'))drag.chip.classList.add('dragging')}
+ if(!drag.moved)return;
+ drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+ document.querySelectorAll('.zone.over').forEach(z=>z.classList.remove('over'));
+ const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone');if(z)z.classList.add('over')});
+document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;const t=T[cur];
+ document.querySelectorAll('.zone.over').forEach(z=>z.classList.remove('over'));
+ if(d.ghost)d.ghost.remove();d.chip.classList.remove('dragging');
+ if(!d.moved){t.click&&t.click(d.id);return}
+ const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone');
+ t.drop&&t.drop(d.id,z,e)});
+document.addEventListener('pointercancel',()=>{if(drag&&drag.ghost)drag.ghost.remove();drag=null;T[cur].render&&T[cur].render()});
+
+const h=/^#task-(\d)$/.exec(location.hash);show(h&&+h[1]>=1&&+h[1]<=6?+h[1]-1:0);
+}
+</script>
+</body>
+</html>
