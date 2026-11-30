@@ -315,7 +315,8 @@ table.ex-t td:first-child{font-weight:600;width:38%}
 .qlines .ln.pick{background:rgba(55,118,171,.55)}.qlines .ln.good{background:rgba(46,160,67,.5)}.qlines .ln.wrong{background:rgba(224,17,95,.5)}
 .gutn{display:inline-block;width:1.8em;color:#7f8bb5;user-select:none}
 .qin{max-width:420px}.qin.good{border:2px solid var(--ok);background:var(--ok-soft)}.qin.wrong{border:2px solid var(--bad);background:var(--bad-soft)}
-.qorder .txt{font-family:"JetBrains Mono",monospace;white-space:pre}
+.qorder .txt{font-family:"JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){.qorder .txt{font-size:13.5px}}
 .mrow b.mono{font-family:"JetBrains Mono",monospace;font-weight:600}
 @media print{.top,.nav-bottom,.btn,.stage:not(#st-dz){display:none!important}#st-dz{display:block!important}}
 /* ---- урок 2: макети вікон середовищ ---- */
@@ -1488,7 +1489,7 @@ const PY={p:null,loading:null,mod:null,
 const MENU_ANCHOR='s-8--python';
 const LESSONS=[
  {part:1,n:1,t:'Етапи розв’язування задач з використанням алгоритмів і проєктів',d:'Математична модель, алгоритм, проєкт, тестування, налагодження, комп’ютерний експеримент',ready:true},
- {part:1,n:2,t:'Кнопка Button',d:'Створення кнопки, її властивості, події та обробники подій',ready:false},
+ {part:1,n:2,t:'Кнопка Button',d:'Створення кнопки, її властивості, події та обробники подій',ready:true},
  {part:1,n:3,t:'Напис Label',d:'Створення напису, властивості, події та обробники подій',ready:false},
  {part:1,n:4,t:'Поле Entry',d:'Створення поля, властивості, події, введення й очищення тексту',ready:false},
  {part:1,n:5,t:'Введення даних і виведення результатів',d:'Проєкти з полями, написами й кнопками: обчислення за формулами',ready:false},
