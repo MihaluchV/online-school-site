@@ -446,7 +446,21 @@
      "desc": "Цикли, рядки, вкладені конструкції.",
      "art": "python",
      "img": "",
-     "topics": []
+     "topics": [
+      {
+       "title": "Демо-урок",
+       "desc": "",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "",
+         "file": "8/python/demo-vidzhety.html",
+         "open": true,
+         "new": false
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "web-resources",
