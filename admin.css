@@ -89,3 +89,13 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywher
 .link{background:none;border:0;color:var(--skyd);font:600 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;padding:6px 0;align-self:flex-start}
 .who{font-size:14px;color:var(--mut)}
 .top{position:static}
+.typ{border-left:5px solid var(--t)}
+.yh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.yh .tbtn{margin-left:auto}
+.tprev{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:8px;font-weight:700;color:#fff;background:var(--t)}
+.tprev svg{width:20px;height:20px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:8px;max-width:720px}
+.icb{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.icb svg{width:22px;height:22px}
+.icb:hover{border-color:var(--t)}
+.icb.on{background:var(--t);border-color:var(--t);color:#fff}

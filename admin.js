@@ -7,9 +7,12 @@
   const M = $('#modal'), mbody = $('#mbody'), gate = $('#gate'), work = $('#work'), acts = $('#acts');
   const EM = '@klas-kod.app'; // технічний домен старих логінів Клас-коду
   const SOFT = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email', 'auth/invalid-login-credentials'];
-  const TYPE_C = { lesson: '#7E22CE', theory: '#0284C7', slides: '#D97706', video: '#DB2777', trainer: '#0D9488', practical: '#4F46E5', quiz: '#65A30D', test: '#E11D48' };
-  const LOCKABLE = ['test', 'quiz']; // типи з перемикачем «відкрито / закрито»
-  const DEF_TYPES = { lesson: 'Урок', theory: 'Конспект', slides: 'Презентація', video: 'Відеоурок', trainer: 'Тренажер', practical: 'Практична', quiz: 'Тест', test: 'Контрольна' };
+  // Типи матеріалів зберігаються в catalog.json → typeDefs (вкладка «Типи матеріалів»)
+  const TD = k => (cat && cat.typeDefs.find(t => t.id === k)) || { id: k, name: k, tip: '', color: '#64748B', icon: 'file', lockable: false, hidden: false };
+  const isLock = k => TD(k).lockable;
+  const usage = k => { let n = 0; cat.classes.forEach(C => C.sections.forEach(S => S.topics.forEach(T => T.materials.forEach(m => { if (m.type === k) n++; })))); return n; };
+  const defType = pref => { const v = cat.typeDefs.filter(t => !t.hidden); return (v.find(t => t.id === pref) || v[0] || cat.typeDefs[0] || { id: pref }).id; };
+  const syncTypes = () => { cat.types = {}; cat.typeDefs.forEach(t => { cat.types[t.id] = t.name; }); };
 
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
@@ -49,6 +52,12 @@
   function uniqueId(C, base, except) {
     let id = base || 'rozdil', n = 2;
     while (C.sections.some(S => S !== except && S.id === id)) id = (base || 'rozdil') + '-' + n++;
+    return id;
+  }
+  function uniqueType(base, except) {
+    let b = base || 'typ'; if (!/^[a-z]/.test(b)) b = 't-' + b;
+    let id = b, n = 2;
+    while (cat.typeDefs.some(t => t !== except && t.id === id)) id = b + '-' + n++;
     return id;
   }
   const cls = () => cat.classes.find(c => c.id === curC) || cat.classes[0];
@@ -98,9 +107,9 @@
 
   /* ---------- завантаження й збереження каталогу ---------- */
   function normalize(c) {
-    // Назви й порядок типів задає код; ключі (theory, test…) незмінні, тож уже додані матеріали не ламаються
-    const extra = c.types || {}; c.types = Object.assign({}, DEF_TYPES);
-    Object.keys(extra).forEach(k => { if (!c.types[k]) c.types[k] = extra[k]; });
+    // Старий каталог без typeDefs отримує типи за замовчуванням; ключі (theory, test…) не змінюються
+    c.typeDefs = TYPEKIT.resolve(c);
+    c.types = {}; c.typeDefs.forEach(t => { c.types[t.id] = t.name; });
     c.platforms = c.platforms || [];
     c.classes.forEach(C => C.sections.forEach(S => {
       S.topics = S.topics || []; S.img = S.img || '';
@@ -148,6 +157,13 @@
     });
   }
   function validate() {
+    const seenT = {};
+    for (const t of cat.typeDefs) {
+      const bad = !t.name.trim() ? 'у типу немає назви' : !/^[a-z][a-z0-9-]*$/.test(t.id) ? `ключ «${t.id}» має бути латиницею (a–z, 0–9, дефіс)` : seenT[t.id] ? `два типи з ключем «${t.id}»` : '';
+      if (bad) { tab = 'types'; render(); toast('Типи матеріалів: ' + esc(bad) + '.', true); return false; }
+      seenT[t.id] = 1;
+    }
+    if (!cat.typeDefs.some(t => !t.hidden)) { tab = 'types'; render(); toast('Має залишитися хоча б один неприхований тип.', true); return false; }
     for (const C of cat.classes) {
       const seen = {};
       for (const S of C.sections) {
@@ -162,7 +178,7 @@
   async function saveGH(quiet) {
     if (!connected || !validate()) return false;
     return withBusy(async () => {
-      cat.updated = new Date().toISOString().slice(0, 10);
+      cat.updated = new Date().toISOString().slice(0, 10); syncTypes();
       await putFile('catalog.json', b64enc(JSON.stringify(cat, null, 1)), 'Оновлення змісту сайту');
       setDirty(false);
       toast(quiet ? 'Збережено на GitHub.' : 'Збережено. Сайт оновиться приблизно за 1–2 хвилини.');
@@ -171,6 +187,7 @@
   }
   function download() {
     if (!cat || !validate()) return;
+    syncTypes();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(cat, null, 1)], { type: 'application/json' }));
     a.download = 'catalog.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -330,7 +347,7 @@
     status(); if (!user) return; renderConn();
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     if (!cat) return;
-    if (tab === 'tests') renderTests(); else if (tab === 'misc') renderMisc(); else renderEdit();
+    if (tab === 'tests') renderTests(); else if (tab === 'misc') renderMisc(); else if (tab === 'types') renderTypes(); else renderEdit();
   }
 
   const pills = () => `<div class="cpills">${cat.classes.map(C => `<button type="button" data-act="selC" data-c="${esc(C.id)}" style="--c:${C.color}" class="${C.id === cls().id ? 'on' : ''}">${esc(C.label)}</button>`).join('')}</div>`;
@@ -377,12 +394,14 @@
 
   function matEd(m, ti, mi, n) {
     const a = `data-ti="${ti}" data-mi="${mi}"`;
-    return `<div class="mat" style="--t:${TYPE_C[m.type] || '#64748B'}">
-      <select class="i" data-k="m.type" ${a} aria-label="Тип">${Object.entries(cat.types).map(([k, v]) => `<option value="${k}" ${m.type === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+    const opts = cat.typeDefs.filter(t => !t.hidden || t.id === m.type);
+    if (!opts.some(t => t.id === m.type)) opts.push(TD(m.type));
+    return `<div class="mat" style="--t:${TD(m.type).color}">
+      <select class="i" data-k="m.type" ${a} aria-label="Тип">${opts.map(t => `<option value="${esc(t.id)}" ${m.type === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
       <input class="i" data-k="m.title" ${a} value="${esc(m.title)}" placeholder="Напис на кнопці (необов’язково)">
       <input class="i file" data-k="m.file" ${a} value="${esc(m.file)}" placeholder="Шлях у репозиторії або https://…">
       <div class="mb">
-        ${LOCKABLE.includes(m.type) ? `<label class="tog ${m.open ? 'open' : 'shut'}"><input type="checkbox" data-k="m.open" ${a} ${m.open ? 'checked' : ''}>${m.open ? 'Відкрито' : 'Закрито'}</label>` : ''}
+        ${isLock(m.type) ? `<label class="tog ${m.open ? 'open' : 'shut'}"><input type="checkbox" data-k="m.open" ${a} ${m.open ? 'checked' : ''}>${m.open ? 'Відкрито' : 'Закрито'}</label>` : ''}
         <label class="tog" title="Показати на головній у «Нових матеріалах»"><input type="checkbox" data-k="m.new" ${a} ${m.new ? 'checked' : ''}>NEW</label>
         <button type="button" class="btn sm" data-act="upM" ${a} title="Вибрати файл на комп’ютері й завантажити в репозиторій">Завантажити файл</button>
         ${m.file ? `<a class="btn sm" href="${esc(m.file)}" target="_blank" rel="noopener">Відкрити ↗</a>` : ''}
@@ -396,15 +415,37 @@
     const groups = cat.classes.map((C, ci) => {
       const rows = [];
       C.sections.forEach((S, si) => S.topics.forEach((T, ti) => T.materials.forEach((m, mi) => {
-        if (LOCKABLE.includes(m.type)) rows.push(`<div class="tr" style="border-left:4px solid ${TYPE_C[m.type]}"><div><b>${esc(m.title || T.title)}</b><small>${esc(cat.types[m.type] || m.type)} · ${esc(S.title)}${m.file ? '' : ' · файл ще не додано'}</small></div>
+        if (isLock(m.type)) rows.push(`<div class="tr" style="border-left:4px solid ${TD(m.type).color}"><div><b>${esc(m.title || T.title)}</b><small>${esc(TD(m.type).name)} · ${esc(S.title)}${m.file ? '' : ' · файл ще не додано'}</small></div>
           <button type="button" class="sw ${m.open ? 'on' : ''}" data-act="tog" data-p="${ci}.${si}.${ti}.${mi}" role="switch" aria-checked="${m.open}" aria-label="${m.open ? 'Відкрито' : 'Закрито'}"></button></div>`);
       })));
       return rows.length ? `<div class="panel" style="--c:${C.color}"><div class="row" style="margin:0;justify-content:space-between"><h2>${esc(C.title)}</h2>
         <div class="row" style="margin:0"><button type="button" class="btn sm" data-act="allT" data-ci="${ci}" data-v="1">Відкрити всі</button><button type="button" class="btn sm" data-act="allT" data-ci="${ci}" data-v="0">Закрити всі</button></div></div><div class="tl">${rows.join('')}</div></div>` : '';
     }).join('');
-    view.innerHTML = `<div class="panel"><h2>Контрольні роботи й тести</h2><p class="hint">Закриту контрольну чи тест учні бачать з позначкою «закрито» і не можуть відкрити. Зелений перемикач означає «відкрито». Нові контрольні й тести спочатку закриті.</p>
+    view.innerHTML = `<div class="panel"><h2>Контрольні роботи й тести</h2><p class="hint">Тут усі матеріали тих типів, які вчитель відкриває й закриває (за замовчуванням — контрольні й тести; це налаштовується у вкладці «Типи матеріалів»). Закритий матеріал учні бачать з позначкою «закрито» і не можуть відкрити. Зелений перемикач означає «відкрито». Нові такі матеріали спочатку закриті.</p>
       ${connected ? `<div class="row"><label class="chk"><input type="checkbox" id="autoSave" ${autoSave ? 'checked' : ''}>Одразу зберігати на GitHub після перемикання</label></div>` : ''}</div>
       ${groups || '<div class="empty">Ще немає жодної контрольної чи тесту. Додайте до теми матеріал типу «Контрольна» або «Тест».</div>'}`;
+  }
+
+  const seeTip = t => `Учні побачать: «${esc(t.name)}${t.tip ? ' — ' + esc(t.tip.charAt(0).toLowerCase() + t.tip.slice(1)) : ''}»`;
+  function renderTypes() {
+    const D = cat.typeDefs;
+    view.innerHTML = `<div class="panel"><h2>Типи матеріалів</h2>
+      <p class="hint">Тут налаштовуються види робіт: назва, підказка, колір і значок. Порядок тут такий самий, як у списку типів у кабінеті та в позначках і фільтрах на сайті.
+      Тип, який уже використано в матеріалах, видалити не можна: його можна приховати, і тоді він не пропонуватиметься для нових матеріалів, а вже додані матеріали залишаться на сайті.</p>
+      <div class="row"><button type="button" class="btn pri" data-act="addY">+ Новий тип</button></div></div>
+      ${D.map((t, yi) => { const n = usage(t.id), a = `data-yi="${yi}"`; return `<div class="panel typ" style="--t:${t.color}">
+        <div class="yh"><span class="tprev">${TYPEKIT.svg(t.icon)}<b>${esc(t.name || 'Без назви')}</b></span>
+          <span class="who">ключ <code class="ykey">${esc(t.id)}</code> · ${n ? `використано: ${n}` : 'ще не використано'}${t.hidden ? ' · <b>приховано</b>' : ''}</span>
+          <span class="tbtn"><button type="button" class="ib" data-act="mvY" ${a} data-d="-1" ${yi ? '' : 'disabled'} aria-label="Вище">↑</button><button type="button" class="ib" data-act="mvY" ${a} data-d="1" ${yi < D.length - 1 ? '' : 'disabled'} aria-label="Нижче">↓</button><button type="button" class="ib del" data-act="delY" ${a} ${n ? 'disabled title="Тип використано в матеріалах — його можна лише приховати"' : ''} aria-label="Видалити тип">✕</button></span></div>
+        <div class="fields"><label class="f">Назва<input class="i" data-k="y.name" ${a} value="${esc(t.name)}"></label>
+          <label class="f">Колір<input class="i" type="color" data-k="y.color" ${a} value="${esc(t.color)}" style="height:44px;padding:4px"></label>
+          <label class="f">Ключ (латиницею)<input class="i" data-k="y.id" ${a} value="${esc(t.id)}" ${n ? 'disabled title="Ключ використаного типу змінювати не можна"' : ''}></label></div>
+        <label class="f" style="margin-top:10px">Підказка на сайті<input class="i" data-k="y.tip" ${a} value="${esc(t.tip)}" placeholder="Наприклад: Завдання для самостійного виконання на комп’ютері"></label>
+        <p class="hint ysee">${seeTip(t)}</p>
+        <p class="f" style="margin:12px 0 0">Значок</p>
+        <div class="icons">${Object.keys(TYPEKIT.ICONS).map(k => `<button type="button" class="icb ${t.icon === k ? 'on' : ''}" data-act="yIcon" ${a} data-v="${k}" title="${esc(TYPEKIT.ICON_NAMES[k] || k)}" aria-label="${esc(TYPEKIT.ICON_NAMES[k] || k)}">${TYPEKIT.svg(k)}</button>`).join('')}</div>
+        <div class="row"><label class="chk"><input type="checkbox" data-k="y.lockable" ${a} ${t.lockable ? 'checked' : ''}>Учитель відкриває й закриває (як контрольну)</label>
+          <label class="chk"><input type="checkbox" data-k="y.hidden" ${a} ${t.hidden ? 'checked' : ''}>Приховати: не пропонувати для нових матеріалів</label></div></div>`; }).join('')}`;
   }
 
   function renderMisc() {
@@ -427,13 +468,14 @@
   function targetOf(el) {
     const [o, f] = el.dataset.k.split('.'), d = el.dataset;
     const T = curS && d.ti != null ? curS.topics[+d.ti] : null;
-    const obj = { s: curS, t: T, m: T && d.mi != null ? T.materials[+d.mi] : null, p: cat.platforms[+d.pi], c: cat.classes[+d.ci] }[o];
+    const obj = { s: curS, t: T, m: T && d.mi != null ? T.materials[+d.mi] : null, p: cat.platforms[+d.pi], c: cat.classes[+d.ci], y: cat.typeDefs[+d.yi] }[o];
     return [obj, f, o];
   }
   view.addEventListener('input', e => {
     const el = e.target.closest('[data-k]'); if (!el || el.type === 'checkbox' || el.tagName === 'SELECT') return;
     const [obj, f, o] = targetOf(el); if (!obj) return;
-    if (o === 's' && f === 'id') return; // назва папки застосовується після виходу з поля
+    if ((o === 's' || o === 'y') && f === 'id') return; // ключі застосовуються після виходу з поля
+    if (o === 'y') { obj[f] = el.value; setDirty(); const box = el.closest('.typ'); if (box) { box.style.setProperty('--t', obj.color); box.querySelector('.tprev b').textContent = obj.name || 'Без назви'; box.querySelector('.ysee').innerHTML = seeTip(obj); } return; }
     obj[f] = el.value; setDirty();
     if (o === 's' && f === 'title') { const b = view.querySelector('.si.on b'); if (b) b.textContent = el.value || 'Без назви'; }
   });
@@ -444,13 +486,16 @@
     const [obj, f, o] = targetOf(el); if (!obj) return;
     if (el.type === 'checkbox') obj[f] = el.checked;
     else if (o === 's' && f === 'id') obj.id = uniqueId(cls(), slug(el.value), obj);
+    else if (o === 'y' && f === 'id') obj.id = uniqueType(slug(el.value), obj);
     else if (o === 'm' && f === 'file') obj.file = isUrl(el.value.trim()) ? el.value.trim() : cleanPath(el.value);
     else if (o === 's' && f === 'img') obj.img = isUrl(el.value.trim()) ? el.value.trim() : cleanPath(el.value);
     else obj[f] = el.value;
     if (o === 's' && f === 'title' && !obj.id) obj.id = uniqueId(cls(), slug(obj.title), obj);
-    if (o === 'm' && f === 'type' && LOCKABLE.includes(obj.type)) obj.open = false;
+    if (o === 'm' && f === 'type' && isLock(obj.type)) obj.open = false;
+    if (o === 'y' && f === 'name' && usage(obj.id) === 0 && /^novyi-typ/.test(obj.id)) obj.id = uniqueType(slug(obj.name), obj);
     setDirty();
-    if (el.type === 'checkbox' || el.tagName === 'SELECT' || f === 'id' || f === 'img' || f === 'file' || (o === 's' && f === 'title')) render();
+    if (o === 'y' && (f === 'name' || f === 'tip')) { const box = el.closest('.typ'), k = box && box.querySelector('.ykey'); if (k) k.textContent = obj.id; const idIn = box && box.querySelector('[data-k="y.id"]'); if (idIn) idIn.value = obj.id; return; }
+    if (o === 'y' || el.type === 'checkbox' || el.tagName === 'SELECT' || f === 'id' || f === 'img' || f === 'file' || (o === 's' && f === 'title')) render();
   });
 
   const swap = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
@@ -492,14 +537,14 @@
       case 'art': S.art = d.v; S.img = ''; break;
       case 'upImg': return uploadImg();
       case 'clrImg': S.img = ''; break;
-      case 'addT': S.topics.push({ title: '', desc: '', materials: [{ type: 'theory', title: '', file: '', open: true, new: false }] }); setDirty(); render();
+      case 'addT': S.topics.push({ title: '', desc: '', materials: [{ type: defType('theory'), title: '', file: '', open: !isLock(defType('theory')), new: false }] }); setDirty(); render();
         { const ins = view.querySelectorAll('[data-k="t.title"]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.scrollIntoView({ block: 'center' }); } }
         return;
       case 'mvT': swap(S.topics, +d.ti, +d.d); break;
       case 'delT':
         if (T.materials.some(m => m.file) && !(await ask('Видалити тему?', `Тема «${esc(T.title || 'без назви')}» і посилання на її матеріали зникнуть із сайту.`))) return;
         S.topics.splice(+d.ti, 1); break;
-      case 'addM': T.materials.push({ type: 'trainer', title: '', file: '', open: true, new: true }); break;
+      case 'addM': { const k = defType('trainer'); T.materials.push({ type: k, title: '', file: '', open: !isLock(k), new: true }); break; }
       case 'mvM': swap(T.materials, +d.mi, +d.d); break;
       case 'delM': {
         const m = T.materials[+d.mi];
@@ -514,11 +559,26 @@
       case 'upM': return uploadMat(+d.ti, +d.mi);
       case 'tog': case 'allT': {
         if (a === 'tog') { const [ci, si, ti, mi] = d.p.split('.').map(Number); const m = cat.classes[ci].sections[si].topics[ti].materials[mi]; m.open = !m.open; }
-        else cat.classes[+d.ci].sections.forEach(x => x.topics.forEach(t => t.materials.forEach(m => { if (LOCKABLE.includes(m.type)) m.open = d.v === '1'; })));
+        else cat.classes[+d.ci].sections.forEach(x => x.topics.forEach(t => t.materials.forEach(m => { if (isLock(m.type)) m.open = d.v === '1'; })));
         setDirty(); render();
         if (connected && autoSave) saveGH(true);
         return;
       }
+      case 'addY': {
+        const t = { id: uniqueType('novyi-typ'), name: 'Новий тип', tip: '', color: '#0E7490', icon: 'file', lockable: false, hidden: false };
+        cat.typeDefs.push(t); setDirty(); render();
+        const ins = view.querySelectorAll('[data-k="y.name"]'); const last = ins[ins.length - 1];
+        if (last) { last.scrollIntoView({ block: 'center' }); last.focus(); last.select(); }
+        return;
+      }
+      case 'mvY': swap(cat.typeDefs, +d.yi, +d.d); break;
+      case 'delY': {
+        const t = cat.typeDefs[+d.yi];
+        if (usage(t.id)) return toast('Цей тип використано в матеріалах. Його можна лише приховати.', true);
+        if (!(await ask('Видалити тип?', `Тип «${esc(t.name)}» зникне зі списку типів.`))) return;
+        cat.typeDefs.splice(+d.yi, 1); break;
+      }
+      case 'yIcon': cat.typeDefs[+d.yi].icon = d.v; break;
       case 'addP': cat.platforms.push({ title: 'Нова платформа', desc: '', url: 'https://', art: 'web', color: '#0EA5E9' }); break;
       case 'delP': if (!(await ask('Видалити платформу?', 'Кнопка зникне з головної сторінки.'))) return; cat.platforms.splice(+d.pi, 1); break;
       default: return;

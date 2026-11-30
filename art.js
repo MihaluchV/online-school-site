@@ -110,3 +110,65 @@
   }
   window.ART = { draw, list: Object.keys(M), names: NAMES };
 })();
+
+/* Типи матеріалів: бібліотека значків і типи за замовчуванням.
+   Самі типи вчитель налаштовує в кабінеті (вкладка «Типи матеріалів»), вони зберігаються в catalog.json → typeDefs. */
+(function () {
+  const ICONS = {
+    cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v5"/>',
+    book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 21V5M8 7h7M8 11h7"/>',
+    screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/>',
+    play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    code: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 9l-2 2 2 2M15 9l2 2-2 2M8 21h8"/>',
+    question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 015 0c0 1.6-2.5 2-2.5 3.6M12 17h.01"/>',
+    clipboard: '<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8"/>',
+    file: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+    link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+    pencil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
+    puzzle: '<path d="M10 4a2 2 0 014 0v2h4v4h-2a2 2 0 000 4h2v4h-4v-2a2 2 0 00-4 0v2H6v-4h2a2 2 0 000-4H6V6h4z"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/>',
+    flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M7 15h10"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    folder: '<path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+    gamepad: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v4M5 13h4M15 12h.01M18 14h.01"/>',
+    rocket: '<path d="M5 15c-1 2-1 4-1 4s2 0 4-1M9 15l-3-3c2-5 6-9 13-9 0 7-4 11-9 13z"/><circle cx="15" cy="9" r="2"/>',
+    star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
+  };
+  const ICON_NAMES = {
+    cap: 'Шапочка', book: 'Книга', screen: 'Екран', play: 'Відео', target: 'Мішень', code: 'Код', question: 'Питання', clipboard: 'Планшет',
+    file: 'Файл', link: 'Посилання', pencil: 'Олівець', puzzle: 'Пазл', bulb: 'Лампочка', flask: 'Колба', globe: 'Глобус', image: 'Зображення',
+    music: 'Музика', chat: 'Повідомлення', calendar: 'Календар', folder: 'Папка', gamepad: 'Гра', rocket: 'Ракета', star: 'Зірка', check: 'Галочка'
+  };
+  const DEFAULTS = [
+    { id: 'lesson', name: 'Урок', tip: 'Повноцінний урок на 45 хвилин для самостійного опрацювання', color: '#7E22CE', icon: 'cap' },
+    { id: 'theory', name: 'Конспект', tip: 'Стислий виклад теми з прикладами', color: '#0284C7', icon: 'book' },
+    { id: 'slides', name: 'Презентація', tip: 'Слайди до уроку', color: '#D97706', icon: 'screen' },
+    { id: 'video', name: 'Відеоурок', tip: 'Відеопояснення теми', color: '#DB2777', icon: 'play' },
+    { id: 'trainer', name: 'Тренажер', tip: 'Інтерактивні вправи для відпрацювання вмінь', color: '#0D9488', icon: 'target' },
+    { id: 'practical', name: 'Практична', tip: 'Завдання для самостійного виконання на комп’ютері', color: '#4F46E5', icon: 'code' },
+    { id: 'quiz', name: 'Тест', tip: 'Запитання з варіантами відповідей для перевірки знань', color: '#65A30D', icon: 'question', lockable: true },
+    { id: 'test', name: 'Контрольна', tip: 'Перевірка знань з оцінюванням', color: '#E11D48', icon: 'clipboard', lockable: true }
+  ].map(t => Object.assign({ lockable: false, hidden: false }, t));
+
+  const clone = o => JSON.parse(JSON.stringify(o));
+  /* Список типів для каталогу: typeDefs з catalog.json, а для старих каталогів — типи за замовчуванням
+     (плюс будь-які інші ключі зі старого поля types). */
+  function resolve(cat) {
+    let defs;
+    if (cat && Array.isArray(cat.typeDefs) && cat.typeDefs.length) defs = clone(cat.typeDefs);
+    else {
+      defs = clone(DEFAULTS);
+      Object.keys((cat && cat.types) || {}).forEach(k => { if (!defs.some(t => t.id === k)) defs.push({ id: k, name: cat.types[k], tip: '', color: '#64748B', icon: 'file', lockable: false, hidden: false }); });
+    }
+    defs.forEach(t => { t.lockable = !!t.lockable; t.hidden = !!t.hidden; t.tip = t.tip || ''; if (!ICONS[t.icon]) t.icon = 'file'; if (!/^#[0-9a-f]{6}$/i.test(t.color || '')) t.color = '#64748B'; });
+    return defs;
+  }
+  const svg = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.file}</svg>`;
+  window.TYPEKIT = { ICONS, ICON_NAMES, DEFAULTS, resolve, svg };
+})();
