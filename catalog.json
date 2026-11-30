@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -288,7 +288,7 @@
          "title": "Інтерактивний урок",
          "file": "7/python/urok-7.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -301,7 +301,7 @@
          "title": "Інтерактивний урок",
          "file": "7/python/urok-8.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -624,6 +624,80 @@
      "topics": []
     }
    ]
+  }
+ ],
+ "typeDefs": [
+  {
+   "lockable": false,
+   "hidden": false,
+   "id": "lesson",
+   "name": "Урок",
+   "tip": "Повноцінний урок на 45 хвилин для самостійного опрацювання",
+   "color": "#7E22CE",
+   "icon": "cap"
+  },
+  {
+   "lockable": false,
+   "hidden": false,
+   "id": "theory",
+   "name": "Конспект",
+   "tip": "Стислий виклад теми з прикладами",
+   "color": "#0284C7",
+   "icon": "book"
+  },
+  {
+   "lockable": false,
+   "hidden": false,
+   "id": "slides",
+   "name": "Презентація",
+   "tip": "Слайди до уроку",
+   "color": "#D97706",
+   "icon": "screen"
+  },
+  {
+   "lockable": false,
+   "hidden": false,
+   "id": "video",
+   "name": "Відеоурок",
+   "tip": "Відеопояснення теми",
+   "color": "#DB2777",
+   "icon": "play"
+  },
+  {
+   "lockable": false,
+   "hidden": false,
+   "id": "trainer",
+   "name": "Тренажер",
+   "tip": "Інтерактивні вправи для відпрацювання вмінь",
+   "color": "#0D9488",
+   "icon": "target"
+  },
+  {
+   "lockable": false,
+   "hidden": false,
+   "id": "practical",
+   "name": "Практична",
+   "tip": "Завдання для самостійного виконання на комп’ютері",
+   "color": "#4F46E5",
+   "icon": "code"
+  },
+  {
+   "lockable": true,
+   "hidden": false,
+   "id": "quiz",
+   "name": "Тест",
+   "tip": "Запитання з варіантами відповідей для перевірки знань",
+   "color": "#65A30D",
+   "icon": "question"
+  },
+  {
+   "lockable": true,
+   "hidden": false,
+   "id": "test",
+   "name": "Контрольна",
+   "tip": "Перевірка знань з оцінюванням",
+   "color": "#E11D48",
+   "icon": "clipboard"
   }
  ]
 }
