@@ -636,6 +636,18 @@ svg .b{transform:none!important;transition:opacity .5s}
 @media(max-width:600px){.pics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pics figure{margin:0;border:2px solid var(--line);border-radius:12px;padding:6px;text-align:center;background:var(--panel)}
 .pics figcaption{font:700 18px Rubik,Inter,Arial,sans-serif;color:var(--mag)}
+/* урок 10: клікабельні числа в коді */
+.akcode .aknum{font:inherit;color:#ffd8a8;background:transparent;border:1px dashed transparent;border-radius:5px;padding:0 3px;margin:0 -1px;cursor:pointer}
+.akcode button.aknum{border-color:#55608a}
+.akcode button.aknum:hover{background:#26325a}
+.akcode .aknum.fix{color:#e8ecff}
+.akcode .aknum.sel{background:#e0115f;color:#fff;border-color:#e0115f}
+.akcode .aknum.good{background:#1b9e5a;color:#fff;border-color:#1b9e5a}
+.akcode .aknum.wrong{background:#d93025;color:#fff;border-color:#d93025;text-decoration:line-through}
+.akcode .aknum.miss{border:2px dashed #ffd43b}
+.io.wide{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media(max-width:640px){.io.wide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.codebox.akcode{white-space:pre-wrap;font-size:13px!important}}
 
 </style>
 </head>
@@ -1278,6 +1290,7 @@ const LESSONS=[
 
 /* ================== ДАНІ УРОКУ 9 ================== */
 const LESSON_KEY='inf7-alg2-u9';const CUR=9;
+const AUDIO={dir:'audio/urok-9/'};
 const STAGES=[
  {id:'vitannia',t:'Вітання',min:2},{id:'ohliad',t:'Що далі',min:1},{id:'aktual',t:'Актуалізація',min:3},
  {id:'teoria',t:'Теорія',min:15},{id:'testy',t:'Тести',min:8},{id:'vpravy',t:'Закріплення',min:13},{id:'dz',t:'Домашнє завдання',min:3}
@@ -1646,8 +1659,8 @@ function errHelp(r){const l=r.line?` (рядок ${r.line})`:'';const e=r.err||'
  if(/forgot a comma/.test(e))return `<b>SyntaxError: Perhaps you forgot a comma?</b>${l} — бракує коми між аргументами або лапок навколо тексту.`;
  if(/SyntaxError/.test(e))return `<b>SyntaxError</b>${l} — синтаксична помилка: перевір лапки, дужки й коми.`;
  if(/NameError/.test(e))return `<b>NameError</b>${l} — Python не знає такого імені. Перевір назву змінної чи функції і лапки навколо тексту.`;
- if(/missing \d+ required positional argument/.test(e))return `<b>TypeError</b>${l} — функції передано замало аргументів.`;
- if(/takes \d+ positional argument/.test(e))return `<b>TypeError</b>${l} — функції передано забагато аргументів.`;
+ if(/missing \d+ required positional argument/.test(e))return `<b>TypeError</b>${l} — функції передано замало аргументів. Кількість аргументів у виклику має дорівнювати кількості параметрів у заголовку <code>def</code>.`;
+ if(/takes \d+ positional argument/.test(e))return `<b>TypeError</b>${l} — функції передано забагато аргументів. Порівняй виклик із заголовком <code>def</code>: скільки там параметрів?`;
  if(/can only concatenate str/.test(e))return `<b>TypeError</b>${l} — не можна додати текст і число. Скористайся f-рядком.`;
  return `Помилка${l}: ${esc(e)}`}
 const NOPY='<span class="e">Не вдалося завантажити Python. Перевір інтернет і спробуй ще раз.</span>';
