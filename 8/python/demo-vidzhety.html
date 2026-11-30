@@ -122,6 +122,7 @@ main{max-width:1240px;margin:0 auto;padding:0 18px 60px}
 .tk-cbi{padding:0 6px;white-space:pre;cursor:default}
 .tk-cbi:hover,.tk-cbi.sel{background:#0078d7;color:#fff}
 .tk-labelframe .tk-lfl{position:absolute;left:7px;top:0;padding:0 2px;white-space:pre;z-index:1}
+.tk-frm{display:contents;margin:0}
 
 </style>
 </head>
@@ -295,7 +296,8 @@ const TK=(()=>{
   const c={id,win:w.id,par:parent,kind,el,o:{},geom:null,order:0};
   if(kind==='frame'||kind==='labelframe'){c.kids=[];if(kind==='labelframe'){c.lab=e('span','tk-lfl');el.appendChild(c.lab)}}
   else if(kind==='entry'||kind==='combobox'){const inp=document.createElement('input');inp.type='text';inp.className='tk-inp';inp.spellcheck=false;
-   inp.autocomplete='off';inp.setAttribute('autocapitalize','off');inp.setAttribute('autocorrect','off');inp.dataset.wid=id;inp.setAttribute('aria-label','Поле');el.appendChild(inp);c.inp=inp;
+   inp.autocomplete='off';inp.setAttribute('autocapitalize','off');inp.setAttribute('autocorrect','off');inp.dataset.wid=id;inp.setAttribute('aria-label','Поле');inp.enterKeyHint='enter';
+   const frm=document.createElement('form');frm.className='tk-frm';frm.noValidate=true;frm.setAttribute('action','javascript:void(0)');frm.appendChild(inp);el.appendChild(frm);c.inp=inp;
    if(kind==='combobox'){const ar=e('span','tk-cbar',ARROW);el.appendChild(ar);c.ar=ar;
     ar.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();if(w.H.modal||c.o.state==='disabled')return;toggleList(c)});
     inp.addEventListener('pointerdown',ev=>{if(c.o.state==='readonly'&&!w.H.modal){ev.preventDefault();toggleList(c)}})}}
@@ -494,9 +496,10 @@ const TK=(()=>{
   enterLeave(root);w.enterLeave=enterLeave;
   const keyD=(type,k,ch,ev,fel)=>{let keysym=KEYS[k]||k;if(/^F\d+$/.test(k))keysym=k;
    send(fel,{type,keysym,char:ch,keycode:(ev&&ev.keyCode)||0,keysym_num:ch?ch.codePointAt(0):0,x:0,y:0,mods:ev?mods(ev):[]})};
-  const key=(type)=>ev=>{if(w.H.modal)return;if(ev.isComposing)return;const k=ev.key;
+  const key=(type)=>ev=>{if(w.H.modal)return;const k=ev.key;if(ev.isComposing&&k!=='Enter')return;if(k==='Enter'&&type==='KeyPress')w.enterAt=performance.now();
    const inp=isInp(ev.target)?ev.target:null;
    if(k==='Unidentified'||k==='Process'){if(inp&&type==='KeyPress')w.unk=true;return}   // телефон: літеру візьмемо з події input
+   if(type==='KeyPress')w.unk=false;
    const ch=k.length===1?k:(CHARS[k]||'');const keysym=KEYS[k]||k;
    if(!inp&&(['Up','Down','Left','Right','space','Tab','BackSpace','Prior','Next','Home','End'].includes(keysym)||(k.length===1&&!ev.ctrlKey&&!ev.metaKey)))ev.preventDefault();
    const fid=inp?+inp.dataset.wid:(w.focus||wid);const fel=inp||document.querySelector(`[data-wid="${fid}"]`)||root;
@@ -509,6 +512,9 @@ const TK=(()=>{
    if(py.w&&!w.H.modal)py.w(id,'text',JSON.stringify({text:inp.value,cur:inp.selectionStart!=null?inp.selectionStart:inp.value.length}));
    if(unk&&ch)keyD('KeyRelease',ch,ch,null,inp)});
   root.addEventListener('focusin',ev=>{if(isInp(ev.target))w.focus=+ev.target.dataset.wid});
+  root.addEventListener('submit',ev=>{ev.preventDefault();const inp=ev.target.querySelector&&ev.target.querySelector('.tk-inp');if(!inp||w.H.modal)return;
+   if(performance.now()-(w.enterAt||0)<150)return;   // Enter уже надіслано звичайною клавішею
+   keyD('KeyPress','Enter','\r',null,inp);keyD('KeyRelease','Enter','\r',null,inp)});
   root.addEventListener('focus',()=>{w.el.classList.add('foc')});root.addEventListener('blur',()=>{w.el.classList.remove('foc')})}
  function wireItemHover(c){let cur=0;const w=W[c.win];
   c.el.addEventListener('pointermove',ev=>{const it=ev.target.closest&&ev.target.closest('[data-iid]');const id=it?+it.dataset.iid:0;
