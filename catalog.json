@@ -224,6 +224,13 @@
          "file": "7/python/typy-danykh-peretvorennia-matematychni-o-trainer.html",
          "open": true,
          "new": false
+        },
+        {
+         "type": "praktykum",
+         "title": "",
+         "file": "7/python/typy-danykh-peretvorennia-matematychni-o-praktykum.html",
+         "open": true,
+         "new": true
         }
        ]
       },
