@@ -41,7 +41,7 @@ main{max-width:1240px;margin:0 auto;padding:0 18px 60px}
  border:1px solid var(--line);padding-bottom:36px;transition:min-height .2s}
 .tk-desk::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
 .tk-empty{position:absolute;inset:0 0 36px;display:grid;place-items:center;color:#c9d6f5;font-size:14px;text-align:center;padding:20px}
-.tk-task{position:absolute;left:0;right:0;bottom:0;height:34px;background:rgba(10,18,40,.72);backdrop-filter:blur(6px);display:flex;gap:6px;align-items:center;padding:0 8px;z-index:3}
+.tk-task{position:absolute;left:0;right:0;bottom:0;height:34px;background:rgba(10,18,40,.72);backdrop-filter:blur(6px);display:flex;gap:6px;align-items:center;padding:0 8px;z-index:99990}
 .tk-chip{display:inline-flex;align-items:center;gap:6px;max-width:180px;height:26px;padding:0 10px;border-radius:6px;border:0;background:rgba(255,255,255,.14);color:#fff;font:12px "Segoe UI",Inter,Arial,sans-serif}
 .tk-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tk-chip.min{background:rgba(255,255,255,.06);opacity:.8}
@@ -67,7 +67,7 @@ main{max-width:1240px;margin:0 auto;padding:0 18px 60px}
 .tkc{position:absolute;overflow:hidden}
 .tkc-s{position:absolute;left:0;top:0;overflow:visible}
 .tkc-ring{position:absolute;inset:0;border-style:solid;pointer-events:none}
-.tk-mini{position:absolute;right:6px;bottom:3px;z-index:5;height:28px;display:flex;align-items:center;gap:6px;color:#dfe7ff;font:11px Inter,Arial,sans-serif;pointer-events:none}
+.tk-mini{position:absolute;right:6px;bottom:3px;z-index:99991;height:28px;display:flex;align-items:center;gap:6px;color:#dfe7ff;font:11px Inter,Arial,sans-serif;pointer-events:none}
 .tk-mini b{display:none}
 .tk-mini-s{position:relative;width:48px;height:27px;background:#203d73;border:1px solid #7f97c9;border-radius:2px;flex:none}
 .tk-mini-s i{position:absolute;background:#ffd43b;border:1px solid #fff;border-radius:1px;opacity:.9}
@@ -78,7 +78,7 @@ main{max-width:1240px;margin:0 auto;padding:0 18px 60px}
 .tk-errbox{margin:4px 0}
 .tk-help{font:14px/1.5 Inter,Arial,sans-serif;color:#ffe9a8;background:rgba(255,212,59,.08);border-left:3px solid var(--yel);padding:6px 10px;margin:4px 0 6px;border-radius:0 8px 8px 0;white-space:normal}
 .tk-help code{color:#fff}
-.tk-modal{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.22);display:grid;place-items:center;padding:14px;animation:fade .15s ease}
+.tk-modal{position:absolute;inset:0;z-index:100000;background:rgba(0,0,0,.22);display:grid;place-items:center;padding:14px;animation:fade .15s ease}
 .tk-dlg{background:#fff;color:#000;border:1px solid #777;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.5);min-width:min(260px,92%);max-width:min(440px,96%);
  font:12px "Segoe UI",Tahoma,Arial,sans-serif}
 .tk-dlg .tkw-bar{background:#fff;padding-left:12px}
@@ -118,7 +118,7 @@ main{max-width:1240px;margin:0 auto;padding:0 18px 60px}
 .tk-combobox .tk-inp{padding:0 4px}
 .tk-cbar{flex:none;width:17px;display:grid;place-items:center;color:#333;border-left:1px solid transparent;cursor:default;touch-action:manipulation}
 .tk-cbar:hover{background:#e5f1fb;border-left-color:#0078d7}
-.tk-cbl{position:absolute;z-index:15;background:#fff;border:1px solid #646464;box-shadow:0 4px 10px rgba(0,0,0,.25);overflow-y:auto;color:#000;-webkit-overflow-scrolling:touch}
+.tk-cbl{position:absolute;z-index:100001;background:#fff;border:1px solid #646464;box-shadow:0 4px 10px rgba(0,0,0,.25);overflow-y:auto;color:#000;-webkit-overflow-scrolling:touch}
 .tk-cbi{padding:0 6px;white-space:pre;cursor:default}
 .tk-cbi:hover,.tk-cbi.sel{background:#0078d7;color:#fff}
 .tk-labelframe .tk-lfl{position:absolute;left:7px;top:0;padding:0 2px;white-space:pre;z-index:1}
@@ -360,6 +360,7 @@ const TK=(()=>{
 
  /* ---------- менеджери геометрії (вікно або рамка) ---------- */
  const byOrder=(a,b)=>a.order-b.order;
+ const MINW=150;
  function gridSizes(cont,grids){const cols=[],rows=[];const conf=cont.gconf||{cols:{},rows:{}};
   const need=(arr,i,span,v)=>{let have=0;for(let j=i;j<i+span;j++)have+=arr[j]||0;if(v>have){const add=(v-have)/span;for(let j=i;j<i+span;j++)arr[j]=(arr[j]||0)+add}};
   [...grids].sort((a,b)=>(a.geom.columnspan||1)-(b.geom.columnspan||1)).forEach(k=>{const g=k.geom;need(cols,g.column,g.columnspan||1,k.rw+2*(g.ipadx||0)+g.padx[0]+g.padx[1])});
@@ -416,6 +417,7 @@ const TK=(()=>{
   let cw,ch;
   if(w.gw!=null){cw=w.gw;ch=w.gh}else if(r.any&&w.prop!==false){cw=r.w;ch=r.h}else{cw=200;ch=200}
   cw=Math.max(w.min[0],Math.min(w.max[0],cw));ch=Math.max(w.min[1],Math.min(w.max[1],ch));
+  cw=Math.max(cw,MINW);   // Windows не дає вікну з заголовком бути вужчим (~136 px разом із рамкою)
   if(w.full){cw=Math.max(cw,w.H.desk.clientWidth-20);ch=Math.max(ch,300)}
   w.cw=cw;w.ch=ch;w.cl.style.width=cw+'px';w.cl.style.height=ch+'px';
   arrange(w,cw,ch,0,0,r);
