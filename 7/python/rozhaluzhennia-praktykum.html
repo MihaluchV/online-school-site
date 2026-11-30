@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практикум: розгалуження в Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружній шкільний тренажер, спокійний і ясний
+   IDEA: розвилка доріг — програма обирає гілку за умовою
+   COLOUR and TYPE: синій і жовтий кольори Python, Nunito + JetBrains Mono
+   LAYOUT: вкладки 1–6 угорі, прогрес, одне завдання на екран, панель кнопок унизу */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f6fb,#0f1520);--card:light-dark(#ffffff,#172131);--ink:light-dark(#152033,#e6ecf6);--muted:light-dark(#5b6880,#9aa8bf);
+--line:light-dark(#dbe3ef,#2a3850);--blue:#3776ab;--blue2:light-dark(#e7f0fa,#1d3550);--yel:#ffd43b;--yel2:light-dark(#fff6d1,#3a3418);
+--ok:light-dark(#178a52,#4ccf8c);--okbg:light-dark(#e3f6ec,#173a2a);--bad:light-dark(#c93c3c,#ff7b7b);--badbg:light-dark(#fdecec,#3d1f22);
+--code:#14203a;--codeink:#e6ecf8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+code,.mono{font-family:"JetBrains Mono",Consolas,monospace}
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 0}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;max-width:1100px;margin:auto}
+header h1{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:0;font-weight:800}
+header .sub{opacity:.85;font-size:15px}
+.progress{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.pbar{width:140px;height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--yel);transition:width .3s}
+.tabs{display:flex;gap:6px;max-width:1100px;margin:14px auto 0;overflow-x:auto}
+.tab{flex:none;border:0;border-radius:12px 12px 0 0;padding:10px 16px;min-height:44px;font:600 15px Nunito,sans-serif;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tab.on{background:var(--bg);color:var(--ink)}
+.tab .st{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}
+.tab.on .st{background:var(--line)}
+.tab .st.ok{background:#4ccf8c}.tab .st.bad{background:#ffb020}
+main{max-width:1100px;margin:auto;padding:22px max(4vw,16px) 40px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.thead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.ttype{background:var(--yel2);color:var(--ink);border-radius:20px;padding:2px 12px;font-weight:600}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:6px 0 8px}
+.story{max-width:800px}.story p{margin:.3em 0 .6em}
+pre.code{background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 16px;margin:10px 0;font:14px/1.6 "JetBrains Mono",Consolas,monospace;overflow-x:auto;white-space:pre}
+.t-s{color:#ffd479}.t-n{color:#8fd3ff}.t-m{color:#9ef0b5}.t-k{color:#ff9ecf}.t-c{color:#8190ad;font-style:italic}
+.lbl{font-weight:800;font-size:14px;color:var(--muted)}
+/* chips & zones */
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 12px;font:14px "JetBrains Mono",monospace;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;min-height:42px;box-shadow:0 2px 0 var(--line);transition:transform .12s}
+.chip:hover{border-color:var(--blue)}
+.chip.dragging{opacity:.3}
+.chip.ghost{position:fixed;z-index:99;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.25);transform:rotate(-2deg);border-color:var(--blue)}
+.chip.good{border-color:var(--ok);background:var(--okbg)}.chip.wrong{border-color:var(--bad);background:var(--badbg)}
+.zone{border:2px dashed var(--line);border-radius:14px;padding:10px;min-height:64px;transition:background .15s,border-color .15s}
+.zone.over{border-color:var(--blue);background:var(--blue2)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.zh{font-weight:800;font-size:14px;margin:0 0 8px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px}
+.basket{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:170px}
+.basket .zh{width:100%;color:var(--ink);font-size:16px}
+.basket.T{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}.basket.F{border-color:color-mix(in srgb,var(--bad) 50%,var(--line))}
+.vars{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.var{background:var(--blue2);border:2px solid var(--blue);border-radius:10px;padding:4px 12px;font:600 14px "JetBrains Mono",monospace}
+/* program for ordering */
+.prog{display:flex;flex-direction:column;gap:6px;min-height:200px}
+.prog .fixed{cursor:default;background:var(--blue2);border-color:var(--blue);box-shadow:none}
+.prog .chip{width:calc(100% - var(--ind,0)*34px);margin-left:calc(var(--ind,0)*34px)}
+.indbtn{flex:none;border:1px solid var(--line);background:var(--yel2);color:var(--ink);border-radius:8px;min-width:34px;min-height:30px;font:700 15px Nunito,sans-serif;cursor:pointer;padding:0 6px}
+.indbtn:hover{border-color:var(--blue)}
+.pool .indbtn{display:none}
+/* match */
+.match{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,140px) minmax(0,1fr);margin-top:14px}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.mi{position:relative;display:flex;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;font-size:15px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.mi.R{font:14px "JetBrains Mono",monospace}
+.mi.L{padding-right:30px}.mi.R{padding-left:30px}
+.mi.sel{border-color:var(--yel);background:var(--yel2)}
+.mi.good{border-color:var(--ok)}.mi.wrong{border-color:var(--bad)}
+.dot{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--blue);border:3px solid var(--card);box-shadow:0 0 0 2px var(--blue)}
+.mi.L .dot{right:-10px}.mi.R .dot{left:-10px}
+.match svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.match svg path.hit{pointer-events:stroke;cursor:pointer}
+/* code lines for bug hunt */
+.codebox{background:var(--code);color:var(--codeink);border-radius:12px;padding:8px 0;margin:12px 0;font:14px/1.7 "JetBrains Mono",Consolas,monospace;overflow-x:auto}
+.cl{display:flex;gap:12px;padding:3px 14px 3px 10px;cursor:pointer;border-left:5px solid transparent;min-height:34px;align-items:center}
+.cl:hover{background:rgba(255,255,255,.06)}
+.cl .no{flex:none;width:2.2ch;text-align:right;color:#8190ad}
+.cl code{white-space:pre}
+.cl.on{background:rgba(255,212,59,.16);border-left-color:var(--yel)}
+.cl.good{background:rgba(76,207,140,.16);border-left-color:#4ccf8c}
+.cl.wrong{background:rgba(255,123,123,.16);border-left-color:#ff7b7b}
+.whyrow{padding:2px 14px 8px 46px;font-family:Nunito,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.whyrow span{font-size:13px;color:#c9d3e6}
+select{font:15px Nunito,sans-serif;padding:7px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:42px;max-width:100%;cursor:pointer}
+select.good{border-color:var(--ok);background:var(--okbg)}select.wrong{border-color:var(--bad);background:var(--badbg)}
+/* tables */
+table.tt{border-collapse:collapse;width:100%;font-size:15px}
+.tt th{text-align:left;font-size:13px;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
+.tt td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tt td.mono{font-weight:600;white-space:nowrap}
+.tt tr.ok td:first-child{box-shadow:inset 4px 0 var(--ok)}.tt tr.no td:first-child{box-shadow:inset 4px 0 var(--bad)}
+.tt select{width:100%}.tt.fx{table-layout:fixed}.tt.fx th:first-child{width:84px}
+.tt .why{font-size:13px;color:var(--muted);padding-top:0}
+.out{font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+.out.err{color:var(--bad)}
+.pcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0}
+.pcard h3{margin:0 0 4px;font-size:18px}
+.pcard pre.code{margin:6px 0}
+/* editor */
+.ed{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:12px}
+.edtools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.edtools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:36px;padding:0 10px;font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+textarea{width:100%;min-height:340px;resize:vertical;background:var(--code);color:var(--codeink);border:2px solid transparent;border-radius:12px;padding:12px 14px;font:15px/1.6 "JetBrains Mono",Consolas,monospace;tab-size:4;white-space:pre;overflow-x:auto}
+textarea:focus{outline:none;border-color:var(--yel)}
+textarea.inp{min-height:64px;height:64px;font-size:14px}
+.console{background:#0b1222;color:#d8e2f5;border-radius:12px;padding:10px 14px;min-height:110px;font:14px/1.55 "JetBrains Mono",monospace;white-space:pre-wrap}
+.console .err{color:#ff8b8b}.console .iv{color:#ffd479}
+.runbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.runbar input{font:15px "JetBrains Mono",monospace;width:90px;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:42px}
+.crit{list-style:none;padding:0;margin:8px 0 0}.crit li{padding:3px 0}
+/* tools, feedback */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.sp{flex:1}
+.btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 16px;min-height:44px;font:700 15px Nunito,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.yel{background:var(--yel);border-color:var(--yel);color:#1a1a1a}
+button:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.hints{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.hint{background:var(--yel2);border-left:5px solid var(--yel);border-radius:8px;padding:8px 12px}
+.fb{margin-top:14px;border-radius:12px;padding:0}
+.fb:not(:empty){padding:12px 16px}
+.fb.ok{background:var(--okbg);border:1px solid var(--ok)}.fb.bad{background:var(--badbg);border:1px solid var(--bad)}
+.fb ul{margin:6px 0 0;padding-left:20px}.fb li{margin:4px 0}
+.fb pre.code{max-width:100%}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.tab .tl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:-8px}
+@media(max-width:1000px){.tabs{overflow:visible;gap:4px}.tab{flex:1 1 0;padding:10px 6px;justify-content:center}}
+@media(max-width:600px){.tab{gap:6px;font-size:16px}.tab .tl{display:none}}
+@media(max-width:760px){.grid2,.ed{grid-template-columns:minmax(0,1fr)}.match{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.mi{font-size:13px;padding:6px 8px}.mi.R{font-size:11.5px}.mi.L{padding-right:16px}.mi.R{padding-left:16px}.progress{margin-left:0}.whyrow{padding-left:14px}.prog .chip{width:calc(100% - var(--ind,0)*22px);margin-left:calc(var(--ind,0)*22px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1>Розгалуження в Python: перевір себе</h1><span class="sub">7 клас · 6 завдань · без оцінок — з підказками</span>
+  <div class="progress"><span>Прогрес: <b id="pn">0</b> з 6</span><div class="pbar"><i id="pfill"></i></div></div></div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main>
+  <div id="stage"></div>
+  <div class="nav"><button class="btn" id="prev">← Попереднє</button><button class="btn" id="next">Далі →</button></div>
+</main>
+<script>
+{
+/* ================= mini Python: розгалуження ================= */
+class PyErr extends Error{constructor(t,m,line){super(t+': '+m);this.t=t;this.line=line}}
+class Flt{constructor(v){this.v=v}}
+const isF=v=>v instanceof Flt;
+const isNum=v=>typeof v==='number'||typeof v==='boolean'||isF(v);
+const nv=v=>isF(v)?v.v:(typeof v==='boolean'?+v:v);
+const fmtF=x=>Number.isInteger(x)?x+'.0':String(+x.toPrecision(15));
+function str(v){if(v===true)return 'True';if(v===false)return 'False';if(v===null||v===undefined)return 'None';if(isF(v))return fmtF(v.v);if(typeof v==='object')return '<built-in function '+v.fn+'>';return String(v)}
+const repr=v=>typeof v==='string'?"'"+v+"'":str(v);
+function tname(v){if(typeof v==='string')return 'str';if(typeof v==='boolean')return 'bool';if(isF(v))return 'float';if(typeof v==='number')return 'int';if(v===null)return 'NoneType';return 'builtin_function_or_method'}
+const truthy=v=>!(v===false||v===null||v===0||v===''||(isF(v)&&v.v===0));
+const KW=['if','elif','else','and','or','not','True','False','None'];
+const BUILT=['print','input','int','float','str','abs','len'];
+function tokenize(s,line){const t=[];let i=0;
+ while(i<s.length){const c=s[i];
+  if(c===' '||c==='\t'){i++;continue}
+  if(c==='#')break;
+  if(c==='"'||c==="'"){let j=i+1;while(j<s.length&&s[j]!==c)j++;if(j>=s.length)throw new PyErr('SyntaxError','unterminated string literal (не закриті лапки)',line);t.push({k:'str',v:s.slice(i+1,j)});i=j+1;continue}
+  if('“”«»„’‘'.includes(c))throw new PyErr('SyntaxError','invalid character "'+c+'" (використовуй звичайні лапки " або \')',line);
+  if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const tx=s.slice(i,j);t.push({k:'num',v:tx.includes('.')?new Flt(parseFloat(tx)):parseInt(tx,10)});i=j;continue}
+  if(/[A-Za-z_Ѐ-ӿ]/.test(c)){let j=i;while(j<s.length&&/[A-Za-z0-9_Ѐ-ӿ]/.test(s[j]))j++;const w=s.slice(i,j);t.push({k:KW.includes(w)?'kw':'name',v:w});i=j;continue}
+  const two=s.substr(i,2);if(['==','!=','>=','<=','//','+=','-=','=>','=<'].includes(two)){if(two==='=>'||two==='=<')throw new PyErr('SyntaxError','invalid syntax (пиши '+two[1]+'=, а не '+two+')',line);t.push({k:'op',v:two});i+=2;continue}
+  if('+-*/%()<>=,:'.includes(c)){t.push({k:'op',v:c});i++;continue}
+  throw new PyErr('SyntaxError','invalid syntax (незнайомий символ "'+c+'")',line)}
+ return t}
+const tokStr=ts=>ts.map(t=>t.k==='str'?'"'+t.v+'"':str(t.v)).join(' ').replace(/\( /g,'(').replace(/ \)/g,')').replace(/ ,/g,',');
+function Parser(toks,line){let p=0;
+ const isOp=v=>toks[p]&&toks[p].k==='op'&&toks[p].v===v;
+ const isKw=v=>toks[p]&&toks[p].k==='kw'&&toks[p].v===v;
+ const fail=m=>{throw new PyErr('SyntaxError',m||'invalid syntax',line)};
+ function expr(){const a=orE();if(isKw('if')){p++;const s=p;const c=orE();const src=tokStr(toks.slice(s,p));if(!isKw('else'))fail("expected 'else' after 'if' expression");p++;const b=expr();return{t:'tern',c,a,b,src}}return a}
+ function orE(){let a=andE();while(isKw('or')){p++;a={t:'or',a,b:andE()}}return a}
+ function andE(){let a=notE();while(isKw('and')){p++;a={t:'and',a,b:notE()}}return a}
+ function notE(){if(isKw('not')){p++;return{t:'not',e:notE()}}return cmp()}
+ function cmp(){const first=add();const ops=[],rs=[];while(toks[p]&&toks[p].k==='op'&&['==','!=','<','>','<=','>='].includes(toks[p].v)){ops.push(toks[p++].v);rs.push(add())}return ops.length?{t:'cmp',first,ops,rs}:first}
+ function add(){let a=mul();while(isOp('+')||isOp('-')){const op=toks[p++].v;a={t:'bin',op,a,b:mul()}}return a}
+ function mul(){let a=un();while(isOp('*')||isOp('/')||isOp('//')||isOp('%')){const op=toks[p++].v;a={t:'bin',op,a,b:un()}}return a}
+ function un(){if(isOp('-')){p++;return{t:'neg',e:un()}}if(isOp('+')){p++;return un()}return post()}
+ function post(){let e=prim();while(isOp('(')){p++;const a=[];if(!isOp(')')){while(true){a.push(expr());if(isOp(',')){p++;if(isOp(')'))break;continue}break}}if(!isOp(')'))fail("'(' was never closed (не закрита дужка)");p++;e={t:'call',f:e,a}}return e}
+ function prim(){const k=toks[p];if(!k)fail();
+  if(k.k==='str'||k.k==='num'){p++;return{t:'lit',v:k.v}}
+  if(k.k==='kw'){if(k.v==='True'){p++;return{t:'lit',v:true}}if(k.v==='False'){p++;return{t:'lit',v:false}}if(k.v==='None'){p++;return{t:'lit',v:null}}fail()}
+  if(k.k==='name'){p++;return{t:'name',n:k.v}}
+  if(isOp('(')){p++;const e=expr();if(!isOp(')'))fail("'(' was never closed (не закрита дужка)");p++;return e}
+  fail()}
+ return{expr,end:()=>p>=toks.length}}
+function compare(op,a,b,ctx){
+ if(op==='==')return isNum(a)&&isNum(b)?nv(a)===nv(b):a===b;
+ if(op==='!=')return isNum(a)&&isNum(b)?nv(a)!==nv(b):a!==b;
+ let x,y;if(isNum(a)&&isNum(b)){x=nv(a);y=nv(b)}else if(typeof a==='string'&&typeof b==='string'){x=a;y=b}
+ else throw new PyErr('TypeError',"'"+op+"' not supported between instances of '"+tname(a)+"' and '"+tname(b)+"'",ctx.line);
+ return op==='<'?x<y:op==='>'?x>y:op==='<='?x<=y:x>=y}
+function arith(op,a,b,ctx){
+ if(op==='+'&&typeof a==='string'&&typeof b==='string')return a+b;
+ if(op==='*'&&typeof a==='string'&&typeof b==='number')return a.repeat(Math.max(0,b));
+ if(op==='*'&&typeof b==='string'&&typeof a==='number')return b.repeat(Math.max(0,a));
+ if(!isNum(a)||!isNum(b)){if(op==='+'&&typeof a==='string')throw new PyErr('TypeError','can only concatenate str (not "'+tname(b)+'") to str',ctx.line);throw new PyErr('TypeError',"unsupported operand type(s) for "+op+": '"+tname(a)+"' and '"+tname(b)+"'",ctx.line)}
+ const x=nv(a),y=nv(b),fl=isF(a)||isF(b);
+ if((op==='/'||op==='//'||op==='%')&&y===0)throw new PyErr('ZeroDivisionError','division by zero',ctx.line);
+ let r;switch(op){case '+':r=x+y;break;case '-':r=x-y;break;case '*':r=x*y;break;case '/':return new Flt(x/y);case '//':r=Math.floor(x/y);break;default:r=x-y*Math.floor(x/y)}
+ return fl?new Flt(r):r}
+function call(f,a,ctx){
+ if(!f||!f.fn)throw new PyErr('TypeError',"'"+tname(f)+"' object is not callable",ctx.line);
+ const v=a[0];
+ switch(f.fn){
+ case 'print':ctx.out.push({k:'p',s:a.map(str).join(' ')});return null;
+ case 'input':{const pr=a.length?str(v):'';if(!ctx.inputs.length)throw new PyErr('EOFError','EOF when reading a line (немає даних для input())',ctx.line);const s=String(ctx.inputs.shift());ctx.out.push({k:'in',s:pr,v:s});return s}
+ case 'int':if(!a.length)return 0;if(typeof v==='string'){if(/^\s*[-+]?\d+\s*$/.test(v))return parseInt(v,10);throw new PyErr('ValueError','invalid literal for int() with base 10: '+repr(v)+' (це не ціле число)',ctx.line)}if(isNum(v))return Math.trunc(nv(v));break;
+ case 'float':if(!a.length)return new Flt(0);if(typeof v==='string'){if(/^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(v))return new Flt(parseFloat(v));throw new PyErr('ValueError','could not convert string to float: '+repr(v),ctx.line)}if(isNum(v))return new Flt(nv(v));break;
+ case 'str':return a.length?str(v):'';
+ case 'abs':if(isNum(v))return isF(v)?new Flt(Math.abs(v.v)):Math.abs(nv(v));break;
+ case 'len':if(typeof v==='string')return v.length;break}
+ throw new PyErr('TypeError','bad argument type for '+f.fn+"(): '"+tname(v)+"'",ctx.line)}
+function ev(n,ctx){switch(n.t){
+ case 'lit':return n.v;
+ case 'name':if(n.n in ctx.env)return ctx.env[n.n];if(BUILT.includes(n.n))return{fn:n.n};throw new PyErr('NameError',"name '"+n.n+"' is not defined (Python не знає такого імені)",ctx.line);
+ case 'neg':{const v=ev(n.e,ctx);if(!isNum(v))throw new PyErr('TypeError',"bad operand type for unary -: '"+tname(v)+"'",ctx.line);return isF(v)?new Flt(-v.v):-nv(v)}
+ case 'not':return !truthy(ev(n.e,ctx));
+ case 'and':{const a=ev(n.a,ctx);return truthy(a)?ev(n.b,ctx):a}
+ case 'or':{const a=ev(n.a,ctx);return truthy(a)?a:ev(n.b,ctx)}
+ case 'tern':{const r=truthy(ev(n.c,ctx));ctx.trace.push({src:n.src,r,tern:true});return r?ev(n.a,ctx):ev(n.b,ctx)}
+ case 'cmp':{let l=ev(n.first,ctx);for(let i=0;i<n.ops.length;i++){const r=ev(n.rs[i],ctx);if(!compare(n.ops[i],l,r,ctx))return false;l=r}return true}
+ case 'bin':return arith(n.op,ev(n.a,ctx),ev(n.b,ctx),ctx);
+ case 'call':{const f=ev(n.f,ctx);return call(f,n.a.map(x=>ev(x,ctx)),ctx)}}}
+function parseProgram(src){
+ const L=[];src.replace(/\r/g,'').split('\n').forEach((raw,i)=>{const m=raw.match(/^[ \t]*/)[0];const text=raw.slice(m.length).replace(/\s+$/,'');if(!text||text[0]==='#')return;L.push({no:i+1,ind:m.replace(/\t/g,'    ').length,text})});
+ let pos=0;
+ function block(ind){const out=[];while(pos<L.length){const ln=L[pos];if(ln.ind<ind)break;if(ln.ind>ind)throw new PyErr('IndentationError','unexpected indent (зайвий відступ)',ln.no);out.push(stmt(ind))}return out}
+ function suite(ind,h,kw,no){if(h.inline)return h.inline;const nx=L[pos];if(!nx||nx.ind<=ind)throw new PyErr('IndentationError',"expected an indented block after '"+kw+"' statement on line "+no+' (бракує відступу)',nx?nx.no:no);return block(nx.ind)}
+ function header(toks,ln){let d=0,ci=-1,eq=false;
+  for(let i=1;i<toks.length;i++){const t=toks[i];if(t.k!=='op')continue;if(t.v==='(')d++;else if(t.v===')')d--;else if(d===0&&t.v===':'){ci=i;break}else if(d===0&&t.v==='=')eq=true}
+  if(eq)throw new PyErr('SyntaxError',"invalid syntax. Maybe you meant '==' instead of '='? (для порівняння потрібно ==)",ln.no);
+  if(ci<0)throw new PyErr('SyntaxError',"expected ':' (бракує двокрапки в кінці рядка)",ln.no);
+  const ct=toks.slice(1,ci);if(!ct.length)throw new PyErr('SyntaxError','invalid syntax (бракує умови)',ln.no);
+  const P=Parser(ct,ln.no);const cond=P.expr();if(!P.end())throw new PyErr('SyntaxError','invalid syntax',ln.no);
+  const rest=toks.slice(ci+1);return{cond,src:tokStr(ct),inline:rest.length?[simple(rest,ln.no)]:null}}
+ function simple(toks,no){
+  if(toks[0].k==='kw'&&['if','elif','else'].includes(toks[0].v))throw new PyErr('SyntaxError','invalid syntax',no);
+  if(toks.length>=2&&toks[0].k==='name'&&toks[1].k==='op'&&['=','+=','-='].includes(toks[1].v)){const r=toks.slice(2);if(!r.length)throw new PyErr('SyntaxError','invalid syntax',no);const P=Parser(r,no);const e=P.expr();if(!P.end())throw new PyErr('SyntaxError','invalid syntax',no);return{t:'asg',n:toks[0].v,op:toks[1].v,e,no}}
+  let d=0;for(const t of toks){if(t.k!=='op')continue;if(t.v==='(')d++;else if(t.v===')')d--;else if(d===0&&(t.v==='='||t.v===':'))throw new PyErr('SyntaxError',t.v==='='?"cannot assign to expression here. Maybe you meant '==' instead of '='?":'invalid syntax',no)}
+  const P=Parser(toks,no);const e=P.expr();if(!P.end())throw new PyErr('SyntaxError','invalid syntax',no);return{t:'expr',e,no}}
+ function stmt(ind){const ln=L[pos];const toks=tokenize(ln.text,ln.no);const f=toks[0];
+  if(!f){pos++;return{t:'expr',e:{t:'lit',v:null},no:ln.no}}
+  if(f.k==='kw'&&(f.v==='elif'||f.v==='else'))throw new PyErr('SyntaxError','invalid syntax ('+f.v+' без if перед ним або з іншим відступом)',ln.no);
+  if(f.k==='kw'&&f.v==='if'){const node={t:'if',br:[],els:null,no:ln.no};const h=header(toks,ln);pos++;node.br.push({c:h.cond,src:h.src,no:ln.no,body:suite(ind,h,'if',ln.no)});
+   while(pos<L.length&&L[pos].ind===ind){const l2=L[pos];const t2=tokenize(l2.text,l2.no);if(!t2.length||t2[0].k!=='kw')break;
+    if(t2[0].v==='elif'){const h2=header(t2,l2);pos++;node.br.push({c:h2.cond,src:h2.src,no:l2.no,body:suite(ind,h2,'elif',l2.no)});continue}
+    if(t2[0].v==='else'){if(!t2[1]||t2[1].k!=='op'||t2[1].v!==':')throw new PyErr('SyntaxError',"expected ':' (після else умову не пишуть — лише else:)",l2.no);const inl=t2.length>2?[simple(t2.slice(2),l2.no)]:null;pos++;node.elsNo=l2.no;node.els=suite(ind,{inline:inl},'else',l2.no);break}
+    break}
+   return node}
+  pos++;return simple(toks,ln.no)}
+ return block(0)}
+function exec(stmts,ctx){for(const s of stmts){ctx.line=s.no;
+ if(s.t==='asg'){const v=ev(s.e,ctx);if(s.op==='=')ctx.env[s.n]=v;else{if(!(s.n in ctx.env))throw new PyErr('NameError',"name '"+s.n+"' is not defined",s.no);ctx.env[s.n]=arith(s.op[0],ctx.env[s.n],v,ctx)}}
+ else if(s.t==='expr')ev(s.e,ctx);
+ else{let done=false;for(const b of s.br){ctx.line=b.no;const r=truthy(ev(b.c,ctx));ctx.trace.push({src:b.src,r});if(r){exec(b.body,ctx);done=true;break}}
+  if(!done&&s.els){ctx.trace.push({src:'else',r:true});exec(s.els,ctx)}}}}
+function run(src,inputs){const ctx={env:{},out:[],inputs:[...(inputs||[])],trace:[],line:0};
+ try{exec(parseProgram(src),ctx);ctx.err=null}catch(e){if(!(e instanceof PyErr))throw e;ctx.err={line:e.line||ctx.line,t:e.t,text:e.message}}
+ return ctx}
+const prints=r=>r.out.filter(o=>o.k==='p').map(o=>o.s);
+
+/* ================= помічники ================= */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function hl(src){return src.split('\n').map(line=>{let o='',last=0,m;const re=/("[^"]*"|'[^']*')|(#.*$)|(\b\d+(?:\.\d+)?\b)|(\b(?:if|elif|else|and|or|not|True|False)\b)|(\b(?:print|input|int|float|str)\b)/g;
+ while((m=re.exec(line))){o+=esc(line.slice(last,m.index));const c=m[1]?'s':m[2]?'c':m[3]?'n':m[4]?'k':'m';o+='<span class="t-'+c+'">'+esc(m[0])+'</span>';last=re.lastIndex}
+ return o+esc(line.slice(last))}).join('\n')}
+const code=s=>'<pre class="code">'+hl(s)+'</pre>';
+const icode=s=>'<code>'+esc(s)+'</code>';
+const $=id=>document.getElementById(id);
+const q=s=>'«'+s+'»';
+const fmtOut=lines=>lines.length?lines.map(q).join(', потім '):'нічого не виведе';
+function consoleHtml(r){let h=r.out.map(o=>o.k==='in'?esc(o.s)+'<span class="iv">'+esc(o.v)+'</span>':esc(o.s)).join('\n');
+ if(r.err)h+=(h?'\n':'')+'<span class="err">Помилка в рядку '+r.err.line+'\n'+esc(r.err.text)+'</span>';return h||'(програма нічого не вивела)'}
+function chip(id,c,mark,extra){return '<div class="chip '+(mark||'')+'" data-drag="'+esc(id)+'">'+(extra||'')+'<span>'+esc(c)+'</span></div>'}
+const explainNow=t=>t.tries>1||t.hintN>0;
+
+/* ================= завдання ================= */
+const T=[];
+
+/* ---------- 1. Групування True / False ---------- */
+const VARS1='age = 13\nheight = 145\nday = "нд"\nrain = False';
+T.push({title:'Атракціони парку «Кульбіт»',short:'Атракціони',type:'Групування: True чи False',
+ story:'<p>Біля кожного атракціону стоїть автомат, який перевіряє умову й вирішує, чи пропустити відвідувача. Ось дані про Максима:</p>'+code(VARS1)+'<p>Перетягни кожну умову в кошик <b>True</b> (істина) або <b>False</b> (хибність). Щоб повернути картку назад — клацни на ній.</p>',
+ cards:[{id:'c1',c:'age >= 13',why:'13 >= 13 → True: знак >= включає рівність.'},
+  {id:'c2',c:'height > 150',why:'145 > 150 → False.'},
+  {id:'c3',c:'day == "сб"',why:'У змінній day записано "нд", а не "сб" → False.'},
+  {id:'c4',c:'day != "пн"',why:'"нд" справді не дорівнює "пн" → True.'},
+  {id:'c5',c:'age >= 12 and age <= 14',why:'13 >= 12 — True і 13 <= 14 — True. Для and обидві частини істинні → True.'},
+  {id:'c6',c:'height >= 140 and age > 14',why:'145 >= 140 — True, але 13 > 14 — False. and потребує обох → False.'},
+  {id:'c7',c:'day == "сб" or day == "нд"',why:'Перша частина False, друга True. Для or досить однієї → True.'},
+  {id:'c8',c:'not rain',why:'rain = False, а not змінює значення на протилежне → True.'},
+  {id:'c9',c:'rain or height < 140',why:'rain — False і 145 < 140 — False. Жодна частина не істинна → False.'},
+  {id:'c10',c:'age % 2 == 0',why:'13 % 2 дає остачу 1, а 1 == 0 → False (13 — непарне).'}],
+ hints:['Підстав у кожну умову значення змінних: наприклад, age >= 13 перетворюється на 13 >= 13.','and — True лише коли ОБИДВІ частини True; or — коли хоча б ОДНА; not перевертає значення: not False → True.'],
+ init:()=>({place:{}}),
+ truth(c){return run(VARS1+'\n_r = '+c.c).env._r===true?'T':'F'},
+ render(){const s=this.state,mk=this.marks||{};const pool=this.cards.filter(c=>!s.place[c.id]);
+  $('tbody').innerHTML='<div class="zone pool" data-zone="pool" style="margin-top:10px">'+(pool.length?pool.map(c=>chip(c.id,c.c)).join(''):'<span class="lbl">усі картки розкладено</span>')+'</div>'+
+  '<div class="grid2">'+[['T','True (істина) ✔'],['F','False (хибність) ✘']].map(([z,t])=>'<div class="zone basket '+z+'" data-zone="'+z+'"><p class="zh">'+t+'</p>'+this.cards.filter(c=>s.place[c.id]===z).map(c=>chip(c.id,c.c,mk[c.id])).join('')+'</div>').join('')+'</div>'},
+ drop(id,zone){if(!zone)return;const s=this.state;const z=zone.dataset.zone;const cur=s.place[id]||'pool';if(z===cur||!['pool','T','F'].includes(z))return;pushHist(this);if(z==='pool')delete s.place[id];else s.place[id]=z;this.render()},
+ click(id){if(!this.state.place[id])return;pushHist(this);delete this.state.place[id];this.render()},
+ check(){const s=this.state;const mk={};const bad=[];let n=0;
+  this.cards.forEach(c=>{if(!s.place[c.id])return;if(s.place[c.id]===this.truth(c)){mk[c.id]='good';n++}else{mk[c.id]='wrong';bad.push(c)}});this.marks=mk;
+  const left=this.cards.length-Object.keys(s.place).length;
+  if(n===this.cards.length)return fb(true,'<b>Усі умови оцінено правильно!</b> Саме так автомат «думає» перед тим, як обрати гілку <code>if</code> чи <code>else</code>.');
+  let h='<b>Правильно: '+n+' з '+this.cards.length+'.</b>'+(left?' Ще не розкладено: '+left+'.':'');
+  if(bad.length)h+=explainNow(this)?'<ul>'+bad.map(c=>'<li>'+icode(c.c)+' — '+esc(c.why)+'</li>').join('')+'</ul>':'<div>Червоні картки лежать не в тому кошику. Перевір ще раз — після наступної спроби або підказки з’являться пояснення.</div>';
+  fb(false,h)}
+});
+
+/* ---------- 2. З'єднання лініями ---------- */
+T.push({title:'Перекладач умов',short:'Перекладач',type:'З’єднай лініями',
+ story:'<p>Розробники гри «Шкільний квест» описали умови словами. Допоможи «перекласти» їх мовою Python: тягни лінію від синьої точки біля фрази до потрібної умови (або клацни фразу, а потім умову). Щоб прибрати лінію — клацни на ній. Деякі умови зайві — у них є пастки!</p>',
+ L:[{id:'a',c:'Число n парне',ans:'r1',why:'Парне число ділиться на 2 без остачі: n % 2 == 0.'},
+    {id:'b',c:'Вік від 12 до 14 років включно',ans:'r2',why:'«Включно» — межі теж підходять, тому >= і <=, поєднані через and.'},
+    {id:'c',c:'Оцінка не дорівнює 12',ans:'r3',why:'«Не дорівнює» — це !=. А mark = 12 — присвоєння, не порівняння.'},
+    {id:'d',c:'Сьогодні субота або неділя',ans:'r4',why:'Досить, щоб виконалась одна з умов, — це or. День не може бути одночасно і "сб", і "нд".'},
+    {id:'e',c:'На вулиці НЕ йде дощ',ans:'r5',why:'not змінює значення змінної rain на протилежне.'},
+    {id:'f',c:'Температура щонайменше 25°',ans:'r6',why:'«Щонайменше 25» — 25 теж підходить, тому >=, а не >.'}],
+ R:[{id:'x1',c:'mark = 12'},{id:'r4',c:'day == "сб" or day == "нд"'},{id:'r6',c:'t >= 25'},{id:'x2',c:'age > 12 and age < 14'},{id:'r1',c:'n % 2 == 0'},{id:'x3',c:'day == "сб" and day == "нд"'},{id:'r5',c:'not rain'},{id:'r3',c:'mark != 12'},{id:'x4',c:'t > 25'},{id:'r2',c:'age >= 12 and age <= 14'}],
+ hints:['«Щонайменше», «включно» — це знаки >= або <=. «Більше» без «або дорівнює» — це просто >.','«або» — or; «від… до…» — дві умови через and. Одинарний знак = — це присвоєння, а не порівняння.'],
+ init:()=>({links:{}}),
+ render(){const mk=this.marks||{};
+  $('tbody').innerHTML='<div class="match" id="match"><div class="mcol">'+this.L.map(l=>'<div class="mi L '+(this.sel===l.id?'sel ':'')+(mk[l.id]||'')+'" data-side="L" data-id="'+l.id+'">'+esc(l.c)+'<span class="dot"></span></div>').join('')+
+  '</div><div></div><div class="mcol">'+this.R.map(r=>'<div class="mi R '+(this.sel===r.id?'sel':'')+'" data-side="R" data-id="'+r.id+'"><span class="dot"></span>'+esc(r.c)+'</div>').join('')+'</div><svg id="msvg"></svg></div>';
+  requestAnimationFrame(()=>this.draw())},
+ draw(tmp){const box=$('match');if(!box)return;const svg=$('msvg'),br=box.getBoundingClientRect(),s=this.state,mk=this.marks||{};
+  const pt=(id,side)=>{const el=box.querySelector('.mi[data-side="'+side+'"][data-id="'+id+'"] .dot');const r=el.getBoundingClientRect();return[r.left+r.width/2-br.left,r.top+r.height/2-br.top]};
+  const path=(a,b)=>{const mx=(a[0]+b[0])/2;return 'M'+a[0]+' '+a[1]+' C'+mx+' '+a[1]+' '+mx+' '+b[1]+' '+b[0]+' '+b[1]};
+  let h='';for(const[l,r]of Object.entries(s.links)){const d=path(pt(l,'L'),pt(r,'R'));const col=mk[l]==='good'?'var(--ok)':mk[l]==='wrong'?'var(--bad)':'var(--blue)';
+   h+='<path d="'+d+'" stroke="'+col+'" stroke-width="3.5" fill="none" stroke-linecap="round"/><path class="hit" data-l="'+l+'" d="'+d+'" stroke="transparent" stroke-width="16" fill="none"/>'}
+  if(tmp)h+='<path d="'+path(tmp[0],tmp[1])+'" stroke="var(--yel)" stroke-width="3.5" stroke-dasharray="6 5" fill="none"/>';
+  svg.innerHTML=h},
+ link(a,b){const L=a.side==='L'?a.id:b.id,R=a.side==='L'?b.id:a.id;if(this.state.links[L]===R){this.sel=null;return this.render()}pushHist(this);
+  for(const k in this.state.links)if(this.state.links[k]===R)delete this.state.links[k];this.state.links[L]=R;this.sel=null;this.render()},
+ check(){const s=this.state;const bad=[];const mk={};let n=0;
+  this.L.forEach(l=>{if(!s.links[l.id])return;if(s.links[l.id]===l.ans){mk[l.id]='good';n++}else{mk[l.id]='wrong';bad.push(l)}});
+  this.marks=mk;const miss=this.L.filter(l=>!s.links[l.id]);
+  if(n===this.L.length)return fb(true,'<b>Усі фрази «перекладено» правильно!</b> Ти розрізняєш > і >=, and і or, = і ==.');
+  let h='<b>Правильних з’єднань: '+n+' з '+this.L.length+'.</b>';if(miss.length)h+=' Ще не з’єднано: '+miss.map(l=>q(esc(l.c))).join(', ')+'.';
+  if(bad.length)h+='<ul>'+bad.map(l=>'<li>'+q(esc(l.c))+' — подумай ще. '+(explainNow(this)?esc(l.why):'')+'</li>').join('')+'</ul>';
+  fb(false,h)}
+});
+
+/* ---------- 3. Пошук і виправлення помилок ---------- */
+const BUG3=['print("Автомат «Свіжий сік»")','money = input("Вставте гроші (грн): ")','if money >= 30','    print("Ваш сік готується...")','    change = money - 30','    print("Решта:", change)','elif money = 0:','    print("Ви нічого не вставили")','else money < 30:','print("Недостатньо коштів")','    print("Додайте ще", 30 - money, "грн")','print("Дякуємо, що завітали!")'];
+const FIX3=['print("Автомат «Свіжий сік»")','money = int(input("Вставте гроші (грн): "))','if money >= 30:','    print("Ваш сік готується...")','    change = money - 30','    print("Решта:", change)','elif money == 0:','    print("Ви нічого не вставили")','else:','    print("Недостатньо коштів")','    print("Додайте ще", 30 - money, "грн")','print("Дякуємо, що завітали!")'];
+const REASONS3=[['int','Бракує int() — input() повертає текст'],['colon','Бракує двокрапки : у кінці'],['eq','Стоїть = замість =='],['else','Після else не пишуть умову'],['indent','Бракує відступу (4 пробіли)'],['print','Неправильно записано print']];
+T.push({title:'Автомат із соком зламався',short:'Сік',type:'Знайди й виправ помилки',
+ story:'<p>Програміст поспішав і написав програму для автомата з соком (сік коштує 30 грн) з <b>п’ятьма</b> помилками. Клацни на рядок, де є помилка, і вибери, що саме не так. Повторне клацання знімає позначку.</p><p class="lbl">Можеш натиснути «▶ Запустити як є» — Python покаже першу помилку, яку знайде.</p>',
+ errs:{1:'int',2:'colon',6:'eq',8:'else',9:'indent'},
+ why:{1:'input() завжди повертає рядок (текст). Порівняти текст із числом 30 не можна — потрібно money = int(input(...)).',2:'Рядок з if обов’язково закінчується двокрапкою: if money >= 30:',6:'Одинарне = — це присвоєння. Для порівняння потрібно ==: elif money == 0:',8:'else спрацьовує в усіх інших випадках, тому умову після нього не пишуть: просто else:',9:'Команда належить гілці else, тому пишеться з відступом — як і наступний рядок.'},
+ hints:['Перевір кожен рядок з if, elif і else: чи є двокрапка в кінці? чи порівняння записано через ==? чи немає умови після else?','Команди всередині гілки пишуться з відступом. І пам’ятай: input() повертає текст — щоб порівнювати з числом, потрібне int().'],
+ extra:'',
+ init:()=>({sel:{}}),
+ render(){const s=this.state,mk=this.marks||{};
+  $('tbody').innerHTML='<div class="codebox">'+BUG3.map((l,i)=>{const on=i in s.sel;
+   return '<div class="cl '+(mk[i]||(on?'on':''))+'" data-ln="'+i+'"><span class="no">'+(i+1)+'</span><code>'+hl(l)+'</code></div>'+
+   (on?'<div class="whyrow"><span>Що не так?</span><select data-ln="'+i+'" class="'+(mk['s'+i]||'')+'"><option value="">— обери —</option>'+REASONS3.map(([v,t])=>'<option value="'+v+'"'+(s.sel[i]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></div>':'')}).join('')+'</div>'+
+   '<div class="runbar"><span class="lbl">Вставлено грн:</span><input id="m3" inputmode="numeric" value="40" aria-label="Скільки гривень вставлено"><button class="btn yel" id="r3">▶ Запустити як є</button></div><div class="console" id="con3">Тут з’явиться результат запуску</div>'+
+   (this.solved?'<p class="zh" style="margin-top:14px">Виправлена програма</p>'+code(FIX3.join('\n'))+'<table class="tt"><tr><th>Вставлено</th><th>Програма виведе</th></tr>'+[0,20,30,45].map(v=>'<tr><td class="mono">'+v+'</td><td class="out">'+esc(prints(run(FIX3.join('\n'),[v])).join('\n'))+'</td></tr>').join('')+'</table>':'');
+  $('tbody').querySelectorAll('.cl').forEach(r=>r.onclick=()=>{const i=+r.dataset.ln;pushHist(this);if(i in s.sel)delete s.sel[i];else s.sel[i]='';this.render()});
+  $('tbody').querySelectorAll('select').forEach(sl=>sl.onchange=()=>{pushHist(this);s.sel[+sl.dataset.ln]=sl.value;this.render()});
+  $('r3').onclick=()=>{const r=run(BUG3.join('\n'),[$('m3').value.trim()]);$('con3').innerHTML=consoleHtml(r)}},
+ check(){const s=this.state;const mk={};const notes=[];let n=0;const E=this.errs;
+  for(const k in s.sel){const i=+k;if(!(i in E)){mk[i]='wrong';notes.push('Рядок '+(i+1)+' — тут помилки немає.');continue}
+   if(!s.sel[i]){mk[i]='on';notes.push('Рядок '+(i+1)+' — помилку знайдено, тепер вибери, що саме не так.');continue}
+   if(s.sel[i]===E[i]){mk[i]='good';mk['s'+i]='good';n++}else{mk[i]='wrong';mk['s'+i]='wrong';notes.push('Рядок '+(i+1)+' — помилка тут є, але вона інша.'+(explainNow(this)?' '+this.why[i]:''))}}
+  this.marks=mk;const found=Object.keys(s.sel).filter(k=>k in E).length;
+  if(n===5&&Object.keys(s.sel).length===5){this.solved=true;return fb(true,'<b>Усі 5 помилок знайдено й пояснено!</b> Нижче — виправлена програма та її результати для різних сум.<ul>'+Object.keys(E).map(i=>'<li>Рядок '+(+i+1)+': '+esc(this.why[i])+'</li>').join('')+'</ul>')}
+  let h='<b>Правильно знайдено й пояснено: '+n+' з 5.</b>';if(found<5)h+=' Ще не знайдено помилок: '+(5-found)+'.';
+  if(notes.length)h+='<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';fb(false,h)}
+});
+
+/* ---------- 4. Порядок рядків з відступами ---------- */
+const START4='age = int(input("Скільки тобі років? "))';
+const GOOD4='if age < 6:\n    print("Вхід безкоштовний")\nelif age < 18:\n    print("Дитячий квиток — 80 грн")\nelse:\n    print("Дорослий квиток — 120 грн")\nprint("Приємного перегляду!")';
+T.push({title:'Каса кінотеатру',short:'Кінотеатр',type:'Порядок рядків і відступи',
+ story:'<p>Каса кінотеатру «Зірка» визначає ціну квитка за віком: дітям <b>до 6 років</b> — безкоштовно, <b>до 18 років</b> — дитячий квиток (80 грн), усім іншим — дорослий (120 грн). Після цього каса завжди бажає приємного перегляду.</p><p>Перетягни рядки в програму в правильному порядку. Кнопкою <b>⇥</b> додай рядку відступ (⇤ — прибрати). Є зайві рядки! Таблиця під програмою одразу показує, як каса обслуговує відвідувачів.</p>',
+ lines:[{id:'C',c:'if age < 18:'},{id:'E',c:'print("Вхід безкоштовний")'},{id:'G',c:'else:'},{id:'B',c:'elif age < 18:'},{id:'I',c:'print("Приємного перегляду!")'},{id:'J',c:'else age >= 18:'},{id:'F',c:'print("Дитячий квиток — 80 грн")'},{id:'A',c:'if age < 6:'},{id:'H',c:'print("Дорослий квиток — 120 грн")'},{id:'D',c:'elif age < 6:'}],
+ ages:[4,6,12,17,18,40],
+ hints:['Рядки з print, які належать гілці, зсунь вправо кнопкою ⇥. Останній print — без відступу: він виконується для всіх.','Умови перевіряються згори донизу, і спрацьовує лише ПЕРША істинна. Якщо першою перевірити age < 18, то 4-річна дитина отримає дитячий квиток. Тому починай з найменшого віку.','else пишеться без умови — він ловить «усі інші» випадки.'],
+ init:()=>({prog:[]}),
+ src(){return START4+'\n'+this.state.prog.map(p=>'    '.repeat(p.ind)+this.lines.find(l=>l.id===p.id).c).join('\n')},
+ results(){const src=this.src();return this.ages.map(a=>{const r=run(src,[a]);const e=prints(run(START4+'\n'+GOOD4,[a]));return{a,r,got:prints(r),exp:e,ok:!r.err&&JSON.stringify(prints(r))===JSON.stringify(e)}})},
+ render(){const s=this.state,mk=this.marks||{};const pool=this.lines.filter(l=>!s.prog.some(p=>p.id===l.id));const res=this.results();const err=res[0].r.err;
+  $('tbody').innerHTML='<div class="grid2">'+
+  '<div><p class="zh">Рядки коду</p><div class="zone pool" data-zone="pool">'+(pool.length?pool.map(l=>chip(l.id,l.c)).join(''):'<span class="lbl">усі рядки в програмі</span>')+'</div></div>'+
+  '<div><p class="zh">Програма</p><div class="zone prog" data-zone="prog"><div class="chip fixed"><span>'+esc(START4)+'</span></div>'+
+   s.prog.map(p=>chip(p.id,this.lines.find(l=>l.id===p.id).c,mk[p.id],'<button class="indbtn" data-ind="'+p.id+'" title="'+(p.ind?'Прибрати відступ':'Додати відступ')+'" aria-label="'+(p.ind?'Прибрати відступ':'Додати відступ')+'">'+(p.ind?'⇤':'⇥')+'</button>').replace('class="chip','style="--ind:'+p.ind+'" class="chip')).join('')+'</div></div></div>'+
+  '<p class="zh" style="margin-top:16px">Перевірка на відвідувачах</p>'+
+  (s.prog.length&&err?'<div class="out err">⚠ Рядок '+err.line+' програми: '+esc(err.text)+'</div>':'')+
+  '<table class="tt"><tr><th>Вік</th><th>Каса виведе</th><th>Має бути</th></tr>'+res.map(x=>'<tr class="'+(this.marks?(x.ok?'ok':'no'):'')+'"><td class="mono">'+x.a+'</td><td class="out">'+(s.prog.length?(x.r.err&&!x.got.length?'—':esc(x.got.join('\n'))):'')+'</td><td class="out">'+esc(x.exp.join('\n'))+'</td></tr>').join('')+'</table>';
+  $('tbody').querySelectorAll('.indbtn').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=s.prog.find(x=>x.id===b.dataset.ind);pushHist(this);p.ind=p.ind?0:1;this.render()})},
+ drop(id,zone,e){const s=this.state;if(!zone)return;const was=s.prog.find(p=>p.id===id);
+  if(zone.dataset.zone==='pool'){if(!was)return;pushHist(this);s.prog=s.prog.filter(p=>p.id!==id);return this.render()}
+  if(zone.dataset.zone==='prog'){const items=[...zone.querySelectorAll('.chip[data-drag]')].filter(c=>c.dataset.drag!==id);let pos=items.length;
+   for(let i=0;i<items.length;i++){const r=items[i].getBoundingClientRect();if(e.clientY<r.top+r.height/2){pos=i;break}}
+   const arr=items.map(c=>s.prog.find(p=>p.id===c.dataset.drag));arr.splice(pos,0,was||{id,ind:0});
+   if(arr.map(p=>p.id).join()===s.prog.map(p=>p.id).join())return;pushHist(this);s.prog=arr.map(p=>({...p}));this.render()}},
+ click(id){const s=this.state;pushHist(this);if(s.prog.some(p=>p.id===id))s.prog=s.prog.filter(p=>p.id!==id);else s.prog.push({id,ind:0});this.render()},
+ check(){const s=this.state;if(!s.prog.length)return fb(false,'Програма поки порожня — перетягни в неї рядки коду.');
+  const res=this.results();const err=res[0].r.err;const mk={};this.marks=mk;
+  if(res.every(x=>x.ok)){s.prog.forEach(p=>mk[p.id]='good');return fb(true,'<b>Каса працює бездоганно!</b> Зверни увагу: 6-річний отримує дитячий квиток, бо 6 < 6 — False, а 18-річний — дорослий, бо 18 < 18 — False.')}
+  let h='';if(err){h='<b>Python повідомляє про помилку:</b> '+esc(err.text)+'.<ul><li>Чи має кожен рядок з if / elif / else двокрапку й правильний вигляд?</li><li>Чи є відступ у рядків всередині гілок?</li><li>Чи не стоїть elif або else на початку, без if перед ними?</li></ul>'}
+  else{const bad=res.filter(x=>!x.ok);h='<b>Каса помиляється для відвідувачів віком: '+bad.map(x=>x.a).join(', ')+'.</b><ul>'+bad.slice(0,3).map(x=>'<li>Вік '+x.a+': каса виводить '+fmtOut(x.got)+', а має '+fmtOut(x.exp)+'.</li>').join('')+'</ul>'+(explainNow(this)?'Подумай про порядок умов: спрацьовує лише перша істинна. А print без відступу виконується завжди, незалежно від умов.':'')}
+  fb(false,h)}
+});
+
+/* ---------- 5. Таблиця з випадаючими списками ---------- */
+T.push({title:'Що покаже екран?',short:'Що покаже?',type:'Передбач результат',
+ story:'<p>Три маленькі програми з телефону, гри та фітнес-браслета. Для кожного введеного значення вибери зі списку, що виведе програма (рядок із запитанням <code>input</code> не враховуємо).</p>',
+ progs:[{id:'p1',title:'🔋 Заряд телефону',v:'charge',src:'charge = int(input("Заряд батареї, %: "))\nif charge <= 5:\n    print("Телефон вимикається!")\nelif charge <= 20:\n    print("Увімкни режим економії")\nelif charge < 100:\n    print("Можна працювати")\nelse:\n    print("Батарея повністю заряджена")',
+   rows:[3,5,20,21,99,100],opts:[['Телефон вимикається!'],['Увімкни режим економії'],['Можна працювати'],['Батарея повністю заряджена'],[]]},
+  {id:'p2',title:'🎮 Обмеження гри «12+»',v:'age',src:'age = int(input("Твій вік: "))\naccess = "Можна" if age >= 12 else "Ще рано"\nprint("Гра 12+:", access)',
+   rows:[11,12],opts:[['Гра 12+: Можна'],['Гра 12+: Ще рано'],['Гра 12+: access']]},
+  {id:'p3',title:'⌚ Крокомір',v:'steps',src:'steps = int(input("Кроків сьогодні: "))\nif steps >= 10000:\n    print("Ціль досягнуто!")\nprint("До завтра!")',
+   rows:[9999,10000],opts:[['До завтра!'],['Ціль досягнуто!'],['Ціль досягнуто!','До завтра!'],[]]}],
+ hints:['У ланцюжку if – elif – else виконується лише ПЕРША гілка, умова якої True. Решту Python пропускає.','Зверни увагу на межі: 5 <= 5 — True, 20 <= 20 — True, а 100 < 100 — False.','Запис A if умова else B: якщо умова True — береться A, інакше B. А print без відступу після if виконується завжди.'],
+ init:()=>({sel:{}}),
+ render(){const s=this.state,mk=this.marks||{};
+  $('tbody').innerHTML=this.progs.map(p=>'<div class="pcard"><h3>'+p.title+'</h3><div class="grid2" style="margin-top:4px"><div>'+code(p.src)+'</div><div><table class="tt fx"><tr><th>Введено</th><th>Що виведе програма?</th></tr>'+
+   p.rows.map((v,k)=>{const id=p.id+'_'+k;const m=mk[id];return '<tr class="'+(m?(m.ok?'ok':'no'):'')+'"><td class="mono">'+v+'</td><td><select data-r="'+id+'" class="'+(m?(m.ok?'good':'wrong'):'')+'" aria-label="Результат для '+v+'"><option value="">— обери —</option>'+p.opts.map((o,j)=>'<option value="'+j+'"'+(s.sel[id]===String(j)?' selected':'')+'>'+esc(o.length?o.join(' ⏎ '):'Нічого не виведе')+'</option>').join('')+'</select></td></tr>'+
+    (m&&m.why?'<tr><td></td><td class="why">'+m.why+'</td></tr>':'')}).join('')+'</table></div></div></div>').join('');
+  $('tbody').querySelectorAll('select').forEach(sl=>sl.onchange=()=>{pushHist(this);if(sl.value==='')delete s.sel[sl.dataset.r];else s.sel[sl.dataset.r]=sl.value;this.render()})},
+ why(p,v){const r=run(p.src,[v]);const tr=r.trace.map(t=>t.src==='else'?'усі умови False → else':icode(t.src)+' → '+(t.r?'True':'False')).join(' · ');return esc(p.v+' = '+v)+': '+tr+' ⇒ '+esc(fmtOut(prints(r)))},
+ check(){const s=this.state;const mk={};let n=0,total=0,left=0;
+  this.progs.forEach(p=>p.rows.forEach((v,k)=>{total++;const id=p.id+'_'+k;if(s.sel[id]===undefined){left++;return}
+   const exp=JSON.stringify(prints(run(p.src,[v])));const ok=JSON.stringify(p.opts[+s.sel[id]])===exp;if(ok)n++;mk[id]={ok,why:!ok&&explainNow(this)?this.why(p,v):''}}));
+  this.marks=mk;
+  if(n===total)return fb(true,'<b>Усі '+total+' результатів передбачено правильно!</b> Ти розумієш, що в ланцюжку elif спрацьовує лише перша істинна умова, як працює однорядковий if-else і що print без відступу виконується завжди.');
+  fb(false,'<b>Правильно: '+n+' з '+total+'.</b>'+(left?' Без відповіді: '+left+'.':'')+(explainNow(this)?' Під неправильними рядками — розбір, які умови перевірив Python.':' Після наступної спроби або підказки під помилками з’явиться розбір.'))}
+});
+
+/* ---------- 6. Написання коду ---------- */
+const START6='temp = int(input("Температура повітря: "))\nrain = input("Чи йде дощ (так/ні)? ")\n\n# 1) Порада щодо одягу (if – elif – else):\n#    нижче 0       → "Пуховик і шапка"\n#    від 0 до 14   → "Куртка"\n#    від 15 до 24  → "Светр"\n#    25 і вище     → "Футболка"\n\n\n# 2) Якщо йде дощ → "Візьми парасольку!"\n\n';
+const TESTS6=[[-5,'ні'],[0,'так'],[14,'ні'],[15,'ні'],[24,'так'],[25,'ні'],[31,'так']];
+const exp6=(t,r)=>[t<0?'Пуховик і шапка':t<15?'Куртка':t<25?'Светр':'Футболка'].concat(r==='так'?['Візьми парасольку!']:[]);
+const norm=s=>s.toLowerCase().replace(/[^0-9a-zа-яіїєґ]/g,'');
+T.push({title:'Розумний гардероб',short:'Гардероб',type:'Напиши код',
+ story:'<p>Ти створюєш застосунок, який зранку радить, що вдягнути. Програма вже питає температуру і чи йде дощ. Допиши під коментарями розгалуження. Тексти виводь точно так, як у коментарях.</p><p class="lbl">Внизу вкажи, що «вводить» користувач (кожне значення — з нового рядка), і натисни «▶ Запустити». «Перевірити» запустить програму на 7 різних прогнозах погоди.</p>',
+ hints:['Почни з найнижчих температур: if temp < 0: … elif temp < 15: … elif temp < 25: … else: …','Не забувай двокрапку після кожної умови й 4 пробіли перед print усередині гілки (кнопка «⇥» над редактором).','Дощ перевіряй ОКРЕМИМ if (не elif!) — він не залежить від температури: if rain == "так":'],
+ extra:'<button class="btn yel" id="bRun">▶ Запустити</button>',
+ init:()=>({code:START6,inp:'12\nтак'}),
+ render(){$('tbody').innerHTML='<div class="ed"><div><div class="edtools"><button data-ins="    " title="Відступ">⇥ відступ</button><button data-ins=":">:</button><button data-ins=" == ">==</button><button data-ins="&quot;&quot;">" "</button><button data-ins="elif ">elif</button><button data-ins="else:">else:</button></div><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Редактор коду">'+esc(this.state.code)+'</textarea></div>'+
+  '<div><p class="zh">Що вводить користувач</p><textarea class="inp" id="inp" spellcheck="false" aria-label="Дані для input">'+esc(this.state.inp)+'</textarea><p class="zh" style="margin-top:10px">Консоль</p><div class="console" id="con">Натисни «▶ Запустити»</div></div></div>';
+  const ta=$('ta'),inp=$('inp');
+  const rec=()=>{if(!this._typing){this.hist.push(JSON.stringify(this.state));this._typing=true;setTimeout(()=>this._typing=false,900)}};
+  ta.addEventListener('input',()=>{rec();this.state.code=ta.value});
+  inp.addEventListener('input',()=>{this.state.inp=inp.value});
+  const ins=txt=>{ta.focus();ta.setRangeText(txt,ta.selectionStart,ta.selectionEnd,'end');if(txt==='""'){ta.selectionStart=ta.selectionEnd=ta.selectionEnd-1}ta.dispatchEvent(new Event('input'))};
+  $('tbody').querySelectorAll('.edtools button').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>ins(b.dataset.ins)});
+  ta.addEventListener('keydown',e=>{
+   if(e.key==='Tab'){e.preventDefault();ins('    ')}
+   else if(e.key==='Enter'){const p=ta.selectionStart;const before=ta.value.slice(0,p);const line=before.slice(before.lastIndexOf('\n')+1);let ind=line.match(/^ */)[0];if(/:\s*(#.*)?$/.test(line))ind+='    ';e.preventDefault();ins('\n'+ind)}});
+  if(this.lastRun)$('con').innerHTML=consoleHtml(this.lastRun);
+  $('bRun').onclick=()=>{this.lastRun=run(this.state.code,this.state.inp.split('\n').map(x=>x.trim()).filter(x=>x!==''));$('con').innerHTML=consoleHtml(this.lastRun)}},
+ check(){const src=this.state.code;const clean=src.split('\n').map(l=>l.replace(/#.*$/,'')).join('\n');
+  const res=TESTS6.map(([t,r])=>{const x=run(src,[t,r]);const got=prints(x);const exp=exp6(t,r);return{t,r,x,got,exp,ok:!x.err&&got.length===exp.length&&got.every((g,i)=>norm(g)===norm(exp[i]))}});
+  const err=res.find(x=>x.x.err);const nOk=res.filter(x=>x.ok).length;
+  const c=[[!err,'Програма виконується без помилок'+(err?' (рядок '+err.x.err.line+': '+err.x.err.text+')':'')],
+   [/\belif\b/.test(clean),'Використано elif'],[/^\s*else\s*:/m.test(clean),'Використано else'],[nOk===res.length,'Правильні поради для всіх прогнозів: '+nOk+' з '+res.length]];
+  const ok=c.every(x=>x[0]);
+  let h=(ok?'<b>Чудово! Розумний гардероб готовий до роботи.</b>':'<b>Перевір пункти, позначені ✗:</b>')+'<ul class="crit">'+c.map(x=>'<li>'+(x[0]?'✔':'✗')+' '+esc(x[1])+'</li>').join('')+'</ul>';
+  const bad=res.filter(x=>!x.ok&&!x.x.err);
+  if(!ok&&bad.length)h+='<table class="tt" style="margin-top:8px"><tr><th>temp, rain</th><th>Твоя програма</th><th>Має бути</th></tr>'+bad.slice(0,4).map(x=>'<tr class="no"><td class="mono">'+x.t+', '+x.r+'</td><td class="out">'+esc(x.got.join('\n')||'(нічого)')+'</td><td class="out">'+esc(x.exp.join('\n'))+'</td></tr>').join('')+'</table>';
+  fb(ok,h)}
+});
+
+/* ================= загальна логіка ================= */
+let cur=0;const STATUS=[];
+T.forEach(t=>{t.state=t.init();t.hist=[];t.hintN=0;t.tries=0;t.fbHtml=''});
+function pushHist(t){t.hist.push(JSON.stringify(t.state));t.marks=null;t.fbHtml='';t.fbOk=null;if(t===T[cur]&&$('fb')){$('fb').className='fb';$('fb').innerHTML=''}}
+function fb(ok,html){const t=T[cur];t.fbHtml=html;t.fbOk=ok;if(ok||STATUS[cur]!=='ok')STATUS[cur]=ok?'ok':'bad';t.render();paintFb();tabs()}
+function paintFb(){const t=T[cur];const f=$('fb');f.className='fb'+(t.fbHtml?(t.fbOk?' ok':' bad'):'');f.innerHTML=t.fbHtml||''}
+function paintHints(){const t=T[cur];$('hints').innerHTML=t.hints.slice(0,t.hintN).map((h,i)=>'<div class="hint"><b>Підказка '+(i+1)+'.</b> '+esc(h)+'</div>').join('');
+ const b=$('bHint');b.disabled=t.hintN>=t.hints.length;b.textContent=t.hintN>=t.hints.length?'💡 Підказок більше немає':'💡 Підказка '+(t.hintN+1)+' з '+t.hints.length}
+function tabs(){$('tabs').innerHTML=T.map((t,i)=>'<button class="tab'+(i===cur?' on':'')+'" data-i="'+i+'" title="'+(i+1)+'. '+esc(t.short)+'" aria-label="Завдання '+(i+1)+': '+esc(t.short)+'"><span class="st '+(STATUS[i]||'')+'"></span><span class="tn">'+(i+1)+'</span><span class="tl">. '+esc(t.short)+'</span></button>').join('');
+ $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+ const n=STATUS.filter(x=>x==='ok').length;$('pn').textContent=n;$('pfill').style.width=(n/T.length*100)+'%'}
+function show(i){cur=i;const t=T[i];
+ $('stage').innerHTML='<section class="task"><div class="thead"><span>Завдання '+(i+1)+' з '+T.length+'</span><span class="ttype">'+t.type+'</span></div><h2>'+t.title+'</h2><div class="story">'+t.story+'</div><div id="tbody"></div><div class="hints" id="hints"></div><div class="fb" id="fb"></div>'+
+ '<div class="tools"><button class="btn" id="bHint">💡 Підказка</button><button class="btn" id="bUndo">↶ Скасувати</button><button class="btn" id="bReset">⟲ Почати заново</button><span class="sp"></span>'+(t.extra||'')+'<button class="btn primary" id="bCheck">Перевірити</button><button class="btn" id="bNext">Далі →</button></div></section>';
+ t.render();paintHints();paintFb();tabs();
+ $('bHint').onclick=()=>{t.hintN++;paintHints();if(t.fbHtml)t.check()};
+ $('bUndo').onclick=()=>{if(!t.hist.length)return;t.state=JSON.parse(t.hist.pop());t.marks=null;t.fbHtml='';t.lastRun=null;t.render();paintFb()};
+ $('bReset').onclick=()=>{t.hist.push(JSON.stringify(t.state));t.state=t.init();t.marks=null;t.fbHtml='';t.lastRun=null;t.sel=null;t.solved=false;t.render();paintFb()};
+ $('bCheck').onclick=()=>{t.tries++;t.check()};
+ $('bNext').onclick=()=>show((i+1)%T.length);
+ $('prev').disabled=i===0;$('next').disabled=i===T.length-1;
+ try{history.replaceState(null,'','#task-'+(i+1))}catch(e){}
+ window.scrollTo({top:0})}
+$('prev').onclick=()=>cur>0&&show(cur-1);$('next').onclick=()=>cur<T.length-1&&show(cur+1);
+
+/* ---- перетягування блоків і ліній ---- */
+let drag=null;
+function overZone(x,y){document.querySelectorAll('.zone.over').forEach(z=>z.classList.remove('over'));const z=document.elementFromPoint(x,y)?.closest('.zone');if(z)z.classList.add('over')}
+function autoScroll(){if(!drag||!drag.ghost)return;const y=drag.ly,H=window.innerHeight,edge=70;let dy=0;if(y<edge)dy=-Math.ceil((edge-y)/5);else if(y>H-edge)dy=Math.ceil((y-(H-edge))/5);if(dy){window.scrollBy(0,dy);overZone(drag.lx,drag.ly)}}
+function stopDrag(d){if(d&&d.timer)clearInterval(d.timer)}
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button,select,textarea,input'))return;
+ const mi=e.target.closest('.mi');
+ if(mi&&T[cur].L){e.preventDefault();const box=$('match').getBoundingClientRect();const d=mi.querySelector('.dot').getBoundingClientRect();
+  drag={line:true,side:mi.dataset.side,id:mi.dataset.id,sx:e.clientX,sy:e.clientY,moved:false,from:[d.left+d.width/2-box.left,d.top+d.height/2-box.top]};return}
+ const hit=e.target.closest('path.hit');if(hit){const t=T[cur];pushHist(t);delete t.state.links[hit.dataset.l];t.render();return}
+ const c=e.target.closest('.chip[data-drag]');if(!c)return;e.preventDefault();
+ const r=c.getBoundingClientRect();drag={chip:c,id:c.dataset.drag,dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,moved:false}});
+document.addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>5){drag.moved=true;
+  if(!drag.line){const g=drag.chip.cloneNode(true);g.classList.add('ghost');g.style.width=drag.chip.offsetWidth+'px';g.style.margin='0';document.body.appendChild(g);drag.ghost=g;drag.chip.classList.add('dragging')}}
+ if(!drag.moved)return;
+ if(drag.line){const box=$('match').getBoundingClientRect();const p=[e.clientX-box.left,e.clientY-box.top];T[cur].draw(drag.side==='L'?[drag.from,p]:[p,drag.from]);return}
+ drag.lx=e.clientX;drag.ly=e.clientY;if(!drag.timer)drag.timer=setInterval(autoScroll,30);
+ drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+ document.querySelectorAll('.zone.over').forEach(z=>z.classList.remove('over'));
+ const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone');if(z)z.classList.add('over')});
+document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;stopDrag(d);const t=T[cur];
+ if(d.line){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.mi');
+  if(d.moved){if(el&&el.dataset.side!==d.side)t.link(d,{side:el.dataset.side,id:el.dataset.id});else t.draw();return}
+  if(t.sel&&t.selSide!==d.side){t.link({side:t.selSide,id:t.sel},d);return}
+  t.sel=t.sel===d.id?null:d.id;t.selSide=d.side;t.render();return}
+ document.querySelectorAll('.zone.over').forEach(z=>z.classList.remove('over'));
+ if(d.ghost)d.ghost.remove();d.chip.classList.remove('dragging');
+ if(!d.moved){t.click&&t.click(d.id);return}
+ const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone');
+ t.drop(d.id,z,e)});
+document.addEventListener('pointercancel',()=>{stopDrag(drag);if(drag&&drag.ghost)drag.ghost.remove();drag=null;T[cur].render&&T[cur].render()});
+new ResizeObserver(()=>{if(T[cur].draw)T[cur].draw()}).observe(document.body);
+
+const h=/^#task-(\d)$/.exec(location.hash);show(h&&+h[1]>=1&&+h[1]<=6?+h[1]-1:0);
+}
+</script>
+</body>
+</html>
