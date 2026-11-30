@@ -251,6 +251,13 @@
          "file": "7/python/rozhaluzhennia-trainer.html",
          "open": true,
          "new": false
+        },
+        {
+         "type": "praktykum",
+         "title": "",
+         "file": "7/python/rozhaluzhennia-praktykum.html",
+         "open": true,
+         "new": true
         }
        ]
       },
