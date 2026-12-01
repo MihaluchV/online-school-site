@@ -461,13 +461,26 @@
        ]
       },
       {
-       "title": "Кнопка",
+       "title": "Кнопка \"Button",
        "desc": "Віджет \"Button\", створення, параметри, дії з кнопкою",
        "materials": [
         {
          "type": "lesson",
          "title": "Інтерактивний урок",
          "file": "8/python/urok-2.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
+       "title": "Текстовий напис \"Label\"",
+       "desc": "Створюємо написи, змінюємо їхній текст, кольори й шрифт, виводимо в них результати й пов’язуємо з ними обробники подій",
+       "materials": [
+        {
+         "type": "theory",
+         "title": "",
+         "file": "8/python/urok-3.html",
          "open": true,
          "new": true
         }
