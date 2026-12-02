@@ -1527,16 +1527,17 @@ const LESSONS=[
  {part:1,n:1,t:'Етапи розв’язування задач з використанням алгоритмів і проєктів',d:'Математична модель, алгоритм, проєкт, тестування, налагодження, комп’ютерний експеримент',ready:true},
  {part:1,n:2,t:'Кнопка Button',d:'Створення кнопки, її властивості, події та обробники подій',ready:true},
  {part:1,n:3,t:'Напис Label',d:'Створення напису, властивості, події та обробники подій',ready:true},
- {part:1,n:4,t:'Поле Entry',d:'Створення поля, властивості, події, введення й очищення тексту',ready:false},
- {part:1,n:5,t:'Введення даних і виведення результатів',d:'Проєкти з полями, написами й кнопками: обчислення за формулами',ready:false},
- {part:1,n:'ПР4',label:'Практична робота № 4',t:'Проєкти з полями, написами і кнопками',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-4.html'},
- {part:2,n:6,t:'Логічні величини, вирази й операції',d:'True і False, заперечення, кон’юнкція, диз’юнкція, таблиці істинності',ready:false},
- {part:2,n:7,t:'Логічні вирази в розгалуженнях',d:'Віконні проєкти з розгалуженнями та складеними умовами',ready:false},
- {part:2,n:8,t:'Прапорці Checkbutton',d:'Прапорці у віконних проєктах з розгалуженнями',ready:false},
+ {part:1,n:4,t:'Поле Entry',d:'Створення поля, властивості, події, введення й очищення тексту',ready:true},
+ {part:1,n:5,t:'Введення даних і виведення результатів',d:'Проєкти з полями, написами й кнопками: обчислення за формулами',ready:true},
+ {part:1,n:'ПР1',label:'Практична робота № 1',t:'Проєкти з полями, написами і кнопками',d:'Завдання на оцінку з надсиланням результату вчителю',ready:true,href:'praktychna.html'},
+ {part:2,n:6,t:'Логічні величини, вирази й операції',d:'True і False, заперечення, кон’юнкція, диз’юнкція, таблиці істинності',ready:true},
+ {part:2,n:7,t:'Логічні вирази в розгалуженнях',d:'Віконні проєкти з розгалуженнями та складеними умовами',ready:true},
+ {part:2,n:8,t:'Прапорці Checkbutton',d:'Прапорці у віконних проєктах з розгалуженнями',ready:true},
  {part:2,n:9,t:'Перемикачі Radiobutton',d:'Перемикачі у віконних проєктах з розгалуженнями',ready:false},
+ {part:2,n:'ПР2',label:'Практична робота № 2',t:'Проєкти з розгалуженнями',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-2.html'},
  {part:2,n:10,t:'Цикл з лічильником for',d:'Команда for і функція range у віконних проєктах',ready:false},
  {part:2,n:11,t:'Цикл з передумовою while',d:'Команда while, умова продовження, нескінченні цикли',ready:false},
- {part:2,n:'ПР5',label:'Практична робота № 5',t:'Віконні проєкти із циклами',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-5.html'},
+ {part:2,n:'ПР3',label:'Практична робота № 3',t:'Проєкти із циклами',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-3.html'},
  {part:2,n:'КР',label:'Контрольна робота',t:'Підсумкова контрольна робота',d:'Завдання за весь розділ, 45 хвилин',ready:false,href:'kontrolna.html'},
  {part:2,n:12,extra:true,t:'Випадаючий список Combobox',d:'Для допитливих: ttk.Combobox у віконних проєктах',ready:false}
 ];
@@ -1901,6 +1902,8 @@ function errHelp(r){const l=r.line?` (рядок ${r.line})`:'';const e=r.err||'
  if(/not supported between instances of '(str)' and '(int|float)'|not supported between instances of '(int|float)' and '(str)'/.test(e))return `<b>TypeError</b>${l} — порівнюються текст і число. Перетвори текст із поля на число: <code>float(entry.get())</code> або <code>int(entry.get())</code>.`;
  if(/'___'|\b___\b/.test(e))return `<b>Пропуск не заповнено</b>${l}: у коді залишилося <code>___</code>. Заміни кожен пропуск потрібним записом.`;
  if(/unknown option "-(title|geometry)"/.test(e)){const m=e.match(/-(title|geometry)"/)[1];return `<b>Невідома властивість</b>${l}: «${m}». У вікна ${m==='title'?'заголовок':'розмір'} задають не квадратними дужками, а <b>методом</b>: <code>${m==='title'?"root.title('Новий заголовок')":"root.geometry('500x400')"}</code>.`}
+ if(/insert\(\) missing 1 required positional argument/.test(e))return `<b>TypeError</b>${l} — методу <code>insert</code> бракує позиції. Пиши: <code>ent.insert(0, 'текст')</code> — спочатку позиція, потім текст.`;
+ if(/delete\(\) missing 1 required positional argument/.test(e))return `<b>TypeError</b>${l} — методу <code>delete</code> потрібна позиція. Очистити поле: <code>ent.delete(0, END)</code>.`;
  if(/unknown option "-command"/.test(e))return `<b>Невідома властивість</b>${l}: «command». Властивість <code>command</code> є лише в кнопки. Напис (Label) — не кнопка: щоб він реагував на клацання, пов’яжи обробник методом <code>bind</code>, наприклад <code>lb.bind('&lt;1&gt;', change)</code>, а в заголовку обробника додай параметр: <code>def change(event):</code>`;
  if(/unknown option "-([^"]*)"/.test(e))return `<b>Невідома властивість</b>${l}: «${g1(/"-([^"]*)"/)}». Перевір назву: <code>text</code>, <code>bg</code>, <code>fg</code>, <code>font</code>, <code>width</code>, <code>height</code>, <code>state</code>, <code>command</code>… У поля (Entry) властивості <code>text</code> немає — текст у поле записують методом <code>insert</code>.`;
  if(/unknown color name "([^"]*)"/.test(e))return `<b>Невідома назва кольору</b>${l}: «${esc(e.match(/"([^"]*)"/)[1])}». Перевір написання англійської назви (наприклад, <code>"lightblue"</code>) або запиши колір кодом <code>"#RRGGBB"</code>.`;
