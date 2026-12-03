@@ -1653,9 +1653,10 @@ const LESSONS=[
  {part:2,n:'ПР2',label:'Практична робота № 2',t:'Проєкти з розгалуженнями',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-2.html'},
  {part:2,n:10,t:'Цикл з лічильником for',d:'Команда for і функція range у віконних проєктах',ready:false},
  {part:2,n:11,t:'Цикл з передумовою while',d:'Команда while, умова продовження, нескінченні цикли',ready:false},
+ {part:2,n:12,t:'Складання віконних проєктів з циклами',d:'Від умови до проєкту: модель, інтерфейс, обробники з for і while, тестування',ready:false},
  {part:2,n:'ПР3',label:'Практична робота № 3',t:'Проєкти із циклами',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-3.html'},
  {part:2,n:'КР',label:'Контрольна робота',t:'Підсумкова контрольна робота',d:'Завдання за весь розділ, 45 хвилин',ready:false,href:'kontrolna.html'},
- {part:2,n:12,extra:true,t:'Випадаючий список Combobox',d:'Для допитливих: ttk.Combobox у віконних проєктах',ready:false}
+ {part:2,n:13,extra:true,t:'Випадаючий список Combobox',d:'Для допитливих: ttk.Combobox у віконних проєктах',ready:false}
 ];
 
 /* ================== ДАНІ УРОКУ 7 (8 клас) ================== */
@@ -2046,8 +2047,10 @@ function errHelp(r){const l=r.line?` (рядок ${r.line})`:'';const e=r.err||'
  if(/expected floating-point number/.test(e))return `<b>Координати мають бути числами</b>${l}. Перевір, чи не взято число в лапки разом з іншими символами.`;
  if(/expected boolean value/.test(e))return `<b>Потрібне логічне значення</b>${l}: <code>True</code> або <code>False</code>.`;
  if(/NotImplementedError/.test(e))return esc(e.replace(/^NotImplementedError:\s*/,''));
- if(/expected ':'/.test(e))return `<b>SyntaxError: expected ':'</b>${l} — після заголовка (def …, if …, else) має стояти двокрапка.`;
- if(/IndentationError/.test(e))return `<b>IndentationError</b>${l} — проблема з відступом. Тіло функції пиши з відступом у 4 пробіли.`;
+ if(/expected ':'/.test(e))return `<b>SyntaxError: expected ':'</b>${l} — після заголовка (def …, if …, else, for …) має стояти двокрапка.`;
+ if(/'str' object cannot be interpreted as an integer/.test(e))return `<b>TypeError</b>${l} — у <code>range</code> передано текст, а потрібне ціле число. Поле повертає текст: <code>n = int(ent.get())</code>.`;
+ if(/'float' object cannot be interpreted as an integer/.test(e))return `<b>TypeError</b>${l} — у <code>range</code> можна передавати лише цілі числа. Для кількості повторень використай <code>int(…)</code>, а не <code>float(…)</code>.`;
+ if(/IndentationError/.test(e))return `<b>IndentationError</b>${l} — проблема з відступом. Тіло функції, розгалуження чи циклу пиши з відступом у 4 пробіли, однаковим для всіх його команд.`;
  if(/was never closed/.test(e))return `<b>SyntaxError</b>${l} — дужку відкрито, але не закрито. Перевір кількість «(» і «)».`;
  if(/unterminated string/.test(e))return `<b>SyntaxError: unterminated string literal</b>${l} — текст не закрито лапкою.`;
  if(/invalid character/.test(e))return `<b>SyntaxError: invalid character</b>${l} — у коді є символ, якого Python не розуміє (наприклад, «лапки-ялинки» або українська літера в імені команди).`;
