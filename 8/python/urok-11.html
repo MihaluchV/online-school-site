@@ -1016,7 +1016,7 @@ svg .b{transform:none!important;transition:opacity .5s}
 
 <!-- 7. ДЗ -->
 <section class="stage" id="st-dz">
-  <div class="kicker">Домашнє завдання і підготовка до практичної роботи</div>
+  <div class="kicker">Домашнє завдання</div>
   <h2>Опорний конспект і завдання</h2>
   <div class="konspekt" id="konspekt">
     <div class="kh">Опорний конспект · Урок 11. Цикл з передумовою while</div>
@@ -1044,23 +1044,9 @@ svg .b{transform:none!important;transition:opacity .5s}
     <div id="dz" style="margin-top:10px"><div id="dzTask"></div><div class="res"></div></div>
   </div>
 
-  <div class="panel" style="border:2px solid var(--mag)">
-    <h3>Готуємося до практичної роботи № 3</h3>
-    <p>Наступна — практична робота № 3 «Проєкти із циклами» (уроки 10–11). Перевір, чи впевнено ти вмієш:</p>
-    <h4 style="margin:12px 0 6px;font-family:Rubik,Inter,Arial,sans-serif">Я вмію… <span id="readyCnt" style="color:var(--mag)"></span></h4>
-    <div class="chk" id="readyList">
-      <label><input type="checkbox">записувати цикл for з range(n) і range(початок, кінець, крок) та визначати значення лічильника (урок 10)</label>
-      <label><input type="checkbox">обчислювати в циклі суми й добутки з правильними початковими значеннями (урок 10)</label>
-      <label><input type="checkbox">виконувати цикли «вручну» — заповнювати таблицю значень змінних (уроки 10–11)</label>
-      <label><input type="checkbox">записувати цикл while і передбачати, скільки разів виконається тіло, зокрема жодного (урок 11)</label>
-      <label><input type="checkbox">знаходити й виправляти нескінченні цикли (урок 11)</label>
-      <label><input type="checkbox">вибирати між for і while та тестувати проєкти з циклами (уроки 10–11)</label>
-    </div>
-  </div>
-
   <div class="panel" style="border:2px solid var(--pyb)">
-    <h3>Що далі</h3>
-    <p>Після практичної роботи № 3 — <b>контрольна робота</b> за весь розділ «Алгоритми та програми»: віконні проєкти з полями, розгалуженнями, прапорцями, перемикачами й циклами. Повтори опорні конспекти уроків 1–11.</p>
+    <h3>Місток до наступного уроку</h3>
+    <p>Ти вже знаєш обидва цикли. Наступного уроку складемо <b>повний віконний проєкт</b> від умови до тестування: математична модель, інтерфейс з кількома полями, дві кнопки — одна з циклом <code>for</code>, друга з <code>while</code> — і перевірка, щоб проєкт ніколи не «зависав». Це остання підготовка до практичної роботи № 3.</p>
   </div>
 
   <div class="panel" id="finish" style="border:2px solid var(--mag)">
@@ -1070,7 +1056,7 @@ svg .b{transform:none!important;transition:opacity .5s}
       <button class="btn" id="btnRestart2" type="button">Пройти урок ще раз</button>
       <a class="btn blue" href="../../index.html#s-8--python" style="text-decoration:none;display:inline-grid;place-items:center">До меню розділу</a>
       <a class="btn" id="prevLesson" href="urok-10.html" style="text-decoration:none;display:inline-grid;place-items:center">← Попередній урок</a>
-      <a class="btn pri" id="nextLesson" href="praktychna-3.html" style="text-decoration:none;display:inline-grid;place-items:center">Наступний урок →</a>
+      <a class="btn pri" id="nextLesson" href="urok-12.html" style="text-decoration:none;display:inline-grid;place-items:center">Наступний урок →</a>
     </div>
   </div>
   <div class="nav-bottom"><button class="btn" data-go="5" type="button">← Назад</button><button class="btn" data-go="0" type="button">На початок уроку</button></div>
@@ -1720,9 +1706,10 @@ const LESSONS=[
  {part:2,n:'ПР2',label:'Практична робота № 2',t:'Проєкти з розгалуженнями',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-2.html'},
  {part:2,n:10,t:'Цикл з лічильником for',d:'Команда for і функція range у віконних проєктах',ready:false},
  {part:2,n:11,t:'Цикл з передумовою while',d:'Команда while, умова продовження, нескінченні цикли',ready:false},
+ {part:2,n:12,t:'Складання віконних проєктів з циклами',d:'Від умови до проєкту: модель, інтерфейс, обробники з for і while, тестування',ready:false},
  {part:2,n:'ПР3',label:'Практична робота № 3',t:'Проєкти із циклами',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-3.html'},
  {part:2,n:'КР',label:'Контрольна робота',t:'Підсумкова контрольна робота',d:'Завдання за весь розділ, 45 хвилин',ready:false,href:'kontrolna.html'},
- {part:2,n:12,extra:true,t:'Випадаючий список Combobox',d:'Для допитливих: ttk.Combobox у віконних проєктах',ready:false}
+ {part:2,n:13,extra:true,t:'Випадаючий список Combobox',d:'Для допитливих: ttk.Combobox у віконних проєктах',ready:false}
 ];
 
 /* ================== ДАНІ УРОКУ 11 (8 клас) ================== */
@@ -2467,7 +2454,7 @@ root.mainloop()
    const L=o.labels.find(x=>/день/i.test(x)&&/\d/.test(x))||'';const v=nums(L);const ok=v.length>0&&v[0]===w;
    R.push([ok,`s = ${s} км, p = ${p} %, s1 = ${s1} км → День ${w}${ok?'':` (зараз ${L?'«'+esc(L)+'»':'немає напису «День …»'})`}`])}
   const x=res[CASES.length];R.push([!x.err&&x.msgs.length>0,`порожнє поле → попередження${x.err?' (зараз — помилка програми)':''}`]);
-  const ok=R.every(x=>x[0]);exRes('dz',ok,(ok?'<b>Проєкт правильний!</b> Ти готовий до практичної роботи № 3.':'Перевір:')+reqList(R));
+  const ok=R.every(x=>x[0]);exRes('dz',ok,(ok?'<b>Проєкт правильний!</b> Наступного уроку поєднаємо for і while в одному проєкті.':'Перевір:')+reqList(R));
   if(ok){S.dzok=true;save()}}})}
 
 
