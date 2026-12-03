@@ -797,6 +797,19 @@
      "img": "",
      "topics": [
       {
+       "title": "Рядки: послідовність символів",
+       "desc": "Розглядаємо рядок як послідовність символів: довжина, індекси, зрізи, склеювання й повторення, оператор in і перебір символів циклом.",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 1",
+         "file": "9/python/urok-1.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
        "title": "Списки. Вступ",
        "desc": "Створення, індекси, заміна, додавання та вилучення елементів",
        "materials": [
@@ -806,19 +819,6 @@
          "file": "https://drive.google.com/file/d/1lbFo94Ilx0z93g1xK4FcywHsCz67TPXY/view?usp=sharing",
          "open": true,
          "new": false
-        }
-       ]
-      },
-      {
-       "title": "Рядки: послідовність символів",
-       "desc": "",
-       "materials": [
-        {
-         "type": "lesson",
-         "title": "Інтерактивний урок 1",
-         "file": "9/python/urok-1.html",
-         "open": true,
-         "new": true
         }
        ]
       }
