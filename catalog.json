@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -456,7 +456,7 @@
          "title": "Інтерактивний урок 1",
          "file": "8/python/urok-1.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -469,7 +469,7 @@
          "title": "Інтерактивний урок 2",
          "file": "8/python/urok-2.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -482,7 +482,7 @@
          "title": "Інтерактивний урок 3",
          "file": "8/python/urok-3.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -495,7 +495,7 @@
          "title": "Інтерактивний урок 4",
          "file": "8/python/urok-4.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -508,7 +508,7 @@
          "title": "Інтерактивний урок 5",
          "file": "8/python/urok-5.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -521,7 +521,7 @@
          "title": "",
          "file": "8/python/praktychna.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -534,7 +534,7 @@
          "title": "Інтерактивний урок 6",
          "file": "8/python/urok-6.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -547,7 +547,7 @@
          "title": "Інтерактивний урок 7",
          "file": "8/python/urok-7.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -560,7 +560,7 @@
          "title": "Інтерактивний урок 8",
          "file": "8/python/urok-8.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -573,7 +573,7 @@
          "title": "Інтерактивний урок 9",
          "file": "8/python/urok-9.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -585,6 +585,19 @@
          "type": "practical",
          "title": "",
          "file": "8/python/praktychna-2.html",
+         "open": true,
+         "new": false
+        }
+       ]
+      },
+      {
+       "title": "Цикл з лічильником for",
+       "desc": "Повторюємо дії командою for з функцією range, обчислюємо в циклі суми й добутки, виконуємо цикл «вручну» і тестуємо проєкти з циклами",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 10",
+         "file": "8/python/urok-10.html",
          "open": true,
          "new": true
         }
