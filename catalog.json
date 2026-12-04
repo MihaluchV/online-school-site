@@ -859,6 +859,20 @@
          "file": "9/python/urok-4.html",
          "open": true,
          "new": true
+        },
+        {
+         "type": "slides",
+         "title": "",
+         "file": "https://drive.google.com/file/d/1luFQpCTdxuejddMl1C9JXDbTKOxbADsC/view?usp=sharing",
+         "open": true,
+         "new": true
+        },
+        {
+         "type": "theory",
+         "title": "Опорний  конспект",
+         "file": "https://drive.google.com/file/d/1oNQpuMDNhxirakyKmIa9f-EhT4rc1A0c/view?usp=sharing",
+         "open": true,
+         "new": true
         }
        ]
       }
