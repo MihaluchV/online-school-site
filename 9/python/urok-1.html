@@ -615,7 +615,7 @@ form.pcon-f{display:inline;margin:0}
 @media (max-width:600px){.edg,.edw textarea.ed{font-size:14px}.pcon-b{font-size:14px}.edg{width:2.4em}}
 @media print{.pyrun{display:none}}
 
-/* ===== урок 1 (9 клас): рядки ===== */
+/* ================== 9 клас: спільні елементи уроків (стрічка символів, бліц, прогноз, телефон) ================== */
 .vs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
 @media(max-width:640px){.vs{grid-template-columns:1fr}}
 .mm{border-collapse:collapse;width:100%;font-size:15px}
@@ -713,6 +713,63 @@ form.pcon-f{display:inline;margin:0}
 .pred input.good{border-color:var(--ok);background:var(--ok-soft)}.pred input.wrong{border-color:var(--bad);background:var(--bad-soft)}
 .pred .mk{font-weight:700;text-align:center}
 @media(max-width:640px){.pred .pr{grid-template-columns:76px minmax(0,1fr) 22px;gap:8px}.strip.long{gap:3px}.strip.long .ch{min-width:23px;height:36px;border-radius:7px}.strip.long .ch b{font-size:16px}.strip.long .ch i{font-size:11px}.strip .ch{min-width:30px;height:40px}.strip .ch b{font-size:18px}.strip.big .ch{min-width:38px;height:48px}.strip.big .ch b{font-size:22px}.strip{gap:4px}.cmpmark span{min-width:30px}}
+/* ===== «потяг» (списки) ===== */
+.train{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:22px 2px 26px}
+.train .loco{position:relative;background:var(--navy);color:#fff;border-radius:16px 22px 6px 6px;padding:12px 14px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:16px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.train .loco::after{content:"";position:absolute;right:-8px;top:50%;width:8px;height:3px;background:var(--navy)}
+.train .wg{position:relative;min-width:62px;height:52px;padding:0 10px;border:2px solid var(--pyb);border-radius:9px;background:var(--panel);display:grid;place-items:center;transition:.4s}
+.train .wg::after{content:"";position:absolute;left:10px;right:10px;bottom:-9px;height:8px;background:radial-gradient(circle at 6px 4px,var(--mute) 3.5px,transparent 4px) left/50% 100% no-repeat,radial-gradient(circle at calc(100% - 6px) 4px,var(--mute) 3.5px,transparent 4px) right/50% 100% no-repeat}
+.train .wg b{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:600;color:var(--ink);white-space:nowrap}
+.train .wg i{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:13px;font-weight:700;opacity:0;transition:opacity .4s}
+.train .wg i.ip{top:-21px;color:var(--pyb)}.train .wg i.in{bottom:-27px;color:var(--mag)}
+.train.showp .wg i.ip,.train.shown .wg i.in{opacity:1}
+.train .wg.hl{background:var(--yel);border-color:#d4a800;transform:translateY(-4px)}.train .wg.hl b{color:#10183a}
+.train .wg.nw{animation:wgin .7s both;background:light-dark(#dff3e7,#123a26);border-color:var(--ok)}
+.train .wg.chg{animation:wgchg .9s both}
+@keyframes wgin{from{transform:translateX(60px);opacity:0}}
+@keyframes wgchg{0%{transform:rotateX(90deg)}60%{transform:none;background:var(--yel)}}
+.train .wg.out{opacity:0;transform:translateY(-34px) scale(.6)}
+.train .wg.empty{border-style:dashed;color:var(--mute)}.train .wg.empty b{color:var(--mute);font-size:14px}
+.train .wg.ptr::before{content:"▼";position:absolute;top:-40px;left:0;right:0;text-align:center;color:var(--mag);animation:bob 1s infinite}
+@media(max-width:640px){.train{gap:5px}.train .wg{min-width:38px;height:44px;padding:0 4px}.train .wg b{font-size:13px}.train .loco{display:none}.train.big .loco{display:block;font-size:12px;padding:8px 6px}}
+
+/* розбір ДЗ */
+.steps-ol{margin:6px 0 12px 20px;line-height:1.6}
+details.kq{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px;background:var(--panel)}
+details.kq summary{cursor:pointer;font-weight:600}details.kq p{margin:8px 0 0}
+.bq{font-size:16px;line-height:1.45}
+/* ===== таблиця .mtx (вкладений список, уроки 7+) ===== */
+.mtx{--cw:50px;display:grid;gap:4px;justify-content:start;align-items:stretch;margin:6px 0 10px;width:max-content;max-width:100%}
+.mtx .mh{display:grid;place-items:center;align-content:center;font-size:13px;color:var(--mute);line-height:1.15;padding:2px 4px;border-radius:8px;transition:.35s}
+.mtx .mh b{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--pyb)}
+.mtx .mh small{font-size:11px;white-space:nowrap}
+.mtx .mh.rh{justify-items:end;grid-template-columns:auto auto;gap:6px;align-items:center}.mtx .mh.rh b{order:2}
+.mtx .mh.corner{font-family:"JetBrains Mono",monospace;font-weight:700;color:#fff;background:var(--navy);font-size:13px;min-height:30px}
+.mtx .mh.corner:empty{background:none}
+.mtx .mh.sumh{color:var(--mag);font-weight:700}
+.mtx .mh.rowhl,.mtx .mh.colhl{background:var(--pyb)}.mtx .mh.rowhl b,.mtx .mh.colhl b,.mtx .mh.rowhl small,.mtx .mh.colhl small{color:#fff}
+.mtx .mh.ghost b{color:var(--bad)}
+.mtx .mh.alias::before{content:"🔗";font-size:12px}
+.mtx .c{position:relative;height:44px;border:2px solid var(--pyb);border-radius:8px;background:var(--panel);display:grid;place-items:center;transition:background .35s,border-color .35s,transform .35s}
+.mtx .c b{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:600;color:var(--ink);white-space:nowrap;padding:0 6px}
+.mtx .c.none{border:2px dashed transparent;background:none}
+.mtx .c.rowhl,.mtx .c.colhl{background:light-dark(#dbe9f7,#16324f)}
+.mtx .c.hl{background:var(--yel);border-color:#d4a800;transform:scale(1.08);z-index:1}.mtx .c.hl b{color:#10183a}
+.mtx .c.ptr{box-shadow:0 0 0 3px var(--mag);z-index:2}
+.mtx .c.ghost{border:2px dashed var(--bad);background:var(--bad-soft)}.mtx .c.ghost b{color:var(--bad)}
+.mtx .c.chg{animation:wgchg .9s both}
+.mtx .c.nw{animation:mtxin .6s both;background:light-dark(#dff3e7,#123a26);border-color:var(--ok)}
+.mtx .c.sum{border-color:var(--mag);background:var(--mag-soft);min-width:var(--cw);padding:0 6px}.mtx .c.sum.none{border-color:transparent;background:none}
+.mtx .c.sum b{color:var(--mag)}
+@keyframes mtxin{0%{opacity:0;transform:translateX(-18px) scale(.7)}}
+@media(max-width:640px){.mtx{--cw:38px;gap:3px}.mtx .c{height:38px}.mtx .c b{font-size:14px}.mtx.w8{--cw:31px}.mtx.w8 .c b{font-size:13px}.mtx .mh small{font-size:10px}.mtx .mh b{font-size:12px}}
+.mtx.tap .c:not(.none){cursor:pointer}.mtx.tap .c:not(.none):hover{border-color:var(--mag)}
+.mtx.tap .mh.rh{cursor:pointer;border:2px dashed var(--line);min-height:38px}
+.mtx .c.good{background:var(--ok-soft);border-color:var(--ok)}.mtx .c.bad{background:var(--bad-soft);border-color:var(--bad);animation:shake .4s}
+.mtx .mh.rh.good{border-color:var(--ok);background:var(--ok-soft)}.mtx .mh.rh.bad{border-color:var(--bad);background:var(--bad-soft)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* урок 1: усі стилі — у base.css (спільні для 9 класу) */
 </style>
 </head>
 <body>
@@ -1110,23 +1167,25 @@ const MENU_ANCHOR='s-9--python';
 const PARTS={1:'Рядки та списки',2:'Вкладені списки, кортежі, множини',3:'Словники та підсумок розділу',4:'Для допитливих'};
 const LESSONS=[
  {part:1,n:1,t:'Рядки: послідовність символів',d:'Рядок і символ, довжина, індекси, незмінність, зрізи, операції з рядками, перебір символів',ready:true},
- {part:1,n:2,t:'Методи рядків',d:'Регістр, пошук і заміна, очищення пробілів, розбиття й об’єднання',ready:false},
- {part:1,n:3,t:'Списки: створення та змінення',d:'Створення списку, індекси, заміна, додавання й вилучення елементів',ready:false},
- {part:1,n:4,t:'Списки: сортування, видалення, зрізи',d:'sort і sorted, pop, del, clear, count, sum, max, min, зрізи',ready:false},
- {part:1,n:5,t:'Списки: об’єднання, копіювання, цикли',d:'+ і extend, копія списку, range, генератор списку, перебір, відбір за умовою',ready:false},
- {part:1,n:6,t:'Опрацювання одновимірних масивів',d:'Введення й випадкове заповнення, типові алгоритми: сума, кількість, максимум, пошук, обмін',ready:false},
- {part:1,n:'ПР1',label:'Практична робота № 1',t:'Рядки та одновимірні списки',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna.html'},
- {part:2,n:7,t:'Вкладені списки',d:'Двовимірні масиви: таблиці, рядки й стовпці, вкладені цикли',ready:false},
- {part:2,n:8,t:'Кортежі',d:'Незмінні послідовності, розпакування, список кортежів як таблиця',ready:false},
- {part:2,n:9,t:'Множини',d:'Унікальні значення, перевірка належності, операції над множинами',ready:false},
- {part:2,n:'ПР2',label:'Практична робота № 2',t:'Вкладені списки, кортежі, множини',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-2.html'},
- {part:3,n:10,t:'Словники',d:'Ключі й значення, доступ, додавання, змінення, вилучення, перебір',ready:false},
- {part:3,n:11,t:'Опрацювання словників',d:'Підрахунок частот, словник списків, пошук і сортування за значеннями',ready:false},
- {part:3,n:'ПР3',label:'Практична робота № 3',t:'Словники',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-3.html'},
- {part:3,n:12,t:'Порівняння структур даних. Підсумковий проєкт',d:'Рядок, список, кортеж, множина чи словник: як обрати, проєкт на всі структури',ready:false},
+ {part:1,n:2,t:'Методи рядків',d:'Регістр, пошук і заміна, очищення пробілів, розбиття й об’єднання',ready:true},
+ {part:1,n:3,t:'Списки: створення та змінення',d:'Створення списку, індекси, заміна, додавання й вилучення елементів',ready:true},
+ {part:1,n:4,t:'Списки: сортування, видалення, зрізи',d:'sort і sorted, pop, del, clear, count, sum, max, min, зрізи',ready:true},
+ {part:1,n:5,t:'Списки: об’єднання, копіювання, цикли',d:'+ і extend, копія списку, range, генератор списку, перебір, відбір за умовою',ready:true},
+ {part:1,n:6,t:'Опрацювання одновимірних масивів',d:'Введення й випадкове заповнення, типові алгоритми: сума, кількість, максимум, пошук, обмін',ready:true},
+ {part:1,n:'ПР1',label:'Практична робота № 1',t:'Рядки та списки',d:'Завдання на оцінку за уроками 1–6 з надсиланням результату вчителю',ready:true,href:'praktychna.html'},
+ {part:2,n:7,t:'Вкладені списки',d:'Таблиці як списки списків: рядки й клітинки, вкладені цикли, підсумки за рядками й стовпцями',ready:true},
+ {part:2,n:8,t:'Кортежі',d:'Незмінні послідовності, пакування й розпакування, функції з кількома результатами, список кортежів',ready:true},
+ {part:2,n:9,t:'Множини',d:'Унікальні значення, перевірка належності, об’єднання, перетин і різниця множин',ready:true},
+ {part:2,n:'ПР2',label:'Практична робота № 2',t:'Вкладені списки, кортежі, множини',d:'Завдання на оцінку за уроками 7–9 з надсиланням результату вчителю',ready:true,href:'praktychna-2.html'},
+ {part:3,n:10,t:'Словники: створення та змінення',d:'Пари «ключ — значення», доступ за ключем, get, додавання, зміна й вилучення пар',ready:true},
+ {part:3,n:11,t:'Перебір словників',d:'keys, values, items, підсумки за значеннями, пошук ключа за значенням, список словників',ready:false},
+ {part:3,n:12,t:'Опрацювання словників',d:'Підрахунок частот, словник списків і словник словників, сортування за значеннями',ready:false},
+ {part:3,n:'ПР3',label:'Практична робота № 3',t:'Словники',d:'Завдання на оцінку за уроками 10–12 з надсиланням результату вчителю',ready:false,href:'praktychna-3.html'},
+ {part:3,n:13,t:'Порівняння структур даних. Підсумковий проєкт',d:'Рядок, список, кортеж, множина чи словник: як обрати, проєкт на всі структури',ready:false},
  {part:3,n:'КР',label:'Контрольна робота',t:'Підсумкова контрольна робота',d:'Завдання за весь розділ, 45 хвилин',ready:false,href:'kontrolna.html'},
- {part:4,n:13,extra:true,t:'Модуль array',d:'Для допитливих: типізовані масиви',ready:false},
- {part:4,n:14,extra:true,t:'Бібліотека NumPy',d:'Для допитливих: математичні масиви ndarray',ready:false}
+ {part:4,n:14,extra:true,t:'Записи й формат JSON',d:'Для допитливих: список словників, модуль json, збереження даних у файл',ready:false},
+ {part:4,n:15,extra:true,t:'Модуль array',d:'Для допитливих: типізовані масиви',ready:false},
+ {part:4,n:16,extra:true,t:'Бібліотека NumPy',d:'Для допитливих: математичні масиви ndarray',ready:false}
 ];
 
 /* ================== ДАНІ УРОКУ 1 (9 клас) · Рядки ================== */
@@ -1483,6 +1542,22 @@ function errHelp(r){const l=r.line?` (рядок ${r.line})`:'';const e=r.err||'
  const g1=rx=>esc((e.match(rx)||[])[1]||'');
  if(/InfiniteLoopError/.test(e))return `<b>Схоже на нескінченний цикл</b>${l}. Цикл працює понад 3 секунди без зупинки. Перевір умову <code>while</code>: чи змінюється в тілі циклу змінна з умови? (У Thonny така програма просто «зависла» б — там її зупиняє кнопка Stop.)`;
  if(/^EOFError/.test(e))return `<b>Програма просить більше даних, ніж передбачено</b>${l}. Під час перевірки для <code>input()</code> підготовлено певну кількість відповідей, а програма викликає <code>input()</code> ще раз. Перевір, скільки разів у програмі є <code>input()</code> — чи немає зайвого?`;
+ if(/'NoneType' object is not subscriptable|'NoneType' object has no attribute|object of type 'NoneType' has no len/.test(e))return `<b>TypeError / AttributeError</b>${l} — змінна має значення <code>None</code> («нічого»). Найчастіша причина — <code>a = a.sort()</code>: метод <code>sort()</code> змінює список на місці й нічого не повертає. Пиши просто <code>a.sort()</code> або <code>a = sorted(a)</code>.`;
+ if(/pop from empty list/.test(e))return `<b>IndexError: pop from empty list</b>${l} — у списку немає жодного елемента, тож забрати нічого. Перевір перед цим: <code>if a:</code> або <code>if len(a) > 0:</code>.`;
+ if(/pop index out of range/.test(e))return `<b>IndexError: pop index out of range</b>${l} — елемента з таким індексом немає. Можливо, номер «від 1» не перетворено на індекс: <code>pop(n - 1)</code>.`;
+ if(/'<' not supported between instances of '(\w+)' and '(\w+)'/.test(e))return `<b>TypeError</b>${l} — Python не вміє порівнювати значення різних типів (наприклад, числа й рядки), тому не може їх відсортувати чи знайти max/min. Перевір, чи всі елементи — числа (<code>int(...)</code>, <code>float(...)</code>).`;
+ if(/unsupported operand type\(s\) for \+: 'int' and 'str'/.test(e)&&/sum/.test(r.src||''))return `<b>TypeError</b>${l} — <code>sum()</code> додає лише числа, а в списку — рядки. Перетвори значення на числа під час додавання в список.`;
+ if(/iterable argument is empty|arg is an empty sequence/.test(e))return `<b>ValueError</b>${l} — у порожньому списку немає найбільшого чи найменшого елемента.`;
+ if(/can only concatenate list \(not "(\w+)"\) to list/.test(e))return `<b>TypeError</b>${l} — до списку знаком <code>+</code> можна додати лише інший список. Один елемент візьми у квадратні дужки: <code>a + ['x']</code>, або використай <code>a.append('x')</code>.`;
+ if(/'(int|float)' object is not iterable/.test(e))return `<b>TypeError</b>${l} — тут потрібна послідовність (список, рядок, range), а стоїть одне число. Для циклу по числах — <code>for i in range(n):</code>; додати одне число в список — <code>append</code>, а не <code>extend</code>.`;
+ if(/list index out of range/.test(e))return `<b>IndexError: list index out of range</b>${l} — у списку немає елемента з таким індексом. Індекси списку довжини n — від <code>0</code> до <code>n - 1</code>; останній елемент — <code>a[-1]</code>.`;
+ if(/list assignment index out of range/.test(e))return `<b>IndexError</b>${l} — замінити можна лише наявний елемент. Щоб додати новий у кінець, використай <code>append()</code>.`;
+ if(/'builtin_function_or_method' object is not subscriptable/.test(e))return `<b>TypeError</b>${l} — після назви методу стоять квадратні дужки. Метод викликають з <b>круглими</b> дужками: <code>a.append('x')</code>.`;
+ if(/'str' object cannot be interpreted as an integer/.test(e))return `<b>TypeError</b>${l} — там, де потрібне ціле число, стоїть текст. У <code>insert</code> спочатку <b>індекс</b>, потім значення: <code>a.insert(0, 'x')</code>. <code>pop()</code> приймає лише індекс — щоб видалити за значенням, є <code>remove()</code>. Якщо число введено з клавіатури — перетвори його: <code>int(...)</code>.`;
+ if(/list\.remove\(x\): x not in list/.test(e))return `<b>ValueError</b>${l} — <code>remove()</code> не знайшов такого значення в списку. Перевір написання або спочатку переконайся, що значення є: <code>if x in a: a.remove(x)</code>.`;
+ if(/is not in list/.test(e))return `<b>ValueError</b>${l} — <code>index()</code> не знайшов такого значення в списку. Перевір написання або спочатку: <code>if x in a:</code>.`;
+ if(/'list' object has no attribute '([^']*)'/.test(e))return `<b>AttributeError</b>${l} — у списку немає методу «${g1(/attribute '([^']*)'/)}». Додати в кінець — <code>append</code>, вставити — <code>insert</code>, видалити за значенням — <code>remove</code>.`;
+ if(/'str' object has no attribute 'append'/.test(e))return `<b>AttributeError</b>${l} — <code>append</code> є лише в списків, а це рядок. Можливо, змінна мала бути списком: <code>a = []</code>.`;
  if(/string index out of range/.test(e))return `<b>IndexError: string index out of range</b>${l} — індекс виходить за межі рядка. Індекси рядка довжини n — від <code>0</code> до <code>n - 1</code> (або від <code>-n</code> до <code>-1</code>). Останній символ — <code>s[-1]</code> або <code>s[len(s) - 1]</code>, а <b>не</b> <code>s[len(s)]</code>.`;
  if(/'str' object does not support item assignment/.test(e))return `<b>TypeError</b>${l} — рядок <b>незмінний</b>: замінити в ньому символ командою <code>s[i] = ...</code> не можна. Створи новий рядок зі зрізів і склей їх: <code>s = s[:i] + 'нове' + s[i+1:]</code>.`;
  if(/'str' object doesn't support item deletion/.test(e))return `<b>TypeError</b>${l} — рядок незмінний: видалити з нього символ командою <code>del</code> не можна. Склей новий рядок зі зрізів: <code>s = s[:i] + s[i+1:]</code>.`;
@@ -1573,7 +1648,7 @@ if($('#readyList')){const box=$('#readyList');const saved=S.ready||{};$$('input'
  const upd=()=>{const n=$$('input:checked',box).length,t=$$('input',box).length;$('#readyCnt').textContent=`${n} з ${t}`};upd()}
 
 
-/* ================== АНІМАЦІЇ ТЕОРІЇ: символи рядка ================== */
+/* ================== СПІЛЬНЕ ДЛЯ УРОКІВ 9 КЛАСУ ================== */
 function strips(st){$$('.strip[data-s]',st).forEach(w=>{if(w.dataset.built)return;w.dataset.built=1;const ch=[...w.dataset.s],n=ch.length;if(n>=9)w.classList.add('long');
  w.innerHTML=ch.map((c,k)=>`<span class="ch${c===' '?' sp':''}" data-i="${k}"><i class="ip">${k}</i><b>${c===' '?'␣':esc(c)}</b><i class="in">${k-n}</i></span>`).join('')+
   (w.dataset.ghost?`<span class="ch ghost" data-i="${n}"><i class="ip" style="opacity:1;color:var(--bad)">${n}</i><b>?</b></span>`:'')})}
@@ -1581,12 +1656,6 @@ function mark(w,idx,cls){if(!w)return;$$('.ch',w).forEach(c=>c.classList.toggle(
 function ptr(w,k){if(!w)return;$$('.ch',w).forEach(c=>c.classList.toggle('ptr',+c.dataset.i===k))}
 function slice(w,r){if(!w)return;const n=$$('.ch',w).length;$$('.ch',w).forEach(c=>{const i=+c.dataset.i;c.classList.toggle('sel',!!r&&i>=r[0]&&i<r[1]);c.classList.toggle('stopx',!!r&&i===r[1]&&r[1]<n)})}
 function count(st,w,sel){const cells=$$('.ch',w);cells.forEach((c,k)=>setTimeout(()=>{if(!st.isConnected)return;c.classList.add('cnt');const o=$(sel,st);if(o)o.textContent=k+1},250+k*330))}
-function loopAnim(st){const w=$('.lpstrip',st);const cells=$$('.ch',w);let n=0;const D=1150;
- cells.forEach((c,k)=>{const t=k*D;const ch=c.textContent.replace(/^\d+|-\d+$/g,'');const sym=$('b',c).textContent;const dig='0123456789'.includes(sym);
-  setTimeout(()=>{if(!st.isConnected)return;cells.forEach((x,j)=>{x.classList.toggle('cur',j===k);x.classList.toggle('done',j<k)});setTxt(st,'#lpCh',`'${sym}'`);lines(st,[2])},t);
-  setTimeout(()=>{if(!st.isConnected)return;lines(st,[3])},t+420);
-  if(dig)setTimeout(()=>{if(!st.isConnected)return;n++;lines(st,[4]);setTxt(st,'#lpN',String(n))},t+800)});
- setTimeout(()=>{if(!st.isConnected)return;cells.forEach(x=>{x.classList.remove('cur');x.classList.add('done')});lines(st,[5]);setTxt(st,'#lpOut',`Цифр: ${n}`)},cells.length*D+200)}
 
 /* ================== ПЕРЕВІРКА ПРОГРАМ НА НАБОРАХ ================== */
 const normOut=t=>String(t||'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
@@ -1600,6 +1669,74 @@ async function checkIO(id,code,sets,okMsg){const R=[];
   const ok=got===exp&&r.inputs>=set.in.length;
   R.push([ok,`введення ${inShow(set.in)} → ${showOut(exp)}${ok?'':r.inputs<set.in.length?` (програма запитала лише ${r.inputs} значення з ${set.in.length})`:` (зараз: ${showOut(got)})`}`])}
  const all=R.every(x=>x[0]);exRes(id,all,(all?okMsg:'Поки не все. Порівняй, що мало вивестися і що виводить програма:')+reqList(R));return all}
+
+/* картки «обери відповідь»: items=[{c:код,o:[варіанти],a:номер,w:пояснення,tag?}] → onDone(кількість з першої спроби) */
+function choiceCards(box,items,onDone){const st=items.map(()=>({done:false,first:null}));
+ box.innerHTML=items.map((b,k)=>`<div class="bcard" data-k="${k}">${b.tag?`<span class="tag">${b.tag}</span>`:''}${b.c?`<div class="codebox">${esc(b.c)}</div>`:''}${b.q?`<div class="bq">${b.q}</div>`:''}<div class="bo">${b.o.map((o,j)=>`<button type="button" data-j="${j}">${esc(o)}</button>`).join('')}</div><div class="bw"></div></div>`).join('');
+ box.addEventListener('click',e=>{const bt=e.target.closest('[data-j]');if(!bt)return;const card=bt.closest('.bcard'),k=+card.dataset.k,j=+bt.dataset.j,s=st[k];if(s.done)return;
+  const ok=j===items[k].a;if(s.first===null)s.first=ok;bt.classList.add(ok?'g':'w');
+  if(ok){s.done=true;card.classList.add('good');$('.bw',card).textContent='✓ '+items[k].w}else{$('.bw',card).textContent=items[k].no||'Ні. Подумай ще.'}
+  if(st.every(x=>x.done))onDone(st.filter(x=>x.first).length)})}
+/* таблиця «передбач результат»: items=[[вираз, відповідь]], wr={вираз:{хибна:пояснення}} */
+function predictTable(id,setup,items,wr,okMsg){const LAT={A:'А',B:'В',C:'С',E:'Е',H:'Н',I:'І',K:'К',M:'М',O:'О',P:'Р',T:'Т',X:'Х',Y:'У'};
+ const nv=v=>String(v).trim().replace(/^['"‘’«]+|['"‘’»]+$/g,'').replace(/\s*,\s*/g,', ').replace(/\[\s+/g,'[').replace(/\s+\]/g,']').toUpperCase().replace(/[ABCEHIKMOPTXY]/g,c=>LAT[c]);
+ const box=$(`#${id} .ex-body`);box.innerHTML=`${setup?`<div class="codebox" style="margin-bottom:10px">${esc(setup)}</div>`:''}<div class="pred">${items.map(([x],k)=>`<label class="pr"><code>${esc(x)}</code><input data-k="${k}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="Значення ${esc(x)}"><span class="mk"></span></label>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn blue" type="button" data-pchk>Перевірити</button></div>`;
+ const ins=$$('input',box),K=id+'v';(S[K]||[]).forEach((v,k)=>{if(ins[k])ins[k].value=v});
+ $('[data-pchk]',box).addEventListener('click',()=>{S[K]=ins.map(i=>i.value);save();if(ins.some(i=>!i.value.trim())){toast('Заповни всі поля');return}
+  const R=[];let g=0;ins.forEach((inp,k)=>{const [x,w]=items[k];const v=nv(inp.value);const ok=v===nv(w);if(ok)g++;inp.classList.toggle('good',ok);inp.classList.toggle('wrong',!ok);
+   inp.parentElement.querySelector('.mk').textContent=ok?'✓':'✗';if(!ok)R.push(`<code>${esc(x)}</code>: ${esc((wr[x]||{})[v]||'перевір ще раз.')}`)});
+  exRes(id,g===items.length,g===items.length?okMsg:`Правильно ${g} з ${items.length}.<ul class="reqs">${R.map(t=>`<li class="no">✗ ${t}</li>`).join('')}</ul>`)})}
+
+/* ================== «ПОТЯГ» — АНІМОВАНИЙ СПИСОК ==================
+   <div class="train" data-name="queue" data-v='["Аня","Богдан"]'></div>
+   trainSet(w, масив, {add:i, chg:i, del:i, hl:[i…]}) — перемальовує зі зміною */
+const tv=v=>typeof v==='string'?esc(v):esc(String(v===true?'True':v===false?'False':v));
+function trains(st){$$('.train[data-v]',st).forEach(w=>{if(w.dataset.built)return;w.dataset.built=1;trainSet(w,JSON.parse(w.dataset.v),{})})}
+function trainSet(w,arr,o={}){if(!w)return;const key=JSON.stringify([arr,o]);if(w.dataset.k===key)return;const first=!w.dataset.k;w.dataset.k=key;
+ const n=arr.length,hl=o.hl||[];
+ const render=()=>{w.innerHTML=(w.dataset.name?`<div class="loco">${esc(w.dataset.name)}</div>`:'')+(n?arr.map((v,k)=>`<div class="wg${!first&&k===o.add?' nw':''}${!first&&k===o.chg?' chg':''}${hl.includes(k)?' hl':''}${k===o.ptr?' ptr':''}" data-i="${k}"><i class="ip">${k}</i><b>${tv(v)}</b><i class="in">${k-n}</i></div>`).join(''):'<div class="wg empty"><b>порожньо</b></div>')};
+ if(!first&&o.flip){const prev=$$('.wg',w).map(x=>({t:$('b',x).textContent,r:x.getBoundingClientRect()}));render();
+  $$('.wg',w).forEach(x=>{const t=$('b',x).textContent;const k=prev.findIndex(p=>p.t===t);if(k<0)return;const p=prev.splice(k,1)[0];const r=x.getBoundingClientRect();const dx=p.r.left-r.left,dy=p.r.top-r.top;if(!dx&&!dy)return;
+   x.style.transition='none';x.style.transform=`translate(${dx}px,${dy}px)`;x.style.zIndex=2;requestAnimationFrame(()=>requestAnimationFrame(()=>{x.style.transition='transform .9s cubic-bezier(.4,1.3,.5,1)';x.style.transform='';setTimeout(()=>{x.style.zIndex=''},950)}))});return}
+ if(!first&&o.del!=null){const old=$$('.wg',w)[o.del];if(old){old.classList.add('out');setTimeout(()=>{if(w.dataset.k===key)render()},480);return}}
+ render()}
+/* Python-подання списку рядків/чисел: ['a', 'b'] */
+const pyList=a=>'['+a.map(v=>typeof v==='string'?`'${v}'`:String(v)).join(', ')+']';
+
+/* покрокова анімація (циклу): fn(k) викликається для k = 0…n-1 з паузою; ключ — елемент усередині кроку, щоб не запускати повторно */
+function stepper(st,el,n,delay,fn,done){if(!el||el.dataset.run)return;el.dataset.run=1;for(let k=0;k<n;k++)setTimeout(()=>{if(st.isConnected&&el.isConnected)fn(k)},300+k*delay);
+ if(done)setTimeout(()=>{if(st.isConnected&&el.isConnected)done()},300+n*delay)}
+
+/* ================== ТАБЛИЦЯ — АНІМОВАНИЙ ВКЛАДЕНИЙ СПИСОК (урок 7+) ==================
+   <div class="mtx" data-name="marks" data-v='[[10,8],[7,9]]' data-rn='["Аня","Богдан"]' data-cn='["мат","укр"]'></div>
+   mtxSet(w, A, {hl:[[i,j]…], row:i, col:j, ptr:[i,j], chg:[i,j], add:i, addc:[i,j], ghost:[i,j], rs:[…], cs:[…], rsT, csT, rsNew:i, csNew:j, alias:true, shown:true}) */
+function mtxs(st){$$('.mtx[data-v]',st).forEach(w=>{if(w.dataset.built)return;w.dataset.built=1;mtxSet(w,JSON.parse(w.dataset.v),{})})}
+function mtxSet(w,A,o={}){if(!w)return;const key=JSON.stringify([A,o]);if(w.dataset.k===key)return;const first=!w.dataset.k;w.dataset.k=key;
+ const rn=w.dataset.rn?JSON.parse(w.dataset.rn):null,cn=w.dataset.cn?JSON.parse(w.dataset.cn):null;
+ const g=o.ghost||null,n=Math.max(A.length,g?g[0]+1:0),m=Math.max(1,...A.map(r=>r.length),g?g[1]+1:0);
+ const at=(p,i,j)=>!!p&&p[0]===i&&p[1]===j,hl=o.hl||[],rs=o.rs||null,cs=o.cs||null;
+ let h=`<div class="mh corner">${w.dataset.name?esc(w.dataset.name):''}</div>`;
+ for(let j=0;j<m;j++)h+=`<div class="mh ch${o.col===j||o.chs?' colhl':''}"><b>${j}</b>${cn&&cn[j]?`<small>${esc(cn[j])}</small>`:''}</div>`;
+ if(rs)h+=`<div class="mh ch sumh">${esc(o.rsT||'')}</div>`;
+ for(let i=0;i<n;i++){const row=A[i],gr=!row;
+  h+=`<div class="mh rh${o.row===i||o.rhs?' rowhl':''}${gr?' ghost':''}${o.alias?' alias':''}"><b>${i}</b>${rn&&rn[i]&&!gr?`<small>${esc(rn[i])}</small>`:''}</div>`;
+  for(let j=0;j<m;j++){const has=row&&j<row.length,ghost=at(g,i,j);
+   const cls=['c',has?'':'none',ghost?'ghost':'',o.row===i?'rowhl':'',o.col===j&&has?'colhl':'',hl.some(p=>at(p,i,j))?'hl':'',at(o.ptr,i,j)?'ptr':'',!first&&at(o.chg,i,j)?'chg':'',!first&&(o.add===i||at(o.addc,i,j))&&has?'nw':''].filter(Boolean).join(' ');
+   h+=`<div class="${cls}" data-i="${i}" data-j="${j}">${has?`<b>${tv(row[j])}</b>`:ghost?'<b>?</b>':''}</div>`}
+  if(rs)h+=`<div class="c sum${rs[i]!=null&&rs[i]!==''?'':' none'}${!first&&o.rsNew===i?' nw':''}">${rs[i]!=null?`<b>${tv(rs[i])}</b>`:''}</div>`}
+ if(cs){h+=`<div class="mh rh sumh">${esc(o.csT||'')}</div>`;for(let j=0;j<m;j++)h+=`<div class="c sum${cs[j]!=null&&cs[j]!==''?'':' none'}${!first&&o.csNew===j?' nw':''}">${cs[j]!=null?`<b>${tv(cs[j])}</b>`:''}</div>`;if(rs)h+='<div></div>'}
+ w.style.gridTemplateColumns=`auto repeat(${m},minmax(var(--cw),max-content))${rs?' auto':''}`;w.innerHTML=h}
+/* Python-подання вкладеного списку */
+const pyMtx=A=>'['+A.map(pyList).join(', ')+']';
+
+/* ================== АНІМАЦІЇ ТЕОРІЇ: символи рядка ================== */
+function loopAnim(st){const w=$('.lpstrip',st);const cells=$$('.ch',w);let n=0;const D=1150;
+ cells.forEach((c,k)=>{const t=k*D;const ch=c.textContent.replace(/^\d+|-\d+$/g,'');const sym=$('b',c).textContent;const dig='0123456789'.includes(sym);
+  setTimeout(()=>{if(!st.isConnected)return;cells.forEach((x,j)=>{x.classList.toggle('cur',j===k);x.classList.toggle('done',j<k)});setTxt(st,'#lpCh',`'${sym}'`);lines(st,[2])},t);
+  setTimeout(()=>{if(!st.isConnected)return;lines(st,[3])},t+420);
+  if(dig)setTimeout(()=>{if(!st.isConnected)return;n++;lines(st,[4]);setTxt(st,'#lpN',String(n))},t+800)});
+ setTimeout(()=>{if(!st.isConnected)return;cells.forEach(x=>{x.classList.remove('cur');x.classList.add('done')});lines(st,[5]);setTxt(st,'#lpOut',`Цифр: ${n}`)},cells.length*D+200)}
 
 /* ================== ОГЛЯД: спробуй консоль ================== */
 sandbox($('#demoCon'),`name = input('Як тебе звати? ')
