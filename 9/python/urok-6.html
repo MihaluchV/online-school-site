@@ -1153,8 +1153,8 @@ const LESSONS=[
  {part:1,n:4,t:'Списки: сортування, видалення, зрізи',d:'sort і sorted, pop, del, clear, count, sum, max, min, зрізи',ready:true},
  {part:1,n:5,t:'Списки: об’єднання, копіювання, цикли',d:'+ і extend, копія списку, range, генератор списку, перебір, відбір за умовою',ready:true},
  {part:1,n:6,t:'Опрацювання одновимірних масивів',d:'Введення й випадкове заповнення, типові алгоритми: сума, кількість, максимум, пошук, обмін',ready:true},
- {part:1,n:'ПР1',label:'Практична робота № 1',t:'Рядки та одновимірні списки',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna.html'},
- {part:2,n:7,t:'Вкладені списки',d:'Двовимірні масиви: таблиці, рядки й стовпці, вкладені цикли',ready:false},
+ {part:1,n:'ПР1',label:'Практична робота № 1',t:'Рядки та списки',d:'Завдання на оцінку за уроками 1–6 з надсиланням результату вчителю',ready:true,href:'praktychna.html'},
+ {part:2,n:7,t:'Вкладені списки',d:'Таблиці як списки списків: рядки й клітинки, вкладені цикли, підсумки за рядками й стовпцями',ready:true},
  {part:2,n:8,t:'Кортежі',d:'Незмінні послідовності, розпакування, список кортежів як таблиця',ready:false},
  {part:2,n:9,t:'Множини',d:'Унікальні значення, перевірка належності, операції над множинами',ready:false},
  {part:2,n:'ПР2',label:'Практична робота № 2',t:'Вкладені списки, кортежі, множини',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-2.html'},
@@ -1277,7 +1277,7 @@ const QUESTIONS=[
  {type:'single',label:'Прогноз результату',q:'Що виведе програма?',code:"a = [3, 1, 2]\na[0], a[2] = a[2], a[0]\nprint(a)",ref:9,mono:true,opts:[
   {t:'[2, 1, 3]',ok:true},{t:'[3, 1, 2]',w:'Обмін виконано — перший і останній помінялися.'},{t:'[2, 1, 2]',w:'Так буває при a[0] = a[2] без збереження. Запис через кому обчислює обидва значення спочатку.'},{t:'[1, 2, 3]',w:'Це сортування, а не обмін.'}],
   why:'Праву частину обчислено спочатку: (2, 3), потім присвоєно: a[0] = 2, a[2] = 3.'},
- {type:'multi',label:'Кілька відповідей',q:'Якими способами можна знайти <b>індекс</b> першого максимуму списку a?',ref:7,mono:true,opts:[
+ {type:'multi',label:'Кілька відповідей',qh:'Якими способами можна знайти <b>індекс</b> першого максимуму списку a?',ref:7,mono:true,opts:[
   {t:'a.index(max(a))',ok:true},{t:'цикл: imax = 0; if a[i] > a[imax]: imax = i',ok:true},{t:'max(a)',w:'max повертає значення, а не індекс.'},{t:'a.index(a[-1])',w:'Це індекс останнього елемента (першого такого значення).'}],
   why:'index(max(a)) і цикл із запам’ятовуванням індексу дають позицію першого максимуму.'},
  {type:'single',label:'Прогноз результату',q:'Що виведе програма?',code:"names = ['Бондар', 'Коваль', 'Мельник']\npos = -1\nfor i in range(len(names)):\n    if names[i] == 'Іра':\n        pos = i\n        break\nprint(pos)",ref:8,mono:true,opts:[
@@ -1693,6 +1693,28 @@ const pyList=a=>'['+a.map(v=>typeof v==='string'?`'${v}'`:String(v)).join(', ')+
 /* покрокова анімація (циклу): fn(k) викликається для k = 0…n-1 з паузою; ключ — елемент усередині кроку, щоб не запускати повторно */
 function stepper(st,el,n,delay,fn,done){if(!el||el.dataset.run)return;el.dataset.run=1;for(let k=0;k<n;k++)setTimeout(()=>{if(st.isConnected&&el.isConnected)fn(k)},300+k*delay);
  if(done)setTimeout(()=>{if(st.isConnected&&el.isConnected)done()},300+n*delay)}
+
+/* ================== ТАБЛИЦЯ — АНІМОВАНИЙ ВКЛАДЕНИЙ СПИСОК (урок 7+) ==================
+   <div class="mtx" data-name="marks" data-v='[[10,8],[7,9]]' data-rn='["Аня","Богдан"]' data-cn='["мат","укр"]'></div>
+   mtxSet(w, A, {hl:[[i,j]…], row:i, col:j, ptr:[i,j], chg:[i,j], add:i, addc:[i,j], ghost:[i,j], rs:[…], cs:[…], rsT, csT, rsNew:i, csNew:j, alias:true, shown:true}) */
+function mtxs(st){$$('.mtx[data-v]',st).forEach(w=>{if(w.dataset.built)return;w.dataset.built=1;mtxSet(w,JSON.parse(w.dataset.v),{})})}
+function mtxSet(w,A,o={}){if(!w)return;const key=JSON.stringify([A,o]);if(w.dataset.k===key)return;const first=!w.dataset.k;w.dataset.k=key;
+ const rn=w.dataset.rn?JSON.parse(w.dataset.rn):null,cn=w.dataset.cn?JSON.parse(w.dataset.cn):null;
+ const g=o.ghost||null,n=Math.max(A.length,g?g[0]+1:0),m=Math.max(1,...A.map(r=>r.length),g?g[1]+1:0);
+ const at=(p,i,j)=>!!p&&p[0]===i&&p[1]===j,hl=o.hl||[],rs=o.rs||null,cs=o.cs||null;
+ let h=`<div class="mh corner">${w.dataset.name?esc(w.dataset.name):''}</div>`;
+ for(let j=0;j<m;j++)h+=`<div class="mh ch${o.col===j||o.chs?' colhl':''}"><b>${j}</b>${cn&&cn[j]?`<small>${esc(cn[j])}</small>`:''}</div>`;
+ if(rs)h+=`<div class="mh ch sumh">${esc(o.rsT||'')}</div>`;
+ for(let i=0;i<n;i++){const row=A[i],gr=!row;
+  h+=`<div class="mh rh${o.row===i||o.rhs?' rowhl':''}${gr?' ghost':''}${o.alias?' alias':''}"><b>${i}</b>${rn&&rn[i]&&!gr?`<small>${esc(rn[i])}</small>`:''}</div>`;
+  for(let j=0;j<m;j++){const has=row&&j<row.length,ghost=at(g,i,j);
+   const cls=['c',has?'':'none',ghost?'ghost':'',o.row===i?'rowhl':'',o.col===j&&has?'colhl':'',hl.some(p=>at(p,i,j))?'hl':'',at(o.ptr,i,j)?'ptr':'',!first&&at(o.chg,i,j)?'chg':'',!first&&(o.add===i||at(o.addc,i,j))&&has?'nw':''].filter(Boolean).join(' ');
+   h+=`<div class="${cls}" data-i="${i}" data-j="${j}">${has?`<b>${tv(row[j])}</b>`:ghost?'<b>?</b>':''}</div>`}
+  if(rs)h+=`<div class="c sum${rs[i]!=null&&rs[i]!==''?'':' none'}${!first&&o.rsNew===i?' nw':''}">${rs[i]!=null?`<b>${tv(rs[i])}</b>`:''}</div>`}
+ if(cs){h+=`<div class="mh rh sumh">${esc(o.csT||'')}</div>`;for(let j=0;j<m;j++)h+=`<div class="c sum${cs[j]!=null&&cs[j]!==''?'':' none'}${!first&&o.csNew===j?' nw':''}">${cs[j]!=null?`<b>${tv(cs[j])}</b>`:''}</div>`;if(rs)h+='<div></div>'}
+ w.style.gridTemplateColumns=`auto repeat(${m},var(--cw))${rs?' auto':''}`;w.innerHTML=h}
+/* Python-подання вкладеного списку */
+const pyMtx=A=>'['+A.map(pyList).join(', ')+']';
 
 /* ================== РОЗБІР ДЗ УРОКУ 5: спільний плейлист ================== */
 {const START=`mine = input('Мій плейлист: ')
