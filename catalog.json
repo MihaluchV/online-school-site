@@ -846,6 +846,13 @@
          "file": "https://drive.google.com/file/d/1PAAPB85nTtjGeTGuzgI0NWh3qHMRF46D/view?usp=sharing",
          "open": true,
          "new": true
+        },
+        {
+         "type": "praktykum",
+         "title": "",
+         "file": "9/python/spysky-stvorennia-ta-zminennia-praktykum.html",
+         "open": true,
+         "new": true
         }
        ]
       },
@@ -871,6 +878,33 @@
          "type": "theory",
          "title": "Опорний  конспект",
          "file": "https://drive.google.com/file/d/1oNQpuMDNhxirakyKmIa9f-EhT4rc1A0c/view?usp=sharing",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
+       "title": "Списки: об'єднання, копіювання, цикли",
+       "desc": "",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 5",
+         "file": "",
+         "open": true,
+         "new": true
+        },
+        {
+         "type": "slides",
+         "title": "",
+         "file": "https://drive.google.com/file/d/1JtFJsv0jlCyy_OefIZRQGy0cg1K-Gy7v/view?usp=sharing",
+         "open": true,
+         "new": true
+        },
+        {
+         "type": "theory",
+         "title": "Опорний  конспект",
+         "file": "https://drive.google.com/file/d/1nm39jdKtUnB9Wq2IsBtJG0IQrk5FuOgg/view?usp=sharing",
          "open": true,
          "new": true
         }
