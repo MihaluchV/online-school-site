@@ -738,8 +738,7 @@ form.pcon-f{display:inline;margin:0}
 details.kq{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px;background:var(--panel)}
 details.kq summary{cursor:pointer;font-weight:600}details.kq p{margin:8px 0 0}
 .bq{font-size:16px;line-height:1.45}
-
-/* ===== урок 7: таблиця (вкладений список) ===== */
+/* ===== таблиця .mtx (вкладений список, уроки 7+) ===== */
 .mtx{--cw:50px;display:grid;gap:4px;justify-content:start;align-items:stretch;margin:6px 0 10px;width:max-content;max-width:100%}
 .mtx .mh{display:grid;place-items:center;align-content:center;font-size:13px;color:var(--mute);line-height:1.15;padding:2px 4px;border-radius:8px;transition:.35s}
 .mtx .mh b{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--pyb)}
@@ -752,7 +751,7 @@ details.kq summary{cursor:pointer;font-weight:600}details.kq p{margin:8px 0 0}
 .mtx .mh.ghost b{color:var(--bad)}
 .mtx .mh.alias::before{content:"🔗";font-size:12px}
 .mtx .c{position:relative;height:44px;border:2px solid var(--pyb);border-radius:8px;background:var(--panel);display:grid;place-items:center;transition:background .35s,border-color .35s,transform .35s}
-.mtx .c b{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:600;color:var(--ink);white-space:nowrap}
+.mtx .c b{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:600;color:var(--ink);white-space:nowrap;padding:0 6px}
 .mtx .c.none{border:2px dashed transparent;background:none}
 .mtx .c.rowhl,.mtx .c.colhl{background:light-dark(#dbe9f7,#16324f)}
 .mtx .c.hl{background:var(--yel);border-color:#d4a800;transform:scale(1.08);z-index:1}.mtx .c.hl b{color:#10183a}
@@ -768,6 +767,9 @@ details.kq summary{cursor:pointer;font-weight:600}details.kq p{margin:8px 0 0}
 .mtx.tap .mh.rh{cursor:pointer;border:2px dashed var(--line);min-height:38px}
 .mtx .c.good{background:var(--ok-soft);border-color:var(--ok)}.mtx .c.bad{background:var(--bad-soft);border-color:var(--bad);animation:shake .4s}
 .mtx .mh.rh.good{border-color:var(--ok);background:var(--ok-soft)}.mtx .mh.rh.bad{border-color:var(--bad);background:var(--bad-soft)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ===== урок 7: таблиця (вкладений список) ===== */
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .vars.v7{flex-wrap:wrap}
 .tables4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -1212,16 +1214,18 @@ const LESSONS=[
  {part:1,n:6,t:'Опрацювання одновимірних масивів',d:'Введення й випадкове заповнення, типові алгоритми: сума, кількість, максимум, пошук, обмін',ready:true},
  {part:1,n:'ПР1',label:'Практична робота № 1',t:'Рядки та списки',d:'Завдання на оцінку за уроками 1–6 з надсиланням результату вчителю',ready:true,href:'praktychna.html'},
  {part:2,n:7,t:'Вкладені списки',d:'Таблиці як списки списків: рядки й клітинки, вкладені цикли, підсумки за рядками й стовпцями',ready:true},
- {part:2,n:8,t:'Кортежі',d:'Незмінні послідовності, розпакування, список кортежів як таблиця',ready:false},
- {part:2,n:9,t:'Множини',d:'Унікальні значення, перевірка належності, операції над множинами',ready:false},
- {part:2,n:'ПР2',label:'Практична робота № 2',t:'Вкладені списки, кортежі, множини',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-2.html'},
- {part:3,n:10,t:'Словники',d:'Ключі й значення, доступ, додавання, змінення, вилучення, перебір',ready:false},
- {part:3,n:11,t:'Опрацювання словників',d:'Підрахунок частот, словник списків, пошук і сортування за значеннями',ready:false},
- {part:3,n:'ПР3',label:'Практична робота № 3',t:'Словники',d:'Завдання на оцінку з надсиланням результату вчителю',ready:false,href:'praktychna-3.html'},
- {part:3,n:12,t:'Порівняння структур даних. Підсумковий проєкт',d:'Рядок, список, кортеж, множина чи словник: як обрати, проєкт на всі структури',ready:false},
+ {part:2,n:8,t:'Кортежі',d:'Незмінні послідовності, пакування й розпакування, функції з кількома результатами, список кортежів',ready:true},
+ {part:2,n:9,t:'Множини',d:'Унікальні значення, перевірка належності, об’єднання, перетин і різниця множин',ready:true},
+ {part:2,n:'ПР2',label:'Практична робота № 2',t:'Вкладені списки, кортежі, множини',d:'Завдання на оцінку за уроками 7–9 з надсиланням результату вчителю',ready:true,href:'praktychna-2.html'},
+ {part:3,n:10,t:'Словники: створення та змінення',d:'Пари «ключ — значення», доступ за ключем, get, додавання, зміна й вилучення пар',ready:true},
+ {part:3,n:11,t:'Перебір словників',d:'keys, values, items, підсумки за значеннями, пошук ключа за значенням, список словників',ready:false},
+ {part:3,n:12,t:'Опрацювання словників',d:'Підрахунок частот, словник списків і словник словників, сортування за значеннями',ready:false},
+ {part:3,n:'ПР3',label:'Практична робота № 3',t:'Словники',d:'Завдання на оцінку за уроками 10–12 з надсиланням результату вчителю',ready:false,href:'praktychna-3.html'},
+ {part:3,n:13,t:'Порівняння структур даних. Підсумковий проєкт',d:'Рядок, список, кортеж, множина чи словник: як обрати, проєкт на всі структури',ready:false},
  {part:3,n:'КР',label:'Контрольна робота',t:'Підсумкова контрольна робота',d:'Завдання за весь розділ, 45 хвилин',ready:false,href:'kontrolna.html'},
- {part:4,n:13,extra:true,t:'Модуль array',d:'Для допитливих: типізовані масиви',ready:false},
- {part:4,n:14,extra:true,t:'Бібліотека NumPy',d:'Для допитливих: математичні масиви ndarray',ready:false}
+ {part:4,n:14,extra:true,t:'Записи й формат JSON',d:'Для допитливих: список словників, модуль json, збереження даних у файл',ready:false},
+ {part:4,n:15,extra:true,t:'Модуль array',d:'Для допитливих: типізовані масиви',ready:false},
+ {part:4,n:16,extra:true,t:'Бібліотека NumPy',d:'Для допитливих: математичні масиви ndarray',ready:false}
 ];
 
 /* ================== ДАНІ УРОКУ 7 (9 клас) · Вкладені списки ================== */
@@ -1800,7 +1804,7 @@ function mtxSet(w,A,o={}){if(!w)return;const key=JSON.stringify([A,o]);if(w.data
    h+=`<div class="${cls}" data-i="${i}" data-j="${j}">${has?`<b>${tv(row[j])}</b>`:ghost?'<b>?</b>':''}</div>`}
   if(rs)h+=`<div class="c sum${rs[i]!=null&&rs[i]!==''?'':' none'}${!first&&o.rsNew===i?' nw':''}">${rs[i]!=null?`<b>${tv(rs[i])}</b>`:''}</div>`}
  if(cs){h+=`<div class="mh rh sumh">${esc(o.csT||'')}</div>`;for(let j=0;j<m;j++)h+=`<div class="c sum${cs[j]!=null&&cs[j]!==''?'':' none'}${!first&&o.csNew===j?' nw':''}">${cs[j]!=null?`<b>${tv(cs[j])}</b>`:''}</div>`;if(rs)h+='<div></div>'}
- w.style.gridTemplateColumns=`auto repeat(${m},var(--cw))${rs?' auto':''}`;w.innerHTML=h}
+ w.style.gridTemplateColumns=`auto repeat(${m},minmax(var(--cw),max-content))${rs?' auto':''}`;w.innerHTML=h}
 /* Python-подання вкладеного списку */
 const pyMtx=A=>'['+A.map(pyList).join(', ')+']';
 
