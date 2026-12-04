@@ -927,6 +927,13 @@
          "file": "9/python/urok-6.html",
          "open": true,
          "new": true
+        },
+        {
+         "type": "trainer",
+         "title": "",
+         "file": "9/python/opratsiuvannia-odnovymirnykh-masyviv-trainer.html",
+         "open": true,
+         "new": true
         }
        ]
       }
