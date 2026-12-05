@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -1088,6 +1088,19 @@
          "type": "lesson",
          "title": "Інтерактивний урок 14",
          "file": "9/python/urok-14.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
+       "title": "Модуль array» (для допитливих)",
+       "desc": "Для допитливих: зберігаємо довгі ряди чисел у компактних масивах модуля array, обираємо код типу й розпізнаємо помилки TypeError та OverflowError",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 15",
+         "file": "9/python/urok-15.html",
          "open": true,
          "new": true
         }
