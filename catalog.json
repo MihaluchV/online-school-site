@@ -329,7 +329,7 @@
          "title": "",
          "file": "7/python/praktychna-2.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -342,7 +342,7 @@
          "title": "Інтерактивний урок 9",
          "file": "7/python/urok-9.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -355,7 +355,7 @@
          "title": "Інтерактивний урок 10",
          "file": "7/python/urok-10.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -368,7 +368,7 @@
          "title": "",
          "file": "7/python/praktychna-3.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -381,7 +381,7 @@
          "title": "",
          "file": "7/python/kontrolna.html",
          "open": false,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -394,7 +394,7 @@
          "title": "Інтерактивний урок 11",
          "file": "7/python/urok-11.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       }
@@ -599,7 +599,7 @@
          "title": "Інтерактивний урок 10",
          "file": "8/python/urok-10.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -612,7 +612,7 @@
          "title": "Інтерактивний урок 11",
          "file": "8/python/urok-11.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -625,7 +625,7 @@
          "title": "Інтерактивний урок 12",
          "file": "8/python/urok-12.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -638,7 +638,7 @@
          "title": "",
          "file": "8/python/praktychna-3.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -651,7 +651,7 @@
          "title": "",
          "file": "8/python/kontrolna.html",
          "open": false,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -664,7 +664,7 @@
          "title": "Інтерактивний урок 13",
          "file": "8/python/urok-13.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       }
@@ -776,7 +776,7 @@
          "title": "",
          "file": "9/databases/bd-trainer.html",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "test",
@@ -805,7 +805,7 @@
          "title": "Інтерактивний урок 1",
          "file": "9/python/urok-1.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -818,7 +818,7 @@
          "title": "Інтерактивний урок 2",
          "file": "9/python/urok-2.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -831,28 +831,28 @@
          "title": "Інтерактивний урок 3",
          "file": "9/python/urok-3.html",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "slides",
          "title": "",
          "file": "https://drive.google.com/file/d/1lbFo94Ilx0z93g1xK4FcywHsCz67TPXY/view?usp=sharing",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "theory",
          "title": "Опорний  конспект",
          "file": "https://drive.google.com/file/d/1PAAPB85nTtjGeTGuzgI0NWh3qHMRF46D/view?usp=sharing",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "praktykum",
          "title": "",
          "file": "9/python/spysky-stvorennia-ta-zminennia-praktykum.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -865,28 +865,28 @@
          "title": "Інтерактивний урок 4",
          "file": "9/python/urok-4.html",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "slides",
          "title": "",
          "file": "https://drive.google.com/file/d/1luFQpCTdxuejddMl1C9JXDbTKOxbADsC/view?usp=sharing",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "theory",
          "title": "Опорний  конспект",
          "file": "https://drive.google.com/file/d/1oNQpuMDNhxirakyKmIa9f-EhT4rc1A0c/view?usp=sharing",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "praktykum",
          "title": "",
          "file": "9/python/spysky-sortuvannia-vydalennia-zrizy-praktykum.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -899,21 +899,21 @@
          "title": "Інтерактивний урок 5",
          "file": "9/python/urok-5.html",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "slides",
          "title": "",
          "file": "https://drive.google.com/file/d/1JtFJsv0jlCyy_OefIZRQGy0cg1K-Gy7v/view?usp=sharing",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "theory",
          "title": "Опорний  конспект",
          "file": "https://drive.google.com/file/d/1nm39jdKtUnB9Wq2IsBtJG0IQrk5FuOgg/view?usp=sharing",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -926,14 +926,14 @@
          "title": "Інтерактивний урок 6",
          "file": "9/python/urok-6.html",
          "open": true,
-         "new": true
+         "new": false
         },
         {
          "type": "trainer",
          "title": "",
          "file": "9/python/opratsiuvannia-odnovymirnykh-masyviv-trainer.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -946,7 +946,7 @@
          "title": "",
          "file": "9/python/praktychna.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -959,7 +959,7 @@
          "title": "Інтерактивний урок 7",
          "file": "9/python/urok-7.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -972,7 +972,7 @@
          "title": "Інтерактивний урок 8",
          "file": "9/python/urok-8.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -985,7 +985,7 @@
          "title": "Інтерактивний урок 9",
          "file": "9/python/urok-9.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -998,7 +998,7 @@
          "title": "",
          "file": "9/python/praktychna-2.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -1011,7 +1011,7 @@
          "title": "Інтерактивний урок 10",
          "file": "9/python/urok-10.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -1024,7 +1024,7 @@
          "title": "Інтерактивний урок 11",
          "file": "9/python/urok-11.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -1037,7 +1037,7 @@
          "title": "Інтерактивний урок 12",
          "file": "9/python/urok-12.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -1050,7 +1050,7 @@
          "title": "",
          "file": "9/python/praktychna-3.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -1063,7 +1063,7 @@
          "title": "Інтерактивний урок 13",
          "file": "9/python/urok-13.html",
          "open": true,
-         "new": true
+         "new": false
         }
        ]
       },
@@ -1076,7 +1076,7 @@
          "title": "",
          "file": "9/python/kontrolna.html",
          "open": false,
-         "new": true
+         "new": false
         }
        ]
       },
