@@ -1714,6 +1714,7 @@ const LESSONS=[
 
 /* ================== ДАНІ УРОКУ 11 (8 клас) ================== */
 const LESSON_KEY='inf8-alg2-u11';const CUR=11;const CARDS_PART=2;
+const AUDIO={dir:'audio/urok-11/'};
 const STAGES=[
  {id:'vitannia',t:'Вітання',min:1},{id:'rozbir',t:'Розбір ДЗ',min:5},{id:'aktual',t:'Актуалізація',min:3},
  {id:'teoria',t:'Теорія',min:12},{id:'testy',t:'Тести',min:7},{id:'vpravy',t:'Закріплення',min:14},{id:'dz',t:'ДЗ',min:3}
@@ -1891,7 +1892,7 @@ const TTS={voice:null,ok:'speechSynthesis' in window,
  cancel(){try{this.ok&&speechSynthesis.cancel()}catch(e){}}};
 /* записаний голос учителя: audio/urok-N/kSS-B.mp3 */
 const VOICE={has:typeof AUDIO!=='undefined',bad:{},cur:null,
- url(i,b){return `${AUDIO.dir}k${String(i+1).padStart(2,'0')}-${b}.mp3`},
+ url(i,b){return `${AUDIO.dir}k${String(i+(AUDIO.first==null?1:AUDIO.first)).padStart(2,'0')}-${b}.mp3`},
  play(i,b,cb){const u=this.url(i,b);if(!this.has||this.bad[u]){cb(false);return}
   this.stop();const a=new Audio(u);a.preload='auto';this.cur=a;let done=false;const fin=ok=>{if(done)return;done=true;if(this.cur===a)this.cur=null;cb(ok)};
   a.addEventListener('ended',()=>fin(true));a.addEventListener('error',()=>{this.bad[u]=1;fin(false)});
