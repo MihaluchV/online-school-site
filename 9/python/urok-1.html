@@ -769,6 +769,44 @@ details.kq summary{cursor:pointer;font-weight:600}details.kq p{margin:8px 0 0}
 .mtx .mh.rh.good{border-color:var(--ok);background:var(--ok-soft)}.mtx .mh.rh.bad{border-color:var(--bad);background:var(--bad-soft)}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
+/* ================== СЛОВНИК — «ШАФКИ» (урок 10+) ================== */
+.lockers{--lc:#b8650f;position:relative;display:flex;flex-wrap:wrap;gap:12px 10px;align-items:flex-end;min-height:96px;width:fit-content;max-width:100%;padding:22px 30px 14px;margin:10px 0;border:3px solid var(--lc);border-radius:18px;background:light-dark(#fff4e6,#2b1a08)}
+.lockers::before,.lockers::after{position:absolute;top:50%;transform:translateY(-50%);font-family:"JetBrains Mono",monospace;font-size:34px;color:var(--lc)}
+.lockers::before{content:"{";left:8px}.lockers::after{content:"}";right:8px}
+.lockers .nm{position:absolute;top:-13px;left:22px;background:var(--lc);color:#fff;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:13px;border-radius:8px;padding:1px 8px}
+.lockers .empty{color:var(--mute);font-size:14px;align-self:center}
+.lk{position:relative;display:flex;flex-direction:column;align-items:center;min-width:92px;border:3px solid #8a5a2b;border-radius:10px 10px 6px 6px;background:light-dark(#f6e3c8,#3a2814);padding:16px 8px 8px;transition:.35s}
+.lk::after{content:"";position:absolute;right:7px;top:50%;width:5px;height:14px;border-radius:3px;background:#8a5a2b}
+.lk .k{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--yel);color:#10183a;border:2px solid #d4a800;border-radius:6px;padding:0 7px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.lk .v{display:block;margin-top:4px;background:var(--panel);color:var(--ink);border:2px solid #0f8a6a;border-radius:8px;padding:3px 9px;font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:600;white-space:nowrap;transition:.35s}
+.lk.hl{box-shadow:0 0 0 4px var(--yel),0 0 18px rgba(255,212,59,.8)!important;background:light-dark(#fff1b8,#4a3a0a)!important;color:inherit!important;border-radius:10px 10px 6px 6px}
+.lk.hl .v{border-color:#d4a800;background:#fff8c2;color:#10183a}
+.lk.ptr{border-color:var(--mag);box-shadow:0 0 0 3px var(--mag)}
+.lk.nw{animation:lkin .7s both}
+.lk.chg .v{animation:lkchg .8s both;border-color:var(--mag)}
+.lk.out{opacity:0;transform:translateY(-34px) scale(.6)}
+.lk.ghost{border-style:dashed;border-color:var(--bad);background:var(--bad-soft);animation:shake .5s 2}
+.lk.ghost .k{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.lk.ghost .v{border-style:dashed;border-color:var(--bad);color:var(--bad)}
+.lk.ghost.calm{animation:none;border-color:var(--mute);background:transparent}
+.lk.ghost.calm .k{border-color:var(--mute);color:var(--mute);background:var(--soft)}
+.lk.ghost.calm .v{border-color:var(--mute);color:var(--mute)}
+.lk.dup{position:absolute;right:30px;top:-6px;animation:lkdup 1.6s both;pointer-events:none;border-color:var(--mag)}
+.lockers.deny{animation:shake .5s 2;border-color:var(--bad)}
+@keyframes lkin{0%{opacity:0;transform:translateX(40px) scale(.7)}}
+@keyframes lkchg{0%{transform:rotateX(0)}45%{transform:rotateX(90deg);background:var(--mag-soft)}100%{transform:rotateX(0)}}
+@keyframes lkdup{0%{opacity:0;transform:translateY(-30px)}25%{opacity:1;transform:none}70%{opacity:1;transform:translateX(-30px)}100%{opacity:0;transform:translateX(-60px) scale(.6)}}
+@media(max-width:640px){.lockers{padding:20px 16px 12px;gap:12px 5px}.lk{min-width:64px;padding:14px 3px 5px;border-width:2px}.lk::after{display:none}.lk .k{font-size:12px}.lk .v{font-size:11.5px;padding:2px 3px;letter-spacing:-.3px}.lockers::before,.lockers::after{font-size:22px}.lockers::before{left:3px}.lockers::after{right:3px}}
+/* змінна-коробка */
+.vbx{display:inline-flex;align-items:center;gap:0;border:3px solid var(--navy);border-radius:10px;overflow:hidden;margin-top:8px;font-family:"JetBrains Mono",monospace}
+.vbx i{font-style:normal;background:var(--navy);color:#fff;padding:4px 10px;font-weight:700}
+.vbx b{padding:4px 12px;font-weight:600;background:light-dark(#fff8e1,#2a2410)}
+.vbx.got{border-color:var(--ok)}.vbx.got i{background:var(--ok)}
+.vbx.pop b{animation:vbxin .6s both}
+@keyframes vbxin{0%{opacity:0;transform:translateY(-20px)}}
+/* консоль з поступовим виведенням */
+.console.cl .ln{opacity:0;transition:opacity .3s}.console.cl .ln.on{opacity:1}
+
 /* урок 1: усі стилі — у base.css (спільні для 9 класу) */
 </style>
 </head>
@@ -1178,18 +1216,18 @@ const LESSONS=[
  {part:2,n:9,t:'Множини',d:'Унікальні значення, перевірка належності, об’єднання, перетин і різниця множин',ready:true},
  {part:2,n:'ПР2',label:'Практична робота № 2',t:'Вкладені списки, кортежі, множини',d:'Завдання на оцінку за уроками 7–9 з надсиланням результату вчителю',ready:true,href:'praktychna-2.html'},
  {part:3,n:10,t:'Словники: створення та змінення',d:'Пари «ключ — значення», доступ за ключем, get, додавання, зміна й вилучення пар',ready:true},
- {part:3,n:11,t:'Перебір словників',d:'keys, values, items, підсумки за значеннями, пошук ключа за значенням, список словників',ready:false},
- {part:3,n:12,t:'Опрацювання словників',d:'Підрахунок частот, словник списків і словник словників, сортування за значеннями',ready:false},
- {part:3,n:'ПР3',label:'Практична робота № 3',t:'Словники',d:'Завдання на оцінку за уроками 10–12 з надсиланням результату вчителю',ready:false,href:'praktychna-3.html'},
- {part:3,n:13,t:'Порівняння структур даних. Підсумковий проєкт',d:'Рядок, список, кортеж, множина чи словник: як обрати, проєкт на всі структури',ready:false},
- {part:3,n:'КР',label:'Контрольна робота',t:'Підсумкова контрольна робота',d:'Завдання за весь розділ, 45 хвилин',ready:false,href:'kontrolna.html'},
- {part:4,n:14,extra:true,t:'Записи й формат JSON',d:'Для допитливих: список словників, модуль json, збереження даних у файл',ready:false},
- {part:4,n:15,extra:true,t:'Модуль array',d:'Для допитливих: типізовані масиви',ready:false},
- {part:4,n:16,extra:true,t:'Бібліотека NumPy',d:'Для допитливих: математичні масиви ndarray',ready:false}
+ {part:3,n:11,t:'Перебір словників',d:'keys, values, items, підсумки за значеннями, пошук ключа за значенням, список словників',ready:true},
+ {part:3,n:12,t:'Опрацювання словників',d:'Підрахунок частот, словник списків і словник словників, сортування за значеннями',ready:true},
+ {part:3,n:'ПР3',label:'Практична робота № 3',t:'Словники',d:'Завдання на оцінку за уроками 10–12 з надсиланням результату вчителю',ready:true,href:'praktychna-3.html'},
+ {part:3,n:13,t:'Порівняння структур даних. Підсумковий проєкт',d:'Рядок, список, кортеж, множина чи словник: як обрати, проєкт «Читацький марафон»',ready:true},
+ {part:3,n:'КР',label:'Контрольна робота',t:'Детективне агентство',d:'Завдання за весь розділ (уроки 1–13), 45 хвилин',ready:true,href:'kontrolna.html'},
+ {part:4,n:14,extra:true,t:'Записи й формат JSON',d:'Для допитливих: записи, модуль json, збереження даних у файл між запусками',ready:true},
+ {part:4,n:15,extra:true,t:'Модуль array',d:'Для допитливих: компактні масиви чисел одного типу',ready:true},
+ {part:4,n:16,extra:true,t:'Бібліотека NumPy',d:'Для допитливих: математичні масиви ndarray',ready:true}
 ];
 
 /* ================== ДАНІ УРОКУ 1 (9 клас) · Рядки ================== */
-const LESSON_KEY='inf9-alg-u1';const CUR=1;const CARDS_PART=0;
+const LESSON_KEY='inf9-alg-u1';const AUDIO={dir:'audio/urok-1/'};const CUR=1;const CARDS_PART=0;
 const STAGES=[
  {id:'vitannia',t:'Вітання',min:1},{id:'rozbir',t:'Огляд розділу',min:3},{id:'aktual',t:'Актуалізація',min:4},
  {id:'teoria',t:'Теорія',min:13},{id:'testy',t:'Тести',min:7},{id:'vpravy',t:'Закріплення',min:14},{id:'dz',t:'ДЗ',min:3}
@@ -1729,6 +1767,24 @@ function mtxSet(w,A,o={}){if(!w)return;const key=JSON.stringify([A,o]);if(w.data
  w.style.gridTemplateColumns=`auto repeat(${m},minmax(var(--cw),max-content))${rs?' auto':''}`;w.innerHTML=h}
 /* Python-подання вкладеного списку */
 const pyMtx=A=>'['+A.map(pyList).join(', ')+']';
+
+/* ================== СЛОВНИК — «ШАФКИ З ТАБЛИЧКАМИ» (урок 10+) ================== */
+/* «шафки з табличками» — словник: <div class="lockers" data-name="phones" data-v='[["Оля","097"],…]'></div>
+   lkSet(w, пари, {add:ключ, chg:ключ, hl:[ключі], rm:ключ, ghost:ключ, calm:true, dup:[ключ, значення], ptr:ключ})
+   ключ-кортеж або «сирий» запис: {"r":"(3, 4)"} */
+const pv=v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.r!=null?v.r:typeof v==='string'?`'${v}'`:Array.isArray(v)?'['+v.map(pv).join(', ')+']':v===null?'None':String(v);
+const pyDict=P=>'{'+P.map(([k,v])=>pv(k)+': '+pv(v)).join(', ')+'}';
+function lockers(st){$$('.lockers[data-v]',st).forEach(w=>{if(w.dataset.built)return;w.dataset.built=1;lkSet(w,JSON.parse(w.dataset.v),{})})}
+function lkSet(w,pairs,o={}){if(!w)return;const key=JSON.stringify([pairs,o]);if(w.dataset.k===key)return;const first=!w.dataset.k;w.dataset.k=key;
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),inl=(a,k)=>(a||[]).some(x=>same(x,k));
+ const render=()=>{w.innerHTML=(w.dataset.name?`<span class="nm">${esc(w.dataset.name)}</span>`:'')+
+  (pairs.length?pairs.map(([k,v])=>`<div class="lk${!first&&same(o.add,k)?' nw':''}${!first&&same(o.chg,k)?' chg':''}${inl(o.hl,k)?' hl':''}${same(o.ptr,k)?' ptr':''}" data-key="${esc(JSON.stringify(k))}"><span class="k">${esc(pv(k))}</span><span class="v">${esc(pv(v))}</span></div>`).join(''):'<span class="empty">порожній словник</span>')+
+  (o.ghost!=null?`<div class="lk ghost${o.calm?' calm':''}"><span class="k">${esc(pv(o.ghost))}</span><span class="v">?</span></div>`:'')+
+  (!first&&o.dup?`<div class="lk dup"><span class="k">${esc(pv(o.dup[0]))}</span><span class="v">${esc(pv(o.dup[1]))}</span></div>`:'')};
+ if(!first&&o.rm!=null){const el=$$('.lk',w).find(c=>c.dataset.key===JSON.stringify(o.rm));if(el){el.classList.add('out');setTimeout(()=>{if(w.dataset.k===key)render()},480);return}}
+ render()}
+/* змінна-коробка: <span class="vbx" data-n="n"><i>n</i><b>…</b></span> */
+function vbx(st,n,val,cls=''){const v=st.querySelector(`.vbx[data-n="${n}"]`);if(!v)return;const b=$('b',v);if(b.textContent===val)return;b.textContent=val;v.className='vbx '+cls;void v.offsetWidth;v.classList.add('pop')}
 
 /* ================== АНІМАЦІЇ ТЕОРІЇ: символи рядка ================== */
 function loopAnim(st){const w=$('.lpstrip',st);const cells=$$('.ch',w);let n=0;const D=1150;
