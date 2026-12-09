@@ -719,28 +719,6 @@
      "topics": []
     },
     {
-     "id": "3d-graphics",
-     "title": "3D-графіка",
-     "desc": "Тривимірні об’єкти, моделювання, рендер.",
-     "art": "3d",
-     "img": "",
-     "topics": [
-      {
-       "title": "Емулятор Blender",
-       "desc": "",
-       "materials": [
-        {
-         "type": "trainer",
-         "title": "",
-         "file": "9/3d/demo-blender.html",
-         "open": true,
-         "new": true
-        }
-       ]
-      }
-     ]
-    },
-    {
      "id": "spreadsheets",
      "title": "Електронні таблиці",
      "desc": "Складні формули, аналіз і візуалізація даних.",
@@ -1128,6 +1106,28 @@
          "type": "lesson",
          "title": "Інтерактивний урок 16",
          "file": "9/python/urok-16.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "3d-graphics",
+     "title": "3D-графіка",
+     "desc": "Тривимірні об’єкти, моделювання, рендер.",
+     "art": "3d",
+     "img": "",
+     "topics": [
+      {
+       "title": "Емулятор Blender",
+       "desc": "",
+       "materials": [
+        {
+         "type": "trainer",
+         "title": "",
+         "file": "9/3d/demo-blender.html",
          "open": true,
          "new": true
         }
