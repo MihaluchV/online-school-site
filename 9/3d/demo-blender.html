@@ -670,17 +670,18 @@ const Ops = {
 };
 
 /* ---------------- модифікатори ---------------- */
-function catmullClark(m) {
+function catmullClark(m, simple) {
   const em = m.edgeMap(); const nv = []; const fp = m.f.map((f, i) => { nv.push(m.faceCenter(i)); return nv.length - 1; });
   const epIdx = new Map(); const vf = m.v.map(() => []); const ve = m.v.map(() => []);
   m.f.forEach((f, fi) => f.forEach(x => vf[x].push(fi)));
   em.forEach((fs, k) => { const [a, b] = ekp(k); ve[a].push(k); ve[b].push(k);
-    let p; if (fs.length === 2) p = V.mul(V.add(V.add(m.v[a], m.v[b]), V.add(nv[fp[fs[0]]], nv[fp[fs[1]]])), .25); else p = V.lerp(m.v[a], m.v[b], .5);
+    let p; if (fs.length === 2 && !simple) p = V.mul(V.add(V.add(m.v[a], m.v[b]), V.add(nv[fp[fs[0]]], nv[fp[fs[1]]])), .25); else p = V.lerp(m.v[a], m.v[b], .5);
     epIdx.set(k, nv.length); nv.push(p); });
   const vp = m.v.map((P0, i) => {
     const bEdges = ve[i].filter(k => (em.get(k) || []).length < 2);
     let p;
-    if (bEdges.length >= 2) { const nb = bEdges.slice(0, 2).map(k => { const [a, b] = ekp(k); return m.v[a === i ? b : a]; }); p = V.add(V.mul(P0, .75), V.mul(V.add(nb[0], nb[1]), .125)); }
+    if (simple) p = P0;
+    else if (bEdges.length >= 2) { const nb = bEdges.slice(0, 2).map(k => { const [a, b] = ekp(k); return m.v[a === i ? b : a]; }); p = V.add(V.mul(P0, .75), V.mul(V.add(nb[0], nb[1]), .125)); }
     else if (!vf[i].length) p = P0;
     else { const n = vf[i].length; const Q = V.avg(vf[i].map(fi => nv[fp[fi]])); const R = V.avg(ve[i].map(k => { const [a, b] = ekp(k); return V.lerp(m.v[a], m.v[b], .5); }));
       p = V.mul(V.add(V.add(Q, V.mul(R, 2)), V.mul(P0, n - 3)), 1 / n); }
@@ -689,21 +690,32 @@ function catmullClark(m) {
   m.f.forEach((f, fi) => { const n = f.length; for (let i = 0; i < n; i++) { const a = f[i]; nf.push([vp[a], epIdx.get(ek(a, f[(i + 1) % n])), fp[fi], epIdx.get(ek(f[(i - 1 + n) % n], a))]); nfm.push(m.fm[fi] || 0); } });
   const r = new Mesh(nv, nf); r.fm = nfm; r.smooth = m.smooth; r.compact(); return r;
 }
+/* розрізати сітку площиною coord[ax] = 0 і залишити додатну половину (Половинення) */
+function bisectMesh(m, ax, flip) {
+  const sg = p => (flip ? -p[ax] : p[ax]); const eps = 1e-7; const r = m.clone(); const cut = new Map();
+  const cutV = (a, b) => { const k = ek(a, b); if (cut.has(k)) return cut.get(k); const A = r.v[a], B = r.v[b]; const t = sg(A) / (sg(A) - sg(B)); const P = V.lerp(A, B, t); P[ax] = 0; r.v.push(P); cut.set(k, r.v.length - 1); return r.v.length - 1; };
+  const nf = [], nfm = [];
+  m.f.forEach((f, fi) => { const out = []; const n = f.length;
+    for (let i = 0; i < n; i++) { const a = f[i], b = f[(i + 1) % n]; const da = sg(r.v[a]), db = sg(r.v[b]); const ina = da >= -eps, inb = db >= -eps;
+      if (ina) out.push(a); if (ina !== inb && Math.abs(da) > eps && Math.abs(db) > eps) out.push(cutV(a, b)); }
+    const g = out.filter((x, i) => out.indexOf(x) === i); if (g.length >= 3) { nf.push(g); nfm.push(m.fm[fi] || 0); } });
+  r.f = nf; r.fm = nfm; r.le = r.le.filter(e => sg(r.v[e[0]]) >= -eps && sg(r.v[e[1]]) >= -eps); r.compact(); return r;
+}
 const Mods = {
   defaults: {
     ARRAY: () => ({ count: 2, relative: true, rel: [1, 0, 0], useConst: false, cst: [0, 0, 0], merge: false }),
-    MIRROR: () => ({ axis: [true, false, false], bisect: [false, false, false], merge: true, mergeDist: 0.001, clip: false }),
-    SUBSURF: () => ({ levels: 1, render: 2, quality: 3 }),
-    SOLIDIFY: () => ({ thickness: 0.01, offset: -1, rim: true }),
+    MIRROR: () => ({ axis: [true, false, false], bisect: [false, false, false], flip: [false, false, false], merge: true, mergeDist: 0.001, clip: false }),
+    SUBSURF: () => ({ levels: 1, render: 2, quality: 3, simple: false }),
+    SOLIDIFY: () => ({ thickness: 0.01, offset: -1, rim: true, even: false }),
     BEVEL: () => ({ amount: 0.1, segments: 1, limit: 'ANGLE', angle: 30 }),
     WIREFRAME: () => ({ thickness: 0.02 }),
     BOOLEAN: () => ({ op: 'DIFFERENCE', object: null })
   },
   apply(type, p, m) {
-    if (type === 'SUBSURF') { let r = m; for (let i = 0; i < Math.min(p.levels, 4); i++) r = catmullClark(r); return r; }
+    if (type === 'SUBSURF') { let r = m; for (let i = 0; i < Math.min(p.levels, 4); i++) r = catmullClark(r, !!p.simple); return r; }
     if (type === 'MIRROR') {
       let r = m.clone();
-      [0, 1, 2].forEach(ax => { if (!p.axis[ax]) return; const n = r.v.length; const map = [];
+      [0, 1, 2].forEach(ax => { if (!p.axis[ax]) return; if (p.bisect && p.bisect[ax]) r = bisectMesh(r, ax, p.flip && p.flip[ax]); const map = [];
         r.v.forEach((pt, i) => { if (p.merge && Math.abs(pt[ax]) <= p.mergeDist) map[i] = i; else { const q = pt.slice(); q[ax] = -q[ax]; map[i] = r.v.length; r.v.push(q); } });
         const fl = r.f.length; for (let i = 0; i < fl; i++) { r.f.push(r.f[i].map(x => map[x]).reverse()); r.fm.push(r.fm[i] || 0); }
         r.le.slice().forEach(e => r.le.push([map[e[0]], map[e[1]]])); r.compact(); });
@@ -723,7 +735,8 @@ const Mods = {
       const r = m.clone(); const n = m.v.length; const vn = m.v.map(() => [0, 0, 0]);
       m.f.forEach((f, fi) => { const fn = m.faceNormal(fi); f.forEach(x => { vn[x] = V.add(vn[x], fn); }); });
       const t = p.thickness; const o1 = (p.offset + 1) / 2, o0 = (p.offset - 1) / 2; // зміщення двох оболонок вздовж нормалі
-      r.v = m.v.map((pt, i) => V.add(pt, V.mul(V.norm(vn[i]), t * o1))).concat(m.v.map((pt, i) => V.add(pt, V.mul(V.norm(vn[i]), t * o0))));
+      const ev = m.v.map(() => 1); if (p.even) { const acc = m.v.map(() => [0, 0]); m.f.forEach((f, fi) => { const fn = m.faceNormal(fi); f.forEach(x => { const d = V.dot(V.norm(vn[x]), fn); acc[x][0] += d; acc[x][1]++; }); }); acc.forEach((a, i) => { if (a[1]) ev[i] = Math.min(3, 1 / Math.max(.34, a[0] / a[1])); }); }
+      r.v = m.v.map((pt, i) => V.add(pt, V.mul(V.norm(vn[i]), t * o1 * ev[i]))).concat(m.v.map((pt, i) => V.add(pt, V.mul(V.norm(vn[i]), t * o0 * ev[i]))));
       r.f = m.f.map(f => f.slice()).concat(m.f.map(f => f.map(x => x + n).reverse())); r.fm = m.fm.concat(m.fm);
       if (p.rim) regionBoundary(m, m.f.map((_, i) => i)).forEach(([a, b]) => { r.f.push([b, a, a + n, b + n]); r.fm.push(0); });
       r.le = []; r.sel = { mode: 'v', v: new Set(), e: new Set(), f: new Set() }; return r;
@@ -738,7 +751,7 @@ const Mods = {
   }
 };
 
-const api = { V, ek, ekp, Mesh, P, Ops, Mods, catmullClark, regionBoundary };
+const api = { V, ek, ekp, Mesh, P, Ops, Mods, catmullClark, regionBoundary, bisectMesh };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.B3DMesh = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -866,10 +879,11 @@ class Emu {
   evalMesh(o) {
     if (o.type === 'FONT') return this.textMesh ? this.textMesh(o) : null;
     const base = this.mesh(o); if (!base) return null;
-    const key = base._ver + '|' + JSON.stringify(o.mods);
+    const key = base._ver + '|' + JSON.stringify(o.mods) + '|' + (this.S.mode === 'EDIT' && this.S.active === o.id);
     if (o._ek === key && o._em) return o._em;
     let m = base; let any = false;
-    for (const md of o.mods) { if (!md.show || !SUPPORTED_MODS.has(md.type)) continue; const r = Mods.apply(md.type, md.p, m); if (r) { m = r; any = true; } }
+    const edm = this.S.mode === 'EDIT' && this.S.active === o.id;
+    for (const md of o.mods) { if (!md.show || !SUPPORTED_MODS.has(md.type) || (edm && md.edit === false)) continue; const r = Mods.apply(md.type, md.p, m); if (r) { m = r; any = true; } }
     o._ek = key; o._em = any ? m : base; return o._em;
   }
   touch(o) { const m = this.mesh(o); if (m) m._ver = (m._ver || 0) + 1; if (o) { o._ek = null; } }
@@ -1017,7 +1031,7 @@ class Emu {
   addModifier(type) {
     const a = this.active(); if (!a || (a.type !== 'MESH')) return this.toast('Модифікатори доступні для сіток', true);
     this.push('Додати модифікатор'); const p = Mods.defaults[type] ? Mods.defaults[type]() : {};
-    const names = new Set(a.mods.map(m => m.name)); let n = MODN[type]; for (let i = 1; names.has(n); i++) n = MODN[type] + '.' + String(i).padStart(3, '0');
+    const names = new Set(a.mods.map(m => m.name)); const base0 = type === 'SUBSURF' ? 'Поділ' : MODN[type]; let n = base0; for (let i = 1; names.has(n); i++) n = base0 + '.' + String(i).padStart(3, '0');
     a.mods.push({ type, name: n, show: true, render: true, open: true, p });
     if (!SUPPORTED_MODS.has(type)) this.toast('«' + MODN[type] + '» в емуляторі не обчислюється — спробуй у Blender');
     this.rec('modifier_add', { type }); this.changed('modifier', true);
@@ -1033,7 +1047,7 @@ class Emu {
     else if (op === 'apply') {
       if (this.S.mode === 'EDIT') return this.toast('Застосувати модифікатор можна лише в режимі об’єкта', true);
       if (this.users(a.data) > 1) return this.toast('Модифікатор не можна застосувати до даних з кількома користувачами', true);
-      this.push('Застосувати модифікатор');
+      this.push('Застосувати модифікатор'); if (i > 0) this.toast('Застосований модифікатор був не першим — результат може відрізнятися від очікуваного');
       let m = this.mesh(a); for (let k = 0; k <= i; k++) { const mm = a.mods[k]; if (!mm.show || !SUPPORTED_MODS.has(mm.type)) continue; if (k < i) continue; const r = Mods.apply(mm.type, mm.p, m); if (r) m = r; }
       // застосовуємо лише цей модифікатор (як Blender — до базової сітки)
       const r = SUPPORTED_MODS.has(md.type) ? Mods.apply(md.type, md.p, this.mesh(a)) : null;
@@ -1103,7 +1117,7 @@ class Emu {
         if (base) { r.mesh = base.counts(); r.smooth = base.smooth; }
         if (em) { r.eval = em.counts(); const bb = em.bbox(); r.dims = [0, 1, 2].map(k => round((bb.max[k] - bb.min[k]) * Math.abs(o.scale[k]))); r.bbox = { min: bb.min.map(x => round(x)), max: bb.max.map(x => round(x)) };
           const emap = em.edgeMap(); let nm = 0; emap.forEach(fs => { if (fs.length !== 2) nm++; }); r.nonManifold = nm; r.manifold = nm === 0 && em.f.length > 0; }
-        r.mods = o.mods.map(m => ({ type: m.type, name: m.name, show: m.show, p: JSON.parse(JSON.stringify(m.p)) }));
+        r.mods = o.mods.map(m => ({ type: m.type, name: m.name, show: m.show, edit: m.edit !== false, p: JSON.parse(JSON.stringify(m.p)) }));
         r.mats = o.mats.map(id => { const m = S.mats[id]; return m ? { name: m.name, color: m.color.map(x => round(x, 3)), hex: this.hex(m.color), metallic: round(m.metallic, 3), roughness: round(m.roughness, 3), alpha: round(m.alpha, 3), ior: m.ior, emStr: m.emStr } : null; });
         if (base) { const used = {}; base.fm.forEach(x => used[x] = (used[x] || 0) + 1); r.faceMats = used; }
       }
@@ -1526,6 +1540,8 @@ const I = {
   eye: sv('<path d="M1 8s2.5-4.5 7-4.5S15 8 15 8s-2.5 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2" fill="currentColor"/>'),
   eyeoff: sv('<path d="M2 6c2 3 4 3.5 6 3.5S12 9 14 6M4 9l-1.5 2M12 9l1.5 2M8 9.5V12"/>'),
   monitor: sv('<rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/>'),
+  medit: sv('<path d="M8 2l6 11H2z"/><circle cx="8" cy="2.5" r="1.3"/><circle cx="2.5" cy="12.5" r="1.3"/><circle cx="13.5" cy="12.5" r="1.3"/>'),
+  mcage: sv('<rect x="3" y="3" width="10" height="10"/><path d="M3 8h10M8 3v10"/>'),
   rcam: sv('<rect x="2" y="5" width="12" height="8" rx="1.5"/><circle cx="8" cy="9" r="2.3"/><path d="M5 5l1-2h4l1 2"/>'),
   coll: sv('<rect x="2" y="4" width="12" height="9" rx="1"/><path d="M2 6h12"/>'),
   scene: sv('<path d="M2 12l4-6 3 4 2-2 3 4z" fill="currentColor" stroke="none"/><circle cx="11" cy="4" r="1.5"/>'),
@@ -1742,10 +1758,13 @@ Emu.prototype.modBody = function (md, i) {
     + this.pnl('ar_mg' + i, '', '', { head: this.cb(k + 'mg', 'Злиття', () => p.merge, v => { p.merge = v; }), closed: true });
   if (md.type === 'MIRROR') { const ax = (arr, kk) => `<div class="tog">${['X', 'Y', 'Z'].map((n, j) => `<span class="${arr[j] ? 'on' : ''}" data-tg="${kk}${j}">${n}</span>`).join('')}</div>`;
     this.B[k + 'ax'] = { arr: p.axis }; this.B[k + 'bs'] = { arr: p.bisect };
-    return `<div class="row"><span class="lb">Вісь</span><div class="ct">${ax(p.axis, k + 'ax')}</div></div><div class="row"><span class="lb">Розполовинити</span><div class="ct">${ax(p.bisect, k + 'bs')}</div></div><div class="row"><span class="lb">Перевернути U</span><div class="ct"><div class="tog"><span>X</span><span>Y</span><span>Z</span></div></div></div><div class="row"><span class="lb">Дзеркальний об’єкт</span><div class="ct"><div class="sel"></div></div></div>`
-      + `<div class="row"><span class="lb"></span><div class="ct">${this.cb(k + 'clip', 'Відсікання', () => p.clip, v => { p.clip = v; })}</div></div><div class="row"><span class="lb"></span><div class="ct">${this.cb(k + 'mg', 'Злиття', () => p.merge, v => { p.merge = v; })} ${this.fld(k + 'md', '', () => p.mergeDist, v => { p.mergeDist = Math.max(0, v); }, 'len', { c: 1 })}</div></div>`; }
-  if (md.type === 'SUBSURF') return `<div class="row"><div class="ct"><div class="tog"><span class="on">Катмулл-Кларк</span><span>Прості</span></div></div></div><div class="row"><span class="lb">Рівні вікна перегляду</span><div class="ct">${this.fld(k + 'lv', '', () => p.levels, v => { p.levels = Math.max(0, Math.min(4, Math.round(v))); }, 'int', { c: 1 })}</div></div><div class="row"><span class="lb">Рендер</span><div class="ct">${this.fld(k + 'rl', '', () => p.render, v => { p.render = Math.max(0, Math.min(6, Math.round(v))); }, 'int', { c: 1 })}</div></div><div class="row"><span class="lb"></span><div class="ct">${this.cb(k + 'opt', 'Оптимальне відображення', () => true, () => { })}</div></div>`;
-  if (md.type === 'SOLIDIFY') return `<div class="row"><span class="lb">Режим</span><div class="ct"><div class="sel">Простий</div></div></div><div class="row"><span class="lb">Товщина</span><div class="ct">${this.fld(k + 'th', '', () => p.thickness, v => { p.thickness = v; }, 'len', { c: 1 })}</div></div><div class="row"><span class="lb">Зміщення</span><div class="ct">${this.fld(k + 'of', '', () => p.offset, v => { p.offset = Math.max(-1, Math.min(1, v)); }, 'f', { c: 1, dec: 4, slider: 1, min: -1, max: 1 })}</div></div><div class="row"><span class="lb"></span><div class="ct">${this.cb(k + 'rim', 'Заповнити обідок', () => p.rim, v => { p.rim = v; })}</div></div>`;
+    const dis = `<div class="tog dis3"><span>X</span><span>Y</span><span>Z</span></div>`;
+    return `<div class="row"><span class="lb">Вісь</span><div class="ct">${ax(p.axis, k + 'ax')}</div></div><div class="row"><span class="lb">Половинення</span><div class="ct">${ax(p.bisect, k + 'bs')}</div></div><div class="row"><span class="lb dis3">Переверт</span><div class="ct">${dis}</div></div>`
+      + `<div class="row"><span class="lb">Об’єкт дзеркала</span><div class="ct"><div class="sel dis3" title="В емуляторі — лише власний центр об’єкта">Об’єкт</div></div></div>`
+      + `<div class="row"><span class="lb"></span><div class="ct">${this.cb(k + 'clip', 'Clipping', () => p.clip, v => { p.clip = v; })}</div></div><div class="row"><span class="lb">Об’єднання</span><div class="ct">${this.cb(k + 'mg', '', () => p.merge, v => { p.merge = v; })} ${this.fld(k + 'md', '', () => p.mergeDist, v => { p.mergeDist = Math.max(0, v); }, 'len', { c: 1 })}</div></div>`
+      + `<div class="row"><span class="lb dis3">Bisect Distance</span><div class="ct"><div class="nf c dis3"><span class="nv">${this.fmtLen(p.mergeDist)}</span></div></div></div>` + this.pnl('mi_dat' + i, 'Дані', '<div class="note">UV і групи вершин в емуляторі не використовуються.</div>', { closed: true }); }
+  if (md.type === 'SUBSURF') return `<div class="row"><div class="ct"><div class="tog"><span class="${p.simple ? '' : 'on'}" data-ssm="${i}|0">Катмул-Кларк</span><span class="${p.simple ? 'on' : ''}" data-ssm="${i}|1">Простий</span></div></div></div><div class="row"><span class="lb">Рівні огляду</span><div class="ct">${this.fld(k + 'lv', '', () => p.levels, v => { p.levels = Math.max(0, Math.min(4, Math.round(v))); }, 'int', { c: 1 })}</div></div><div class="row"><span class="lb">Рендер</span><div class="ct">${this.fld(k + 'rl', '', () => p.render, v => { p.render = Math.max(0, Math.min(6, Math.round(v))); }, 'int', { c: 1 })}</div></div><div class="row"><span class="lb"></span><div class="ct">${this.cb(k + 'opt', 'Оптимальний показ', () => p.optimal !== false, v => { p.optimal = v; })}</div></div>` + this.pnl('ss_adv' + i, 'Просунуто', '<div class="note">Якість 3, згладжування UV — як у Blender за замовчуванням.</div>', { closed: true });
+  if (md.type === 'SOLIDIFY') return `<div class="row"><span class="lb">Режим</span><div class="ct"><div class="sel">Простий</div></div></div><div class="row"><span class="lb">Товщина</span><div class="ct">${this.fld(k + 'th', '', () => p.thickness, v => { p.thickness = v; }, 'len', { c: 1 })}</div></div><div class="row"><span class="lb">Зміщення</span><div class="ct">${this.fld(k + 'of', '', () => p.offset, v => { p.offset = Math.max(-1, Math.min(1, v)); }, 'f', { c: 1, dec: 4, slider: 1, min: -1, max: 1 })}</div></div><div class="row"><span class="lb"></span><div class="ct">${this.cb(k + 'even', 'Рівномірна товщина', () => !!p.even, v => { p.even = v; })}</div></div><div class="row"><span class="lb"></span><div class="ct">${this.cb(k + 'rim', 'Заповнити обідок', () => p.rim, v => { p.rim = v; })}</div></div>`;
   if (md.type === 'BEVEL') return `<div class="row"><div class="ct"><div class="tog"><span>Вершини</span><span class="on">Ребра</span></div></div></div><div class="row"><span class="lb">Тип ширини</span><div class="ct"><div class="sel">Зміщення</div></div></div><div class="row"><span class="lb">Кількість</span><div class="ct">${this.fld(k + 'am', '', () => p.amount, v => { p.amount = Math.max(0, v); }, 'len', { c: 1 })}</div></div><div class="row"><span class="lb">Сегменти</span><div class="ct">${this.fld(k + 'sg', '', () => p.segments, v => { p.segments = 1; this.toast('В емуляторі фаска має 1 сегмент'); }, 'int', { c: 1 })}</div></div>`
     + `<div class="row"><span class="lb">Метод обмеження</span><div class="ct"><div class="tog">${[['NONE', 'Немає'], ['ANGLE', 'Кут']].map(([v, n]) => `<span class="${p.limit === v ? 'on' : ''}" data-lim="${k}|${v}">${n}</span>`).join('')}</div></div></div>${p.limit === 'ANGLE' ? `<div class="row"><span class="lb">Кут</span><div class="ct">${this.fld(k + 'ang', '', () => p.angle * D2R, v => { p.angle = Math.max(0, Math.min(180, v * R2D)); }, 'deg', { c: 1 })}</div></div>` : ''}`;
   return '<div class="note">Цей модифікатор в емуляторі не обчислюється — сітка показується без змін. Спробуй його у Blender.</div>';
@@ -1753,7 +1772,8 @@ Emu.prototype.modBody = function (md, i) {
 Emu.prototype.prop_modifiers = function (o) {
   if (!o) return ''; let h = `<div class="ptitle">${I.objp}<span>${esc(o.name)}</span></div><div class="row"><div class="btn" data-a="addmod">${I.plus}Додати модифікатор</div></div>`;
   o.mods.forEach((md, i) => {
-    const head = `<span class="mgrip" data-mg="${i}" style="cursor:grab;opacity:.6">⣿</span><span class="tf" style="flex:1 1 auto;min-width:70px;background:#282828;height:20px;padding:0 4px"><input data-mrn="${i}" value="${esc(md.name)}"></span><span class="ibtn${md.show ? ' on' : ''}" data-mshow="${i}" title="Показувати у вікні перегляду">${I.monitor}</span><span class="ibtn${md.render ? ' on' : ''}" data-mrend="${i}" title="Використовувати під час рендера">${I.rcam}</span><span class="ibtn" data-mmenu="${i}">⌄</span><span class="ibtn" data-mdel="${i}" title="Видалити">${I.x}</span>`;
+    const MI = { SUBSURF: '▣', MIRROR: '⧓', ARRAY: '⫴', SOLIDIFY: '◰', BEVEL: '◩' };
+    const head = `<span style="opacity:.8;width:14px;text-align:center">${MI[md.type] || '▫'}</span><span class="tf" style="flex:1 1 30px;min-width:22px;background:#282828;height:20px;padding:0 4px;overflow:hidden"><input data-mrn="${i}" value="${esc(md.name)}"></span><span class="ibtn${md.edit !== false ? ' on' : ''}" data-medit="${i}" title="Показувати в режимі редагування">${I.medit}</span><span class="ibtn dis3" title="На каркасі (в емуляторі не змінюється)">${I.mcage}</span><span class="ibtn${md.show ? ' on' : ''}" data-mshow="${i}" title="Показувати у вікні перегляду">${I.monitor}</span><span class="ibtn${md.render ? ' on' : ''}" data-mrend="${i}" title="Використовувати під час рендера">${I.rcam}</span><span class="ibtn" data-mmenu="${i}">⌄</span><span class="ibtn" data-mdel="${i}" title="Видалити">${I.x}</span><span class="mgrip" data-mg="${i}" title="Перетягни, щоб змінити порядок" style="cursor:grab;opacity:.7;padding:0 3px;touch-action:none">⣿</span>`;
     const closed = md.open === false;
     h += `<div class="pnl${closed ? ' closed' : ''}" data-mod="${i}"><div class="ph"><span class="tri" data-mtog="${i}">${closed ? '▶' : '▼'}</span>${head}</div><div class="pb">${closed ? '' : this.modBody(md, i)}</div></div>`;
   });
@@ -1973,6 +1993,8 @@ Emu.prototype.bindUI = function () {
     if ((el = t.closest('[data-cb]'))) { const b = this.B[el.dataset.cb]; if (b && b.set) { this.push('Перемкнути'); b.set(!b.get()); this.rec('toggle', { key: el.dataset.cb, v: b.get() }); this.afterSet(true); } return; }
     if ((el = t.closest('[data-sel]'))) { const b = this.B[el.dataset.sel]; if (b && b.set) { const r = el.getBoundingClientRect(); showMenu(r.left, r.bottom + 2, null, b.opts.map(([v, n]) => ({ t: n, icon: v === b.get() ? I.chk : '', f: () => { this.push('Змінити'); b.set(v); this.rec('enum', { key: el.dataset.sel, v }); this.afterSet(true); } }))); } return; }
     if ((el = t.closest('[data-tg]'))) { const k = el.dataset.tg; const key = k.slice(0, -1), j = +k.slice(-1); const b = this.B[key]; if (b) { this.push('Перемкнути вісь'); b.arr[j] = !b.arr[j]; this.rec('toggle', { key, j, v: b.arr[j] }); this.afterSet(true); } return; }
+    if ((el = t.closest('[data-ssm]'))) { const [i, v] = el.dataset.ssm.split('|'); const a = this.active(); this.push('Змінити'); a.mods[+i].p.simple = v === '1'; this.rec('subsurf_mode', { simple: v === '1' }); this.afterSet(true); return; }
+    if ((el = t.closest('[data-medit]'))) { const a = this.active(); const md = a.mods[+el.dataset.medit]; this.push('Показ модифікатора'); md.edit = md.edit === false; this.rec('modifier_edit', { type: md.type, v: md.edit }); this.touch(a); this.changed('modifier', true); return; }
     if ((el = t.closest('[data-lim]'))) { const [k, v] = el.dataset.lim.split('|'); const i = +k.slice(1, -1); const a = this.active(); this.push('Змінити'); a.mods[i].p.limit = v; this.afterSet(true); return; }
     if ((el = t.closest('[data-lt]'))) { const a = this.active(); this.push('Тип світла'); a.light.type = el.dataset.lt; if (el.dataset.lt === 'SUN' && a.light.power > 100) a.light.power = 1; else if (el.dataset.lt !== 'SUN' && a.light.power < 10) a.light.power = 1000; this.rec('light_type', { type: el.dataset.lt }); this.afterSet(true); return; }
     if ((el = t.closest('[data-ta]'))) { const a = this.active(); this.push('Вирівнювання'); a.text.align = el.dataset.ta; this.touchText(a); this.afterSet(true); return; }
@@ -2021,8 +2043,8 @@ Emu.prototype.bindUI = function () {
   // перетягування модифікаторів за ⣿
   root.addEventListener('pointerdown', e => { const g = e.target.closest('[data-mg]'); if (!g) return; e.preventDefault(); const from = +g.dataset.mg; const pnls = [...root.querySelectorAll('[data-mod]')]; const rects = pnls.map(p => p.getBoundingClientRect()); let to = from; const ghost = pnls[from]; ghost.style.opacity = '.5';
     const mv = ev => { to = rects.findIndex(r => ev.clientY < r.top + r.height / 2); if (to < 0) to = rects.length - 1; else if (to > from) to--; pnls.forEach((p, i) => p.style.borderTop = i === (to >= from ? to + 1 : to) ? '2px solid #4772b3' : ''); };
-    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); ghost.style.opacity = ''; pnls.forEach(p => p.style.borderTop = ''); if (to !== from) this.moveModifier(from, to); };
-    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); ghost.style.opacity = ''; pnls.forEach(p => p.style.borderTop = ''); if (to !== from) this.moveModifier(from, to); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); });
   // шкала часу
   this.tlc.addEventListener('pointerdown', e => { const r = this.tlc.getBoundingClientRect(); const set = ev => { if (this.tlF) this.setFrame(Math.max(0, this.tlF(ev.clientX - r.left))); this.uiDirty = true; }; set(e); this.tlc.setPointerCapture(e.pointerId); const mv = ev => set(ev); const up = () => { this.tlc.removeEventListener('pointermove', mv); this.tlc.removeEventListener('pointerup', up); this.rec('frame', { frame: this.S.frame }); }; this.tlc.addEventListener('pointermove', mv); this.tlc.addEventListener('pointerup', up); });
 };
@@ -2082,8 +2104,8 @@ Emu.prototype.headerMenu = function (k, x, y) {
     view: [{ t: 'Панель інструментів', k: 'T', f: () => { this.$('.toolbar').classList.toggle('hidec'); } }, { t: 'Бічна панель', k: 'N', f: () => this.toggleN() }, '-', { t: 'Кадрувати вибране', k: 'Numpad .', f: () => this.frameSel() }, { t: 'Кадрувати все', k: 'Home', f: () => this.frameAll() }, '-', { t: 'Перспектива/Ортографічно', k: 'Numpad 5', f: () => { this.view.ortho = !this.view.ortho; this.changed('view', true); } }, { t: 'Точки огляду', sub: views }, { t: 'Камера', sub: () => [{ t: 'Вирівняти активну камеру за видом', k: 'Ctrl Alt Numpad 0', f: () => this.alignCamToView() }, { t: 'Встановити активний об’єкт як камеру', k: 'Ctrl Numpad 0', f: () => { const a = this.active(); if (a && a.type === 'CAMERA') { this.S.camera = a.id; this.viewCamera(true); } } }] }, '-', { t: 'Кадр анімації', sub: () => [{ t: 'Відтворити анімацію', k: 'Пробіл', f: () => this.play() }] }],
     sel: ed ? this.editMenu('sel') : [{ t: 'Усе', k: 'A', f: () => this.selectAll(true) }, { t: 'Нічого', k: 'Alt A', f: () => this.selectAll(false) }, { t: 'Інвертувати', k: 'Ctrl I', f: () => this.invertSel() }],
     add: this.addMenuItems(),
-    obj: [{ t: 'Трансформувати', sub: () => [{ t: 'Перемістити', k: 'G', f: () => this.startTransform('G') }, { t: 'Обернути', k: 'R', f: () => this.startTransform('R') }, { t: 'Масштабувати', k: 'S', f: () => this.startTransform('S') }, '-', { t: 'Вирівняти об’єкти', f: () => this.alignObjects() }] }, { t: 'Застосувати', k: 'Ctrl A', sub: () => this.applyItems() }, { t: 'Очистити', sub: () => [{ t: 'Розташування', k: 'Alt G', f: () => this.clearTransform('L') }, { t: 'Обертання', k: 'Alt R', f: () => this.clearTransform('R') }, { t: 'Масштаб', k: 'Alt S', f: () => this.clearTransform('S') }] }, { t: 'Прив’язати', k: 'Shift S', sub: () => this.snapItems() }, '-', { t: 'Колекція', sub: () => [{ t: 'Перемістити в колекцію', k: 'M', sub: () => this.collItems() }] }, '-', { t: 'Повторити останнє', k: 'Shift R', f: () => this.repeatLast() }, { t: 'Дублювати об’єкти', k: 'Shift D', f: () => { if (this.duplicate(false)) { this._dupPending = false; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, { t: 'Дублювати зв’язано', k: 'Alt D', f: () => { if (this.duplicate(true)) { this._dupPending = true; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, { t: 'Об’єднати', k: 'Ctrl J', f: () => this.join() }, '-',
-      { t: 'Батько', sub: () => [{ t: 'Об’єкт', k: 'Ctrl P', f: () => this.setParent() }, { t: 'Очистити батька', k: 'Alt P', f: () => this.clearParent(false) }, { t: 'Очистити й зберегти перетворення', f: () => this.clearParent(true) }] }, '-', { t: 'Затінити згладжено', f: () => this.shade(true) }, { t: 'Затінити пласко', f: () => this.shade(false) }, '-', { t: 'Перетворити', sub: () => [{ t: 'Сіть', f: () => this.convertToMesh() }] }, '-',
+    obj: [{ t: 'Трансформувати', sub: () => [{ t: 'Перемістити', k: 'G', f: () => this.startTransform('G') }, { t: 'Обернути', k: 'R', f: () => this.startTransform('R') }, { t: 'Масштабувати', k: 'S', f: () => this.startTransform('S') }, '-', { t: 'Вирівняти об’єкти', f: () => this.alignObjects() }] }, { t: 'Застосувати', k: 'Ctrl A', sub: () => this.applyItems() }, { t: 'Очистити', sub: () => [{ t: 'Розташування', k: 'Alt G', f: () => this.clearTransform('L') }, { t: 'Обертання', k: 'Alt R', f: () => this.clearTransform('R') }, { t: 'Масштаб', k: 'Alt S', f: () => this.clearTransform('S') }] }, { t: 'Прив’язати', k: 'Shift S', sub: () => this.snapItems() }, '-', { t: 'Колекція', sub: () => [{ t: 'Перемістити у Колекцію', k: 'M', sub: () => this.collItems() }] }, '-', { t: 'Повторити останнє', k: 'Shift R', f: () => this.repeatLast() }, { t: 'Дублювати об’єкти', k: 'Shift D', f: () => { if (this.duplicate(false)) { this._dupPending = false; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, { t: 'Дублювати зв’язано', k: 'Alt D', f: () => { if (this.duplicate(true)) { this._dupPending = true; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, { t: 'Об’єднати', k: 'Ctrl J', f: () => this.join() }, '-',
+      { t: 'Приріднення', sub: () => [{ t: 'Об’єкт', k: 'Ctrl P', f: () => this.setParent() }, { t: 'Очистити батька', k: 'Alt P', f: () => this.clearParent(false) }, { t: 'Очистити й зберегти перетворення', f: () => this.clearParent(true) }] }, '-', { t: 'Згладжене тонування', f: () => this.shade(true) }, { t: 'Shade Auto Smooth', dis: true, why: 'Недоступно в емуляторі', emu: this }, { t: 'Відтінити Плоско', f: () => this.shade(false) }, '-', { t: 'Конвертувати В', sub: () => [{ t: 'Сіть', f: () => this.convertToMesh() }] }, '-',
       { t: 'Анімація', sub: () => [{ t: 'Вставити ключовий кадр', k: 'I', f: () => this.keyInsert() }, { t: 'Видалити ключові кадри', k: 'Alt I', f: () => this.keyDelete() }] }, '-', { t: 'Показати/Сховати', sub: () => [{ t: 'Показати сховані', k: 'Alt H', f: () => this.unhideAll() }, { t: 'Сховати вибране', k: 'H', f: () => this.hideSel() }] }, '-', { t: 'Видалити', k: 'X', f: () => this.deleteSelected() }],
     mesh: this.editMenu('mesh'), vert: this.editMenu('vert'), edge: this.editMenu('edge'), face: this.editMenu('face'),
     uv: [{ t: 'Розгорнути', dis: true, why: 'UV-розгортання в емуляторі недоступне', emu: this }],
@@ -2109,7 +2131,13 @@ Emu.prototype.topMenu = function (k, x, y) {
 Emu.prototype.ctxMenu = function (x, y) {
   const r = this.root.getBoundingClientRect(); const S = this.S;
   if (S.mode === 'EDIT') return showMenu(r.left + x, r.top + y, 'Контекстне меню', [{ t: 'Поділити', f: () => this.subdivOp() }, { t: 'Видавити регіон', k: 'E', f: () => this.startOp('extrude') }, { t: 'Вставити грані', k: 'I', f: () => this.startOp('inset') }, { t: 'Скіс Ребер', k: 'Ctrl B', f: () => this.startOp('bevel') }, { t: 'Замкнутий розріз і зсув', k: 'Ctrl R', f: () => this.startOp('loopcut') }, { t: 'Об’єднання', k: 'M', sub: () => this.mergeItems() }, '-', { t: 'Видалити', sub: () => this.deleteItems() }]);
-  showMenu(r.left + x, r.top + y, 'Об’єкт', [{ t: 'Затінити згладжено', f: () => this.shade(true) }, { t: 'Затінити пласко', f: () => this.shade(false) }, '-', { t: 'Вставити ключовий кадр', k: 'I', f: () => this.keyInsert() }, '-', { t: 'Дублювати об’єкти', k: 'Shift D', f: () => { if (this.duplicate(false)) { this._dupPending = false; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, { t: 'Батько', sub: () => [{ t: 'Об’єкт', k: 'Ctrl P', f: () => this.setParent() }, { t: 'Очистити батька', k: 'Alt P', f: () => this.clearParent(true) }] }, '-', { t: 'Видалити', k: 'X', f: () => this.deleteSelected() }]);
+  const ND = (t, k) => ({ t, k, dis: true, why: 'Недоступно в емуляторі', emu: this });
+  showMenu(r.left + x, r.top + y, 'Об’єкт', [ND('Simple Lattice Create'), '-', { t: 'Згладжене тонування', f: () => this.shade(true) }, ND('Shade Auto Smooth'), { t: 'Відтінити Плоско', f: () => this.shade(false) }, '-',
+    { t: 'Конвертувати В', sub: () => [{ t: 'Сіть', f: () => this.convertToMesh() }] }, { t: 'Задати опорну точку', sub: () => [ND('Початок до геометрії'), ND('Початок до 3D-курсора')] }, '-', ND('Копіювати Об’єкти', 'Ctrl C'), ND('Вставити Об’єкти', 'Ctrl V'), '-',
+    { t: 'Дублювати об’єкти', k: 'Shift D', f: () => { if (this.duplicate(false)) { this._dupPending = false; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, { t: 'Дублювати пов’язано', k: 'Alt D', f: () => { if (this.duplicate(true)) { this._dupPending = true; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, '-',
+    { t: 'Перейменувати Активний Об’єкт…', k: 'F2', f: () => { const a = this.active(); if (!a) return; const n = window.prompt('Нова назва', a.name); if (n) this.rename(a, n); } }, '-',
+    { t: 'Дзеркалення', sub: () => [...['X', 'Y', 'Z'].map(A => ({ t: A + ' Глобально', f: () => this.mirrorObj(A.toLowerCase()) }))] }, { t: 'Підхоп', sub: () => this.snapItems() }, { t: 'Приріднення', sub: () => [{ t: 'Об’єкт', k: 'Ctrl P', f: () => this.setParent() }, { t: 'Очистити батька', k: 'Alt P', f: () => this.clearParent(true) }] }, { t: 'Перемістити у Колекцію', k: 'M', sub: () => this.collItems() }, '-',
+    { t: 'Вставити ключовий кадр', k: 'I', f: () => this.keyInsert() }, ND('Insert Keyframe with Keying Set', 'K'), '-', { t: 'Видалити', k: 'X', f: () => this.deleteSelected() }]);
 };
 Emu.prototype.invertSel = function () { const S = this.S; if (S.mode === 'EDIT') { const m = this.mesh(this.active()); const d = m.selSets(); if (m.sel.mode === 'v') m.sel.v = new Set(m.v.map((_, i) => i).filter(i => !d.v.has(i))); else if (m.sel.mode === 'e') m.sel.e = new Set(m.edges().map(([a, b]) => ek(a, b)).filter(k => !d.e.has(k))); else m.sel.f = new Set(m.f.map((_, i) => i).filter(i => !d.f.has(i))); } else S.sel = S.objects.filter(o => !o.hide && !S.sel.includes(o.id)).map(o => o.id); this.changed('select'); };
 Emu.prototype.hideSel = function () { this.push('Сховати'); this.selected().forEach(o => { o.hide = true; }); this.S.sel = []; this.changed('hide', true); };
@@ -2230,7 +2258,7 @@ Emu.prototype.modalUpdate = function () {
   }
   // застосувати
   const B = mo.base;
-  if (B.kind === 'v') { const m = this.mesh(B.obj); const L = M4.mul(M4.mul(B.inv, M), B.wm); B.idx.forEach((i, k) => { m.v[i] = M4.apply(L, B.pos[k]); }); this.touch(B.obj); }
+  if (B.kind === 'v') { const m = this.mesh(B.obj); const L = M4.mul(M4.mul(B.inv, M), B.wm); B.idx.forEach((i, k) => { m.v[i] = M4.apply(L, B.pos[k]); }); this.clipMirror(B, m); this.touch(B.obj); }
   else B.list.forEach(it => { const nw = M4.mul(mo.indiv && mo.type !== 'G' ? about([it.w[12], it.w[13], it.w[14]], mo.core) : M, it.w); const o = it.o; this.setWorld(o, nw);
     if (mo.type === 'G') { o.rot = it.rot.slice(); o.scale = it.scale.slice(); } else if (mo.type === 'R') { o.rot = eulerCompat(o.rot, it.rot); o.scale = it.scale.slice(); } else { o.rot = it.rot.slice();
       /* масштаб уздовж локальних осей (зберігає знак: дзеркалення S X −1) */ const c = mo.core, w = it.w; o.scale = [0, 1, 2].map(k => { const a = [w[4 * k], w[4 * k + 1], w[4 * k + 2]]; const L = Math.hypot(...a) || 1; const u = a.map(x => x / L); let f = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) f += u[i] * c[4 * j + i] * u[j]; return it.scale[k] * f; }); } });
@@ -2304,6 +2332,7 @@ Emu.prototype.handleKey = function (e) {
   if (c === 'ArrowRight' && !ctrl) { this.setFrame(sh ? S.fend : S.frame + 1); this.uiDirty = true; return true; }
   if (c === 'ArrowLeft' && !ctrl) { this.setFrame(sh ? S.fstart : S.frame - 1); this.uiDirty = true; return true; }
   if (c === 'ArrowUp') { this.jumpKey(1); return true; } if (c === 'ArrowDown') { this.jumpKey(-1); return true; }
+  if (ctrl && /^Digit[0-5]$/.test(c)) { this.subsurfLevel(+c.slice(5)); return true; }
   if (c === 'Tab') { if (S.mode === 'EDIT') this.setMode('OBJECT'); else this.setMode('EDIT'); this.ui.tool = ['extrude', 'inset', 'bevel', 'loopcut'].includes(this.ui.tool) ? 'select' : this.ui.tool; this.buildToolbar(); return true; }
   if (c === 'KeyN' && !ctrl) { this.toggleN(); return true; }
   if (c === 'KeyT' && !ctrl) { this.$('.toolbar').classList.toggle('hidec'); return true; }
@@ -2734,6 +2763,26 @@ Emu.prototype.renderLastOp = function () {
 (function () { if (typeof document === 'undefined') return;
   document.addEventListener('pointerdown', e => { const r = e.target && e.target.closest && e.target.closest('.b3d'); if (!r) return; const a = document.activeElement;
     if (a && a !== document.body && !r.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur(); }, true); })();
+/* ---------- модифікатори: Ctrl + 0…5, Clipping, дзеркалення об’єкта ---------- */
+(function () {
+const Emu = B3D.Emu; const M4 = Emu.M4;
+/* Ctrl + N: рівень «Поділу поверхні» для вибраних сіток (додає модифікатор, якщо його немає) */
+Emu.prototype.subsurfLevel = function (n) {
+  const objs = this.S.mode === 'EDIT' ? [this.active()].filter(Boolean) : this.selected().filter(o => o.type === 'MESH'); if (!objs.length) return;
+  this.push('Рівень поділу поверхні');
+  objs.forEach(o => { let md = o.mods.find(m => m.type === 'SUBSURF'); if (!md) { const p = B3DMesh.Mods.defaults.SUBSURF(); md = { type: 'SUBSURF', name: 'Поділ', show: true, render: true, open: true, p }; o.mods.push(md); this.rec('modifier_add', { type: 'SUBSURF', key: true }); }
+    md.p.levels = n; md.p.render = Math.max(md.p.render, n); this.touch(o); });
+  this.rec('subsurf_level', { n }); this.toast('Поділ поверхні: рівень ' + n); this.changed('modifier', true);
+};
+/* Clipping: вершини на площині дзеркала (у межах «Об’єднання») лишаються на ній, інші не переходять на інший бік */
+Emu.prototype.clipMirror = function (B, m) {
+  const o = B.obj; if (!o || !o.mods) return; o.mods.forEach(md => { if (md.type !== 'MIRROR' || !md.p.clip || !md.show) return;
+    [0, 1, 2].forEach(ax => { if (!md.p.axis[ax]) return; const tol = Math.max(md.p.mergeDist, 1e-6);
+      B.idx.forEach((i, k) => { const p0 = B.pos[k][ax]; if (Math.abs(p0) <= tol) m.v[i][ax] = 0; else if (p0 > 0 && m.v[i][ax] < 0 || p0 < 0 && m.v[i][ax] > 0) m.v[i][ax] = 0; }); }); });
+};
+/* Об’єкт → Дзеркалення → X/Y/Z Глобально */
+Emu.prototype.mirrorObj = function (ax) { this.startTransform('S', { axis: ax }); if (!this.modal) return; this.modal.num = '-1'; this.modalUpdate(); this.modalEnd(true); };
+})();
 
 /* ==== text.js ==== */
 /* B3D text — текстові об'єкти (кирилиця + латиниця), редагування тексту */
