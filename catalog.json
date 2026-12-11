@@ -1236,6 +1236,19 @@
          "new": true
         }
        ]
+      },
+      {
+       "title": "Матеріали та графічні текстури",
+       "desc": "",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 8",
+         "file": "9/3d/urok-8.html",
+         "open": true,
+         "new": true
+        }
+       ]
       }
      ]
     }
