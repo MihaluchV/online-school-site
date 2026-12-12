@@ -1332,7 +1332,7 @@ kbd:where(:not(.b3d *,.b3d-menu *)){font-family:"JetBrains Mono",monospace;font-
 .b3d.compact.sideopen .rcol{display:grid}
 .b3d.compact .side-tg{display:inline-flex}
 .b3d.compact .ws,.b3d.compact .tbr .fld{display:none}
-.b3d.compact .lcol{grid-template-rows:minmax(0,1fr) 52px}
+.b3d.compact .lcol{grid-template-rows:minmax(0,1fr) 62px}
 .b3d.short .tb{height:26px}.b3d.short{grid-template-rows:26px minmax(0,1fr) 20px}.b3d.short .st{font-size:10.5px}
 .b3d.compact .tlhdr .mi{display:none}
 .b3d.compact .npan{width:min(260px,80%)}
@@ -1372,6 +1372,32 @@ kbd:where(:not(.b3d *,.b3d-menu *)){font-family:"JetBrains Mono",monospace;font-
 .b3d-menu.nodem .ncols{display:grid;grid-template-columns:repeat(4,max-content);gap:0 14px}
 @media (max-width:700px){.b3d-menu.nodem .ncols{grid-template-columns:repeat(2,max-content)}}
 .b3d-menu.nodem .ncol .mt{padding-left:6px}
+/* текст (урок 9) */
+.b3d .fontrow .ct{gap:3px}.b3d .fontrow .fF{font:700 13px Georgia,serif;color:#ddd;flex:0 0 auto;padding:0 3px}
+.b3d .fontrow .fnm{flex:1 1 30px;min-width:24px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.b3d .fontrow .musr{flex:0 0 auto}
+/* шкала часу: автоключування, поповери, меню інтерполяції */
+.b3d .atl .ibtn.akey.on{background:#c43c3c;border-radius:50%;color:#fff}
+.b3d .atl .ibtn.car2{width:14px;min-width:14px;padding:0}
+.b3d-menu.tlpop{padding:10px 12px;min-width:250px;max-width:calc(100vw - 8px)}
+.b3d-menu.tlpop .pg{display:grid;grid-template-columns:110px 1fr;gap:6px;align-items:start;margin:3px 0}
+.b3d-menu.tlpop .pl{color:#aaa;text-align:right;padding-top:3px}.b3d-menu.tlpop .pl2{color:#bbb;margin:4px 0 3px}
+.b3d-menu.tlpop .sel{background:#2c2c2c;border:1px solid #3d3d3d;border-radius:4px;padding:3px 8px;margin-bottom:4px}
+.b3d-menu.tlpop .prow{padding:2px 0}.b3d-menu.tlpop .cb i{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:3px;background:#545454;margin-right:6px;font-style:normal;font-size:10px}
+.b3d-menu.tlpop .cb.on i{background:#4772b3}.b3d-menu.tlpop .dis3{opacity:.55}
+.b3d-menu.tlpop .pbtns{display:flex;gap:4px;margin-top:8px}.b3d-menu.tlpop .pbtn{flex:1;background:#545454;border-radius:4px;padding:4px 6px;text-align:center;cursor:pointer;white-space:nowrap;font-size:12px}
+.b3d-menu.tlpop .pbtn:hover{background:#656565}
+.b3d-menu.nodem .mt.ttl{color:#ddd;padding:2px 6px 6px;border-bottom:1px solid #3a3a3a;margin-bottom:4px}
+.b3d-menu.nodem.ipm .ncols{grid-template-columns:repeat(3,max-content)}
+@media (max-width:700px){.b3d-menu.nodem.ipm .ncols{grid-template-columns:repeat(2,max-content)}}
+.b3d-menu.nodem .it .ic{display:inline-grid;place-items:center;width:18px;margin-right:4px;color:#ccc}
+.b3d-menu.nodem .it .kb{margin-left:auto;padding-left:18px;color:#888}
+.b3d-menu.nodem .it{display:flex;align-items:center}
+.b3d .tgl2{display:flex}.b3d .tgl2 span{flex:1;text-align:center;background:#545454;padding:2px 6px}.b3d .tgl2 span.on{background:#4772b3}.b3d .tgl2 span:first-child{border-radius:4px 0 0 4px}.b3d .tgl2 span:last-child{border-radius:0 4px 4px 0}
+.b3d.compact .atl .ibtn.car2{display:none}
+.b3d .tlhdr .grp{flex-shrink:0}
+.b3d.compact .tlhdr .dd,.b3d.compact .tlhdr .clk2,.b3d.compact .tlhdr .nf[data-k="tls"]{display:none}
+.b3d.compact .tlhdr .nf[data-k="tlf"]{flex-basis:54px!important}.b3d.compact .tlhdr .nf[data-k="tle"]{flex:0 1 96px!important;min-width:70px}
 
 /* ===== доповнення до емулятора для уроків (без обмеження областю) ===== */
 .b3d .hl3{outline:3px solid #ffd43b!important;outline-offset:-3px}
@@ -2414,7 +2440,7 @@ class Emu {
     let o;
     if (type === 'CAMERA') { this.push('Додати камеру'); o = this.newObj('CAMERA', 'Камера'); o.cam = { lens: 50, type: 'PERSP', ortho: 7.3 }; if (!this.S.camera) this.S.camera = o.id; }
     else if (type === 'LIGHT') { this.push('Додати світло'); o = this.newObj('LIGHT', LIGHTN[sub] || 'Світло'); o.light = { type: sub || 'POINT', color: [1, 1, 1], power: sub === 'SUN' ? 1 : (sub === 'AREA' ? 1000 : 1000), radius: 0.1, spot: 45, size: 1 }; }
-    else if (type === 'FONT') { this.push('Додати текст'); o = this.newObj('FONT', 'Текст'); o.text = { body: 'Text', size: 1, extrude: 0, bevel: 0, align: 'LEFT' }; o.mats = []; }
+    else if (type === 'FONT') { this.push('Додати текст'); o = this.newObj('FONT', 'Текст'); o.text = B3D.tnorm ? B3D.tnorm({ body: 'Text', size: 1, extrude: 0, bevel: 0, align: 'LEFT' }) : { body: 'Text', size: 1, extrude: 0, bevel: 0, align: 'LEFT' }; o.mats = []; }
     else if (type === 'EMPTY') { this.push('Додати порожню'); o = this.newObj('EMPTY', 'Порожня'); o.empty = { kind: sub || 'PLAIN_AXES', size: 1 }; }
     o.loc = this.S.cursor.slice(); this.S.sel = [o.id]; this.S.active = o.id;
     this.ui.lastOp = { kind: 'add', prim: null, obj: o.id, p: {}, loc: o.loc.slice(), rot: [0, 0, 0], title: o.name };
@@ -2437,7 +2463,7 @@ class Emu {
     const S = this.S; const a = this.active();
     if (mode === 'EDIT') {
       if (!a) return this.toast('Немає активного об’єкта');
-      if (a.type === 'FONT') { S.mode = 'EDIT_TEXT'; this.textCaret = a.text.body.length; this.rec('mode', { mode: 'EDIT_TEXT' }); this.changed('mode', true); if (this.focusTextInput) this.focusTextInput(); return; }
+      if (a.type === 'FONT') { S.mode = 'EDIT_TEXT'; this.textCaret = a.text.body.length; this.textSel = null; this.textStyle = null; this.rec('mode', { mode: 'EDIT_TEXT' }); this.changed('mode', true); if (this.focusTextInput && !this.noTin) this.focusTextInput(); return; }
       if (a.type !== 'MESH') return this.toast('Режим редагування доступний для сіток і тексту');
       S.mode = 'EDIT'; S.sel = [a.id];
     } else S.mode = 'OBJECT';
@@ -2572,7 +2598,7 @@ class Emu {
   chan(path, i) { return path + '.' + i; }
   insertKey(o, path, idx) {
     const props = path ? [path] : ['loc', 'rot', 'scale']; const f = this.S.frame;
-    props.forEach(p => { const idxs = idx == null ? [0, 1, 2] : [idx]; idxs.forEach(i => { const k = this.chan(p, i); const arr = o.anim[k] || (o.anim[k] = []); const val = o[p][i]; const j = arr.findIndex(x => x[0] === f); if (j >= 0) arr[j][1] = val; else { arr.push([f, val]); arr.sort((a, b) => a[0] - b[0]); } }); });
+    props.forEach(p => { const idxs = idx == null ? [0, 1, 2] : [idx]; idxs.forEach(i => { const k = this.chan(p, i); const arr = o.anim[k] || (o.anim[k] = []); const val = o[p][i]; const j = arr.findIndex(x => x[0] === f); if (j >= 0) arr[j][1] = val; else { arr.push([f, val, this.S.newIp || 'BEZIER', 'AUTO']); arr.sort((a, b) => a[0] - b[0]); } }); });
   }
   keyInsert(path, idx) {
     const sel = this.S.mode === 'OBJECT' ? this.selected() : [this.active()].filter(Boolean); if (!sel.length) return;
@@ -2587,13 +2613,45 @@ class Emu {
   keyState(o, path, i) { const a = o.anim[this.chan(path, i)]; if (!a || !a.length) return 0; return a.some(x => x[0] === this.S.frame) ? 1 : 2; }
   evalCurve(keys, f) {
     if (!keys.length) return null; if (f <= keys[0][0]) return keys[0][1]; const n = keys.length; if (f >= keys[n - 1][0]) return keys[n - 1][1];
-    let i = 0; while (i < n - 1 && keys[i + 1][0] < f) i++;
+    let i = 0; while (i < n - 1 && keys[i + 1][0] <= f) i++; if (keys[i][0] === f) return keys[i][1];
     const [x0, y0] = keys[i], [x1, y1] = keys[i + 1]; const t = (f - x0) / (x1 - x0);
+    const ip = keys[i][2] || 'BEZIER', ez = keys[i][3] || 'AUTO';
+    if (ip === 'CONSTANT') return y0; if (ip === 'LINEAR') return y0 + (y1 - y0) * t;
+    if (ip !== 'BEZIER') return y0 + (y1 - y0) * B3D.ease(ip, ez, t);
     // Безьє з автоматичними «затиснутими» маніпуляторами (як у Blender за замовчуванням)
     const tan = j => { if (j <= 0 || j >= n - 1) return 0; const [xa, ya] = keys[j - 1], [xb, yb] = keys[j + 1], yc = keys[j][1]; if ((yc >= ya && yc >= yb) || (yc <= ya && yc <= yb)) return 0; return (yb - ya) / (xb - xa); };
     const m0 = tan(i) * (x1 - x0), m1 = tan(i + 1) * (x1 - x0); const t2 = t * t, t3 = t2 * t;
     return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * m1;
   }
+  /* ---------- ключові кадри на шкалі часу (вибір за номером кадру; діють на вибрані об'єкти) ---------- */
+  tlObjs() { return this.selected().filter(o => o.anim && Object.keys(o.anim).length); }
+  tlSel() { if (!this.ui.tlSel) this.ui.tlSel = new Set(); return this.ui.tlSel; }
+  tlKeyAt(f) { return this.allKeys().includes(f); }
+  tlSelect(f, extend) { const s = this.tlSel(); if (!extend) { s.clear(); if (f != null) s.add(f); } else if (f != null) { if (s.has(f)) s.delete(f); else s.add(f); } this.rec('key_select', { frames: [...s] }); this.changed('keyframe'); }
+  tlSelAll(on) { const s = this.tlSel(); s.clear(); if (on) this.allKeys().forEach(f => s.add(f)); this.rec('key_select', { frames: [...s] }); this.changed('keyframe'); }
+  tlSelected() { const ks = new Set(this.allKeys()); return [...this.tlSel()].filter(f => ks.has(f)).sort((a, b) => a - b); }
+  eachSelKey(fn) { const fr = new Set(this.tlSelected()); this.tlObjs().forEach(o => Object.keys(o.anim).forEach(k => o.anim[k].forEach(x => { if (fr.has(x[0])) fn(x, o, k); }))); }
+  /* зсунути вибрані ключі на d кадрів (base — копія anim для живого перетягування) */
+  tlShift(d, base) { d = Math.round(d); const fr = new Set(base.sel);
+    base.list.forEach(({ o, anim }) => { Object.keys(anim).forEach(k => { const moved = [], rest = []; anim[k].forEach(x => (fr.has(x[0]) ? moved : rest).push(x)); const mv = moved.map(x => [x[0] + d, x[1], x[2], x[3]]); const tgt = new Set(mv.map(x => x[0]));
+      o.anim[k] = rest.filter(x => !tgt.has(x[0])).map(x => x.slice()).concat(mv).sort((a, b) => a[0] - b[0]); }); });
+    const s = this.tlSel(); s.clear(); base.sel.forEach(f => s.add(f + d)); this.evalAnim(); this.changed('keyframe'); }
+  tlBase() { return { sel: this.tlSelected(), list: this.tlObjs().map(o => ({ o, anim: JSON.parse(JSON.stringify(o.anim)) })) }; }
+  tlRestore(base) { base.list.forEach(({ o, anim }) => { o.anim = anim; }); const s = this.tlSel(); s.clear(); base.sel.forEach(f => s.add(f)); this.evalAnim(); this.changed('keyframe', true); }
+  tlDelete() { const fr = new Set(this.tlSelected()); if (!fr.size) return this.toast('Ключові кадри не вибрано', true); this.push('Видалити ключові кадри'); let n = 0;
+    this.tlObjs().forEach(o => Object.keys(o.anim).forEach(k => { const b = o.anim[k].length; o.anim[k] = o.anim[k].filter(x => !fr.has(x[0])); n += b - o.anim[k].length; if (!o.anim[k].length) delete o.anim[k]; }));
+    this.tlSel().clear(); this.rec('keyframe_delete', { frames: [...fr], n }); this.evalAnim(); this.changed('keyframe', true); }
+  tlDup() { const sel = this.tlSelected(); if (!sel.length) return false; const b = this.tlBase(); // копія на тих самих кадрах, далі — перетягування
+    this.rec('key_duplicate', { frames: sel }); return b; }
+  setInterp(ip) { const fr = this.tlSelected(); if (!fr.length) return this.toast('Спершу виберіть ключові кадри', true); this.push('Інтерполяція ключкадрів'); this.eachSelKey(x => { x[2] = ip; if (!x[3]) x[3] = 'AUTO'; }); this.rec('interp', { ip, frames: fr }); this.evalAnim(); this.changed('keyframe', true); }
+  setEasing(ez) { const fr = this.tlSelected(); if (!fr.length) return this.toast('Спершу виберіть ключові кадри', true); this.push('Режим полегшування'); this.eachSelKey(x => { x[3] = ez; if (!x[2]) x[2] = 'BEZIER'; }); this.rec('easing', { ez, frames: fr }); this.evalAnim(); this.changed('keyframe', true); }
+  tlCopy() { const fr = this.tlSelected(); if (!fr.length) return this.toast('Спершу виберіть ключові кадри', true); const f0 = fr[0]; const clip = []; this.tlObjs().forEach(o => Object.keys(o.anim).forEach(k => o.anim[k].forEach(x => { if (fr.includes(x[0])) clip.push({ id: o.id, k, x: [x[0] - f0, x[1], x[2], x[3]] }); })));
+    B3D._kclip = clip; this.toast('Скопійовано ключових кадрів: ' + fr.length); this.rec('key_copy', { frames: fr }); }
+  tlPaste() { const clip = B3D._kclip; if (!clip || !clip.length) return this.toast('Буфер ключових кадрів порожній', true); this.push('Вставити ключові кадри'); const f = this.S.frame; const s = this.tlSel(); s.clear();
+    clip.forEach(c => { const o = this.obj(c.id); if (!o) return; const arr = o.anim[c.k] || (o.anim[c.k] = []); const nf = f + c.x[0]; const j = arr.findIndex(x => x[0] === nf); const nk = [nf, c.x[1], c.x[2], c.x[3]]; if (j >= 0) arr[j] = nk; else arr.push(nk); arr.sort((a, b) => a[0] - b[0]); s.add(nf); });
+    this.rec('key_paste', { frame: f }); this.evalAnim(); this.changed('keyframe', true); }
+  /* автоключування: після зміни перетворення вставити ключ для змінених властивостей */
+  autoKey(objs, path, idx) { if (!this.S.autoKey) return; (objs || this.selected()).forEach(o => this.insertKey(o, path, idx)); this.rec('keyframe_insert', { frame: this.S.frame, path: path || 'loc/rot/scale', idx, auto: true }); }
   evalAnim() { const f = this.S.frame; this.S.objects.forEach(o => Object.keys(o.anim).forEach(k => { const [p, i] = k.split('.'); const v = this.evalCurve(o.anim[k], f); if (v != null) o[p][+i] = v; })); }
   setFrame(f) { f = Math.round(f); if (f === this.S.frame) return; this.S.frame = f; this.evalAnim(); this.changed('frame'); }
   allKeys(objs) { const s = new Set(); (objs || this.selected()).forEach(o => Object.values(o.anim).forEach(a => a.forEach(x => s.add(x[0])))); return [...s].sort((a, b) => a - b); }
@@ -2623,12 +2681,12 @@ class Emu {
       if (o.type === 'LIGHT') r.light = Object.assign({}, o.light, { hex: this.hex(o.light.color) });
       if (o.type === 'CAMERA') r.camera = Object.assign({}, o.cam, { active: S.camera === o.id });
       r.anim = {}; Object.keys(o.anim).forEach(k => r.anim[k] = o.anim[k].map(x => [x[0], round(x[1], 4)]));
-      r.keyframes = this.allKeys([o]);
+      r.keyframes = this.allKeys([o]); r.interp = {}; Object.keys(o.anim).forEach(k => r.interp[k] = o.anim[k].map(x => [x[0], x[2] || 'BEZIER', x[3] || 'AUTO']));
       return r;
     });
     const a = this.active(); let edit = null;
     if (S.mode === 'EDIT' && a) { const m = this.mesh(a); const d = m.selSets(); edit = { mode: m.sel.mode, v: d.v.size, e: d.e.size, f: d.f.size, total: m.counts() }; }
-    return { mode: S.mode, pivot: S.pivot || 'MEDIAN', colls: (S.colls || []).map(c => ({ name: c.name, hide: !!c.hide, n: S.objects.filter(o => o.coll === c.id).length })), snapOn: !!S.snapOn, snapEl: S.snapEl || 'INCREMENT', cursor: S.cursor.slice(), active: a ? a.name : null, selected: this.selected().map(o => o.name), objects: objs, edit, frame: S.frame, fstart: S.fstart, fend: S.fend, fps: S.fps, unit: S.unit, engine: S.engine, res: [S.resX, S.resY, S.resP], fileFormat: S.fileFormat, camera: S.camera ? (this.obj(S.camera) || {}).name : null, cursor: S.cursor.slice(), shading: this.ui.shading, view: { ortho: this.view.ortho, cam: this.view.cam, name: this.view.name }, renders: this.renders || 0, savedRenders: this.savedRenders || 0, lastRender: this.lastRender || null, exported: this.exported || [], world: this.hex(S.world), log: this.log.slice(-100) };
+    return { mode: S.mode, pivot: S.pivot || 'MEDIAN', colls: (S.colls || []).map(c => ({ name: c.name, hide: !!c.hide, n: S.objects.filter(o => o.coll === c.id).length })), snapOn: !!S.snapOn, snapEl: S.snapEl || 'INCREMENT', cursor: S.cursor.slice(), active: a ? a.name : null, selected: this.selected().map(o => o.name), objects: objs, edit, frame: S.frame, fstart: S.fstart, fend: S.fend, fps: S.fps, unit: S.unit, engine: S.engine, res: [S.resX, S.resY, S.resP], fileFormat: S.fileFormat, ffContainer: S.ffContainer || 'MPEG4', ffCodec: S.ffCodec || 'H264', autoKey: !!S.autoKey, keySel: this.tlSelected ? this.tlSelected() : [], camera: S.camera ? (this.obj(S.camera) || {}).name : null, cursor: S.cursor.slice(), shading: this.ui.shading, view: { ortho: this.view.ortho, cam: this.view.cam, name: this.view.name }, renders: this.renders || 0, savedRenders: this.savedRenders || 0, lastRender: this.lastRender || null, exported: this.exported || [], world: this.hex(S.world), log: this.log.slice(-100) };
   }
   hex(c) { return '#' + c.slice(0, 3).map(x => Math.round(Math.max(0, Math.min(1, x)) ** (1 / 2.2) * 255).toString(16).padStart(2, '0')).join(''); }
   unhex(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255), (n >> 8 & 255), (n & 255)].map(x => (x / 255) ** 2.2); }
@@ -2637,6 +2695,24 @@ class Emu {
 }
 Emu.M4 = M4; Emu.PRIM = PRIM; Emu.MODN = MODN; Emu.LIGHTN = LIGHTN; Emu.SUPPORTED_MODS = SUPPORTED_MODS; Emu.D2R = D2R; Emu.R2D = R2D; Emu.trimNum = trimNum; Emu.UNITS = UNITS;
 window.B3D = window.B3D || {}; window.B3D.Emu = Emu;
+})();
+/* ---------- функції пом'якшення (як BLI_easing у Blender) ---------- */
+(function () {
+  const P = Math.PI;
+  const bounceOut = t => { if (t < 1 / 2.75) return 7.5625 * t * t; if (t < 2 / 2.75) { t -= 1.5 / 2.75; return 7.5625 * t * t + .75; } if (t < 2.5 / 2.75) { t -= 2.25 / 2.75; return 7.5625 * t * t + .9375; } t -= 2.625 / 2.75; return 7.5625 * t * t + .984375; };
+  const IN = {
+    SINE: t => 1 - Math.cos(t * P / 2), QUAD: t => t * t, CUBIC: t => t * t * t, QUART: t => t * t * t * t, QUINT: t => t * t * t * t * t,
+    EXPO: t => t === 0 ? 0 : Math.pow(2, 10 * (t - 1)), CIRC: t => 1 - Math.sqrt(Math.max(0, 1 - t * t)),
+    BACK: t => { const s = 1.70158; return t * t * ((s + 1) * t - s); }, BOUNCE: t => 1 - bounceOut(1 - t),
+    ELASTIC: t => { if (t === 0 || t === 1) return t; const p = .3, s = p / 4; return -(Math.pow(2, 10 * (t - 1)) * Math.sin(((t - 1) - s) * 2 * P / p)); }
+  };
+  const DYN = { BACK: 1, BOUNCE: 1, ELASTIC: 1 };
+  window.B3D.EASE_TYPES = Object.keys(IN);
+  window.B3D.ease = function (ip, ez, t) {
+    const f = IN[ip]; if (!f) return t; if (ez === 'AUTO' || !ez) ez = DYN[ip] ? 'OUT' : 'IN';
+    if (ez === 'IN') return f(t); if (ez === 'OUT') return 1 - f(1 - t);
+    return t < .5 ? f(2 * t) / 2 : 1 - f(2 - 2 * t) / 2;
+  };
 })();
 
 /* ==== view.js ==== */
@@ -3180,7 +3256,7 @@ function showMenu(x, y, title, items, level = 0, anchorEl) {
 }
 document.addEventListener('pointerdown', e => { if (openMenu && !e.target.closest('.b3d-menu') && !e.target.closest('.mi')) closeMenus(); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && openMenu) { closeMenus(); e.stopPropagation(); } }, true);
-B3D.showMenu = showMenu; B3D.closeMenus = closeMenus;
+B3D.showMenu = showMenu; B3D.closeMenus = closeMenus; B3D._pushMenu = el => { openMenu = openMenu || []; openMenu.push(el); };
 
 /* ---------- побудова DOM ---------- */
 Emu.prototype.buildUI = function () {
@@ -3272,7 +3348,7 @@ Emu.prototype.renderHeader = function () {
   const modeName = S.mode === 'OBJECT' ? 'Режим Об’єкта' : 'Режим Редагування';
   let h = `<span class="dd" data-a="editor">${I.camera.replace('currentColor', '#ddd')}<span class="car">⌄</span></span><span class="dd" data-a="mode">${S.mode === 'OBJECT' ? I.objp : I.datam}<span>${modeName}</span><span class="car">⌄</span></span>`;
   if (S.mode === 'EDIT') h += `<span class="grp" style="margin-left:4px"><span class="ibtn${sm === 'v' ? ' on' : ''}" data-sm="v" title="Вершина (1)">${I.vsel}</span><span class="ibtn${sm === 'e' ? ' on' : ''}" data-sm="e" title="Ребро (2)">${I.esel}</span><span class="ibtn${sm === 'f' ? ' on' : ''}" data-sm="f" title="Грань (3)">${I.fsel}</span></span>`;
-  const menus = S.mode === 'EDIT' ? [['view', 'Огляд'], ['sel', 'Вибір'], ['add', 'Додати'], ['mesh', 'Сіть'], ['vert', 'Вершина'], ['edge', 'Контур'], ['face', 'Грань'], ['uv', 'UV']] : S.mode === 'EDIT_TEXT' ? [['view', 'Огляд'], ['textm', 'Текст']] : [['view', 'Огляд'], ['sel', 'Вибір'], ['add', 'Додати'], ['obj', 'Об’єкт']];
+  const menus = S.mode === 'EDIT' ? [['view', 'Огляд'], ['sel', 'Вибір'], ['add', 'Додати'], ['mesh', 'Сіть'], ['vert', 'Вершина'], ['edge', 'Контур'], ['face', 'Грань'], ['uv', 'UV']] : S.mode === 'EDIT_TEXT' ? [['view', 'Огляд'], ['sel', 'Вибір'], ['textm', 'Текст']] : [['view', 'Огляд'], ['sel', 'Вибір'], ['add', 'Додати'], ['obj', 'Об’єкт']];
   h += menus.map(([k, t]) => `<span class="mi" data-hm="${k}">${t}</span>`).join('');
   h += `<span class="sp"></span><span class="dd" data-a="orient">${I.transform}<span class="olb">Глобально</span><span class="car">⌄</span></span><span class="dd" data-a="pivot" title="Опорна точка перетворення: ${esc((PIVOTS.find(p => p[0] === (S.pivot || 'MEDIAN')) || PIVOTS[3])[1])} (.)">${I[(PIVOTS.find(p => p[0] === (S.pivot || 'MEDIAN')) || PIVOTS[3])[2]]}<span class="car">⌄</span></span><span class="dd${S.snapOn ? ' on' : ''}" data-a="snapt" title="Прив’язка (Shift Tab)">${I.magnet}</span><span class="dd snel" data-a="snapel" title="Прив’язати до: ${S.snapEl === 'VERTEX' ? 'Вершина' : 'Приріст'}">${S.snapEl === 'VERTEX' ? I.snapv : I.snapi}<span class="car">⌄</span></span><span class="sp"></span>`;
   h += `<span class="ibtn${this.ui.xray ? ' on' : ''}" data-a="xray" title="Перемкнути рентген (Alt+Z)">${I.xray}</span><span class="grp"><span class="ibtn${sh === 'WIRE' ? ' on' : ''}" data-sh="WIRE" title="Каркас">${I.sh_wire}</span><span class="ibtn${sh === 'SOLID' ? ' on' : ''}" data-sh="SOLID" title="Суцільний">${I.sh_solid}</span><span class="ibtn${sh === 'MATERIAL' ? ' on' : ''}" data-sh="MATERIAL" title="Передогляд матеріалу">${I.sh_mat}</span><span class="ibtn${sh === 'RENDERED' ? ' on' : ''}" data-sh="RENDERED" title="Відмальований">${I.sh_rend}</span></span>`;
@@ -3390,15 +3466,15 @@ Emu.prototype.prop_material = function (o) {
 };
 const IMGS = () => B3D.IMGS;
 /* меню вузлів (клацання на кружечок ліворуч від поля) — 4 колонки, як у Blender */
-function showNodeMenu(x, y, cols, extra) {
-  closeMenus(); openMenu = [];
-  const el = document.createElement('div'); el.className = 'b3d-menu nodem';
-  const all = []; let h = '<div class="ncols">';
-  cols.forEach(c => { h += `<div class="ncol"><div class="mt">${esc(c.t)}</div>`; c.items.forEach(it => { all.push(it); h += `<div class="it${it.dis ? ' dis' : ''}" data-i="${all.length - 1}"><span>${esc(it.t)}</span></div>`; }); h += '</div>'; });
+function showNodeMenu(x, y, cols, extra, opts) {
+  opts = opts || {}; closeMenus(); openMenu = [];
+  const el = document.createElement('div'); el.className = 'b3d-menu nodem' + (opts.cls ? ' ' + opts.cls : '');
+  const all = []; let h = (opts.title ? `<div class="mt ttl">${esc(opts.title)}</div>` : '') + '<div class="ncols">';
+  cols.forEach(c => { h += `<div class="ncol"><div class="mt">${esc(c.t)}</div>`; c.items.forEach(it => { all.push(it); h += `<div class="it${it.dis ? ' dis' : ''}${it.on ? ' cur' : ''}" data-i="${all.length - 1}">${it.icon ? `<span class="ic">${it.icon}</span>` : ''}<span>${esc(it.t)}</span>${it.k ? `<span class="kb">${esc(it.k)}</span>` : ''}</div>`; }); h += '</div>'; });
   h += '</div>'; if (extra && extra.length) { h += '<div class="sep"></div>'; extra.forEach(it => { all.push(it); h += `<div class="it" data-i="${all.length - 1}"><span>${esc(it.t)}</span></div>`; }); }
   el.innerHTML = h; document.body.appendChild(el); openMenu.push(el);
   const r = el.getBoundingClientRect(); const vw = window.innerWidth, vh = window.innerHeight;
-  let px = x - r.width, py = y; if (px < 4) px = Math.min(4, x); if (px + r.width > vw - 4) px = Math.max(4, vw - r.width - 4); if (py + r.height > vh - 4) py = Math.max(4, vh - r.height - 4);
+  let px = opts.left ? x : x - r.width, py = y; if (px < 4) px = Math.min(4, x); if (px + r.width > vw - 4) px = Math.max(4, vw - r.width - 4); if (py + r.height > vh - 4) py = Math.max(4, vh - r.height - 4);
   el.style.left = px + 'px'; el.style.top = py + 'px';
   el.addEventListener('pointerup', e => { const itEl = e.target.closest('.it'); if (!itEl) return; const it = all[+itEl.dataset.i]; if (e.pointerType === 'touch' || e.pointerType === 'pen') eatClick(); if (it.dis) { if (it.why && it.emu) it.emu.toast(it.why); return; } closeMenus(); if (it.f) setTimeout(() => it.f(), 0); });
   el.addEventListener('pointerdown', e => e.stopPropagation());
@@ -3417,11 +3493,30 @@ Emu.prototype.prop_data = function (o) {
     this.B.lcol = { set: hx => { L.color = this.unhex(hx); } };
     h += this.pnl('l_set', 'Світло', `<div class="row"><span class="lb"></span><div class="ct">${this.cb('lshadow', 'Тінь', () => L.shadow !== false, v => { L.shadow = v; this.rec('light_shadow', { name: o.name, v }); })}</div></div><div class="row"><span class="lb">Колір</span><div class="ct"><div class="sw" style="background:${this.hex(L.color)}"><input type="color" data-col="lcol" value="${this.hex(L.color)}"></div></div></div><div class="row"><span class="lb">${L.type === 'SUN' ? 'Сила' : 'Потужність'}</span><div class="ct">${this.fld('lpow', '', () => L.power, v => { L.power = Math.max(0, v); }, 'f', { c: 1, unit: L.type === 'SUN' ? '' : 'W', dec: L.type === 'SUN' ? 3 : 0 })}</div></div>`
       + (L.type === 'SPOT' ? `<div class="row"><span class="lb">Розмір пучка</span><div class="ct">${this.fld('lsp', '', () => L.spot * D2R, v => { L.spot = Math.max(1, Math.min(180, v * R2D)); }, 'deg', { c: 1 })}</div></div>` : '') + (L.type === 'AREA' ? `<div class="row"><span class="lb">Розмір</span><div class="ct">${this.fld('lsz', '', () => L.size, v => { L.size = Math.max(0.01, v); }, 'len', { c: 1 })}</div></div>` : `<div class="row"><span class="lb">Радіус</span><div class="ct">${this.fld('lrad', '', () => L.radius, v => { L.radius = Math.max(0, v); }, 'len', { c: 1 })}</div></div>`)); }
-  else if (o.type === 'FONT') { const t = o.text; h += this.pnl('t_shape', 'Форма', `<div class="row"><span class="lb">Роздільність передогляду</span><div class="ct">${this.fld('tres', '', () => 12, () => { }, 'int', { c: 1 })}</div></div>`, { closed: true })
-    + this.pnl('t_geo', 'Геометрія', `<div class="row"><span class="lb">Видавлювання</span><div class="ct">${this.fld('text', '', () => t.extrude, v => { t.extrude = Math.max(0, v); this.touchText(o); }, 'len', { c: 1 })}</div></div><div class="sublb">Фаска</div><div class="row"><span class="lb">Глибина</span><div class="ct">${this.fld('tbev', '', () => t.bevel, v => { t.bevel = Math.max(0, v); this.touchText(o); }, 'len', { c: 1 })}</div></div>`)
-    + this.pnl('t_font', 'Шрифт', `<div class="row"><span class="lb">Звичайний</span><div class="ct"><div class="sel">Bfont Regular</div></div></div><div class="row"><span class="lb">Розмір</span><div class="ct">${this.fld('tsize', '', () => t.size, v => { t.size = Math.max(0.01, v); this.touchText(o); }, 'f', { c: 1 })}</div></div>`)
-    + this.pnl('t_par', 'Абзац', `<div class="sublb">Вирівнювання</div><div class="row"><span class="lb">По горизонталі</span><div class="ct"><div class="tog">${[['LEFT', 'Ліворуч'], ['CENTER', 'По центру'], ['RIGHT', 'Праворуч']].map(([v, n]) => `<span class="${t.align === v ? 'on' : ''}" data-ta="${v}">${n}</span>`).join('')}</div></div></div>`)
-    + `<div class="note">Щоб змінити текст, натисни Tab (режим редагування) і набирай. Tab — вихід.</div>`; }
+  else if (o.type === 'FONT') { const t = B3D.tnorm(o.text); const tt = () => this.touchText(o);
+    const R = (lb, ct, kf) => `<div class="row"><span class="lb">${lb}</span><div class="ct">${ct}</div>${kf === false ? '' : '<span class="deco">•</span>'}</div>`;
+    const dd = (a, txt, dis) => `<div class="sel${dis ? ' dis3' : ''}" ${dis ? '' : `data-a="${a}"`} style="flex:1">${txt} <span class="car">⌄</span></div>`;
+    const nf = (k, get, set, kind, o2) => this.fld(k, '', get, v => { set(v); tt(); }, kind, Object.assign({ c: 1 }, o2 || {}));
+    const fname = k => (B3D.FONTS[k] || B3D.FONTS.bfont).name; const fus = k => ['r', 'b', 'i', 'bi'].filter(x => t.fonts[x] === k).length + this.S.objects.filter(x => x !== o && x.type === 'FONT' && x.text && x.text.fonts).reduce((n, x) => n + ['r', 'b', 'i', 'bi'].filter(z => x.text.fonts[z] === k).length, 0);
+    const VAL = { TOP_BASELINE: 'Top Baseline', TOP: 'Top', CENTER: 'Middle', BOTTOM_BASELINE: 'Bottom Baseline', BOTTOM: 'Bottom' }; const HAL = { LEFT: 'Зліва', CENTER: 'По центру', RIGHT: 'Справа' };
+    h += `<div class="row"><div class="tf" style="background:#282828">${I.datat || 'a'}<span style="margin-left:6px">${esc(o.name)}</span></div><span class="ibtn">${I.shield || ''}</span></div>`;
+    h += this.pnl('t_shape', 'Форма', R('Роздільність передогляду', nf('tres', () => t.res, v => { t.res = Math.max(1, Math.min(64, Math.round(v))); }, 'int'), true) + R('Рендер U', `<div class="nf dis3">0</div>`)
+      + `<div class="row"><span class="lb"></span><div class="ct"><label class="cb dis3"><i></i>Швидке редагування</label></div><span class="deco">•</span></div>` + R('Режим Заповнення', dd('', 'Обидва', true)))
+      + this.pnl('t_tex', 'Текстурний простір', '<div class="note">Недоступно в емуляторі</div>', { closed: true })
+      + this.pnl('t_geo', 'Геометрія', R('Зсув', nf('toff', () => t.offset, v => { t.offset = Math.max(-0.5 * t.size, Math.min(0.5 * t.size, v)); }, 'len')) + R('Витиснути', nf('text', () => t.extrude, v => { t.extrude = Math.max(0, v); }, 'len'))
+        + R('Об’єкт звуження', `<div class="sel dis3" style="flex:1">▣ Об’єкт</div>`, false) + R('Taper Radius', dd('', 'Заміщення', true))
+        + this.pnl('t_bev', 'Фаска', `<div class="row"><div class="ct"><div class="tog"><span class="on">Округлення</span><span class="dis3">Об’єкт</span><span class="dis3">Профіль</span></div></div></div>`
+          + R('Глибина', nf('tbev', () => t.bevel, v => { t.bevel = Math.max(0, v); }, 'len')) + R('Роздільність', nf('tbres', () => t.bres, v => { t.bres = Math.max(0, Math.min(16, Math.round(v))); }, 'int'))
+          + `<div class="row"><span class="lb"></span><div class="ct"><label class="cb dis3"><i></i>Заповнити торці</label></div><span class="deco">•</span></div>`, { sub: true }))
+      + this.pnl('t_font', 'Шрифт', [['r', 'Звичайний'], ['b', 'Жирний'], ['i', 'Похилий'], ['bi', 'Жирний похилий']].map(([sl, lb]) => `<div class="row fontrow"><span class="lb">${lb}</span><div class="ct"><span class="fF">F</span><div class="tf fnm" style="background:#282828" title="${esc(fname(t.fonts[sl]))}">${esc(fname(t.fonts[sl]))}</div><span class="musr">${fus(t.fonts[sl])}</span><span class="ibtn">${I.shield || ''}</span><span class="ibtn" data-a="tfont" data-fslot="${sl}" title="Відкрити шрифт">📁</span><span class="ibtn dis3">${I.x || '×'}</span></div></div>`).join('')
+        + this.pnl('t_ftr', 'Трансформація', R('Розмір', nf('tsize', () => t.size, v => { t.size = Math.max(0.01, v); }, 'f')) + R('Косування', nf('tshear', () => t.shear, v => { t.shear = Math.max(-1, Math.min(1, v)); }, 'f'))
+          + R('Шрифт з об’єкта', `<div class="tf dis3" style="flex:1"></div>`, false) + R('Текст по кривій', `<div class="sel dis3" style="flex:1">▣ Об’єкт</div>`, false)
+          + R('Позиція підкреслення', nf('tul', () => t.ul, v => { t.ul = Math.max(-0.2, Math.min(0.8, v)); }, 'f')) + R('Товщина підкреслення', nf('tut', () => t.ut, v => { t.ut = Math.max(0, Math.min(0.8, v)); }, 'f')) + R('Масштаб Зменшених Заголовних', `<div class="nf dis3">0.750</div>`), { sub: true }))
+      + this.pnl('t_par', 'Абзац', this.pnl('t_al', 'Вирівнювання', R('Горизонтально', dd('talign', HAL[t.align] || 'Зліва')) + R('Вертикально', dd('tvalign', VAL[t.valign] || 'Top Baseline')), { sub: true })
+        + this.pnl('t_sp', 'Інтервал', R('Інтервал між символами', nf('tcs', () => t.cs, v => { t.cs = Math.max(0, Math.min(10, v)); }, 'f')) + R('Інтервал між словами', nf('tws', () => t.ws, v => { t.ws = Math.max(0, Math.min(10, v)); }, 'f')) + R('Інтервал між рядками', nf('tls', () => t.ls, v => { t.ls = Math.max(0, Math.min(10, v)); }, 'f'))
+          + R('Зсув X', nf('tox', () => t.ox, v => { t.ox = v; }, 'len')) + R('Y', nf('toy', () => t.oy, v => { t.oy = v; }, 'len')), { sub: true }))
+      + this.pnl('t_box', 'Текстові поля', '<div class="note">Недоступно в емуляторі</div>', { closed: true }) + this.pnl('t_cp', 'Власні властивості', '<div class="note">Недоступно в емуляторі</div>', { closed: true })
+      + `<div class="note">Щоб змінити текст, натисни Tab (режим редагування) і набирай. Tab — вихід.</div>`; }
   else h += '<div class="note">Порожня (Empty) не має даних.</div>';
   return h;
 };
@@ -3439,8 +3534,12 @@ Emu.prototype.prop_render = function () {
 };
 Emu.prototype.prop_output = function () {
   const S = this.S; return `<div class="ptitle">${I.output}<span>Scene</span></div>` + this.pnl('out_fmt', 'Формат', `<div class="row"><span class="lb">Роздільність X</span><div class="ct">${this.fld('rx', '', () => S.resX, v => { S.resX = Math.max(4, Math.min(8000, Math.round(v))); }, 'int', { c: 1, unit: 'px' })}</div></div><div class="row"><span class="lb">Y</span><div class="ct">${this.fld('ry', '', () => S.resY, v => { S.resY = Math.max(4, Math.min(8000, Math.round(v))); }, 'int', { c: 1, unit: 'px' })}</div></div><div class="row"><span class="lb">%</span><div class="ct">${this.fld('rp', '', () => S.resP, v => { S.resP = Math.max(1, Math.min(100, Math.round(v))); }, 'pct', { c: 1, slider: 1, min: 1, max: 100 })}</div></div><div class="row"><span class="lb">Частота кадрів</span><div class="ct">${this.selF('fps', '', () => S.fps, [[24, '24 fps'], [25, '25 fps'], [30, '30 fps'], [60, '60 fps']], v => { S.fps = +v; })}</div></div>`)
-    + this.pnl('out_rng', 'Діапазон кадрів', `<div class="row"><span class="lb">Кадр Старт</span><div class="ct">${this.fld('fs', '', () => S.fstart, v => { S.fstart = Math.max(0, Math.round(v)); }, 'int', { c: 1 })}</div></div><div class="row"><span class="lb">Кінець</span><div class="ct">${this.fld('fe', '', () => S.fend, v => { S.fend = Math.max(S.fstart, Math.round(v)); }, 'int', { c: 1 })}</div></div><div class="row"><span class="lb">Крок</span><div class="ct"><div class="nf c"><span class="nv">1</span></div></div></div>`)
-    + this.pnl('out_out', 'Вивід', `<div class="row"><span class="lb">Формат файлу</span><div class="ct">${this.selF('ffmt', '', () => S.fileFormat, [['PNG', 'PNG'], ['JPEG', 'JPEG'], ['FFMPEG', 'FFmpeg відео']], v => { S.fileFormat = v; this.rec('fileformat', { v }); })}</div></div>`);
+    + this.pnl('out_rng', 'Діапазон кадрів', `<div class="row"><span class="lb">Початковий Кадр</span><div class="ct">${this.fld('fs', '', () => S.fstart, v => { S.fstart = Math.max(0, Math.round(v)); }, 'int', { c: 1 })}</div></div><div class="row"><span class="lb">Кінець</span><div class="ct">${this.fld('fe', '', () => S.fend, v => { S.fend = Math.max(S.fstart, Math.round(v)); }, 'int', { c: 1 })}</div></div><div class="row"><span class="lb">Крок</span><div class="ct"><div class="nf c"><span class="nv">1</span></div></div></div>`)
+    + this.pnl('out_out', 'Вивід', `<div class="row"><span class="lb">Формат файлу</span><div class="ct">${this.selF('ffmt', '', () => S.fileFormat, [['PNG', 'PNG'], ['JPEG', 'JPEG'], ['FFMPEG', 'Відео FFmpeg']], v => { S.fileFormat = v; this.rec('fileformat', { v }); })}</div></div>`
+      + (S.fileFormat === 'FFMPEG' ? `<div class="row"><span class="lb">Колір</span><div class="ct"><div class="tgl2"><span class="dis3">BW</span><span class="on">RGB</span></div></div></div>`
+        + this.pnl('out_enc', 'Кодування', `<div class="row"><span class="lb">Контейнер</span><div class="ct">${this.selF('ffc', '', () => S.ffContainer || 'MPEG4', [['MPEG4', 'MPEG-4'], ['MKV', 'Matroska'], ['WEBM', 'WebM'], ['AVI', 'AVI'], ['QUICKTIME', 'QuickTime'], ['OGG', 'Ogg']], v => { S.ffContainer = v; if (v === 'WEBM' && S.ffCodec === 'H264') S.ffCodec = 'VP9'; this.rec('ffcontainer', { v }); })}</div></div><div class="row dis3"><span class="lb"></span><div class="ct"><span class="cb"><i></i>Авторозділ виводу</span></div></div>`)
+        + this.pnl('out_vid', 'Відео', `<div class="row"><span class="lb">Відео Кодек</span><div class="ct">${this.selF('ffv', '', () => S.ffCodec || 'H264', [['H264', 'H.264'], ['VP9', 'WebM / VP9'], ['AV1', 'AV1'], ['MPEG4', 'MPEG-4 (divx)']], v => { S.ffCodec = v; this.rec('ffcodec', { v }); })}</div></div><div class="row dis3"><span class="lb">Якість Виводу</span><div class="ct"><div class="sel">Середня Якість</div></div></div><div class="row dis3"><span class="lb">Швидкість Кодування</span><div class="ct"><div class="sel">Добре</div></div></div><div class="row dis3"><span class="lb">Інтервал ключкадрів</span><div class="ct"><div class="nf c"><span class="nv">18</span></div></div></div>`)
+        + this.pnl('out_aud', 'Аудіо', '', { closed: true }) : ''));
 };
 Emu.prototype.prop_world = function () {
   const S = this.S; this.B.wcol = { set: hx => { S.world = this.unhex(hx); } };
@@ -3473,9 +3572,12 @@ Emu.prototype.renderN = function () {
 /* ---------- шкала часу ---------- */
 Emu.prototype.renderTLHeader = function () {
   const S = this.S; const pl = this.ui.playing;
-  this.$('.tlhdr').innerHTML = `<span class="dd">${I.clock}<span class="car">⌄</span></span><span class="mi" data-tm="play">Програвання ⌄</span><span class="mi" data-tm="keying">Keying ⌄</span><span class="mi">Огляд</span><span class="mi">Мітка</span><span class="sp"></span>
-<span class="ibtn">${I.rec}</span><span class="grp"><span class="ibtn" data-tl="start" title="Перейти до кінця/початку (Shift+←)">${I.jstart}</span><span class="ibtn" data-tl="kprev" title="Попередній ключовий кадр (↓)">${I.kprev}</span><span class="ibtn" data-tl="rev">${pl && this.ui.rev ? I.pause : I.playr}</span><span class="ibtn" data-tl="play" title="Відтворити анімацію (Пробіл)">${pl && !this.ui.rev ? I.pause : I.playf}</span><span class="ibtn" data-tl="knext" title="Наступний ключовий кадр (↑)">${I.knext}</span><span class="ibtn" data-tl="end">${I.jend}</span></span><span class="sp"></span>
-${this.fld('tlf', '', () => S.frame, v => { this.setFrame(Math.round(v)); }, 'int', { c: 1 }).replace('class="nf', 'style="flex:0 0 70px" class="nf')}<span class="ibtn">${I.clock}</span>${this.fld('tls', 'Старт', () => S.fstart, v => { S.fstart = Math.max(0, Math.round(v)); }, 'int', { c: 1 }).replace('class="nf', 'style="flex:0 0 96px" class="nf')}${this.fld('tle', 'Кінець', () => S.fend, v => { S.fend = Math.max(S.fstart, Math.round(v)); }, 'int', { c: 1 }).replace('class="nf', 'style="flex:0 0 100px" class="nf')}`;
+  const html = `<span class="dd">${I.clock}<span class="car">⌄</span></span><span class="mi" data-tm="play">Програвання ⌄</span><span class="mi" data-tm="keying">Keying ⌄</span><span class="mi">Огляд</span><span class="mi">Мітка</span><span class="sp"></span>
+<span class="ibtn akey${S.autoKey ? ' on' : ''}" data-tl="autokey" title="Автоключування">${I.rec}</span><span class="ibtn car2" data-tl="akmenu">⌄</span><span class="grp"><span class="ibtn" data-tl="start" title="Перейти до кінця/початку (Shift+←)">${I.jstart}</span><span class="ibtn" data-tl="kprev" title="Попередній ключовий кадр (↓)">${I.kprev}</span><span class="ibtn" data-tl="rev">${pl && this.ui.rev ? I.pause : I.playr}</span><span class="ibtn" data-tl="play" title="Відтворити анімацію (Пробіл)">${pl && !this.ui.rev ? I.pause : I.playf}</span><span class="ibtn" data-tl="knext" title="Наступний ключовий кадр (↑)">${I.knext}</span><span class="ibtn" data-tl="end">${I.jend}</span></span><span class="sp"></span>
+${this.fld('tlf', '', () => S.frame, v => { this.setFrame(Math.round(v)); }, 'int', { c: 1 }).replace('class="nf', 'style="flex:0 0 70px" class="nf')}<span class="ibtn clk2">${I.clock}</span>${this.fld('tls', 'Старт', () => S.fstart, v => { S.fstart = Math.max(0, Math.round(v)); }, 'int', { c: 1 }).replace('class="nf', 'style="flex:0 0 96px" class="nf')}${this.fld('tle', 'Кінець', () => S.fend, v => { S.fend = Math.max(S.fstart, Math.round(v)); }, 'int', { c: 1 }).replace('class="nf', 'style="flex:0 0 100px" class="nf')}`;
+  const tpl = html.replace(/<span class="nv">[^<]*<\/span>/, '<span class="nv">#</span>'); const el = this.$('.tlhdr');
+  if (this._tlTpl === tpl && el.firstChild) { const nv = el.querySelector('.nf[data-k="tlf"] .nv'); if (nv) nv.textContent = String(Math.round(S.frame)); return; }
+  this._tlTpl = tpl; el.innerHTML = html;
 };
 Emu.prototype.drawTimeline = function () {
   const c = this.tlc; const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return; const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3487,7 +3589,10 @@ Emu.prototype.drawTimeline = function () {
   for (let f = Math.ceil(f0 / step) * step; f <= f1; f += step) { const X = x(f); g.strokeStyle = '#333'; g.beginPath(); g.moveTo(X, 18); g.lineTo(X, H); g.stroke(); g.fillStyle = '#aaa'; g.fillText(String(f), X, 13); }
   // ключові кадри виділених об'єктів
   const keys = this.allKeys(); const ky = Math.min(H - 10, 30); g.fillStyle = '#ddd';
-  keys.forEach(k => { const X = x(k); g.beginPath(); g.moveTo(X, ky - 5); g.lineTo(X + 5, ky); g.lineTo(X, ky + 5); g.lineTo(X - 5, ky); g.closePath(); g.fillStyle = k === S.frame ? '#ffaf29' : '#e8e8e8'; g.fill(); g.strokeStyle = '#000'; g.stroke(); });
+  const ksel = this.tlSel ? this.tlSel() : new Set(); this.tlKY = ky;
+  // відрізки між однаковими значеннями (як «утримання» в Blender)
+  keys.forEach(k => { const X = x(k); g.beginPath(); g.moveTo(X, ky - 5); g.lineTo(X + 5, ky); g.lineTo(X, ky + 5); g.lineTo(X - 5, ky); g.closePath(); g.fillStyle = ksel.has(k) ? '#ffbe33' : '#e8e8e8'; g.fill(); g.strokeStyle = '#000'; g.stroke(); });
+  if (this.tlMove) { const txt = 'Зсув кадрів: ' + (this.tlMove.d > 0 ? '+' : '') + this.tlMove.d + (this.tlMove.num ? ' (введено ' + this.tlMove.num + ')' : ''); g.font = '12px Inter,Segoe UI,sans-serif'; const tw = g.measureText(txt).width + 14; g.fillStyle = 'rgba(0,0,0,.7)'; g.fillRect(6, H - 22, tw, 18); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(txt, 13, H - 9); g.textAlign = 'center'; }
   // поточний кадр
   const X = x(S.frame); g.strokeStyle = '#4772b3'; g.lineWidth = 2; g.beginPath(); g.moveTo(X, 18); g.lineTo(X, H); g.stroke(); g.lineWidth = 1;
   const t = String(S.frame); const tw = Math.max(22, g.measureText(t).width + 10); g.fillStyle = '#4772b3'; g.beginPath(); g.roundRect ? g.roundRect(X - tw / 2, 2, tw, 16, 4) : g.rect(X - tw / 2, 2, tw, 16); g.fill(); g.fillStyle = '#fff'; g.fillText(t, X, 14);
@@ -3588,7 +3693,7 @@ Emu.prototype.bindUI = function () {
     const step = b.kind === 'len' ? 0.01 / (this.S.unit === 'METERS' ? 1 : 1) : b.kind === 'deg' ? D2R : b.kind === 'int' ? 0.1 : b.kind === 'pct' ? 0.5 : (b.o && b.o.slider ? (b.o.max - b.o.min) / 200 : 0.005);
     const mv = ev => { const dx = ev.clientX - sx; if (!drag && Math.abs(dx) > 3) { drag = true; if (!pushed) { this.push('Змінити значення'); pushed = true; } }
       if (drag) { let v = v0 + dx * step * (ev.shiftKey ? 0.1 : 1); if (ev.ctrlKey) v = b.kind === 'deg' ? Math.round(v / (5 * D2R)) * 5 * D2R : Math.round(v * 10) / 10; b.set(v); this.afterSet(); } };
-    const up = ev => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (drag) { this.rec('field', { key, v: b.get() }); this.changed('edit', true); } else this.editField(nf, key); };
+    const up = ev => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (drag) { this.rec('field', { key, v: b.get() }); if (b.o && b.o.anim && this.S.autoKey) this.autoKey([b.o.anim[0]], b.o.anim[1], b.o.anim[2]); this.changed('edit', true); } else this.editField(nf, key); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
   root.addEventListener('click', e => {
@@ -3620,8 +3725,8 @@ Emu.prototype.bindUI = function () {
     if ((el = t.closest('[data-hm]'))) { const r = el.getBoundingClientRect(); el.classList.add('open'); return this.headerMenu(el.dataset.hm, r.left, r.bottom + 2); }
     if ((el = t.closest('.tb [data-m]'))) { const r = el.getBoundingClientRect(); el.classList.add('open'); return this.topMenu(el.dataset.m, r.left, r.bottom + 2); }
     if (t.closest('.ws span') && !t.closest('.ws span.on')) { this.toast('У емуляторі доступна лише вкладка Layout'); return; }
-    if ((el = t.closest('[data-tl]'))) { const k = el.dataset.tl; if (k === 'play') this.play(this.ui.playing && !this.ui.rev ? false : true, false); else if (k === 'rev') this.play(this.ui.playing && this.ui.rev ? false : true, true); else if (k === 'start') this.setFrame(this.S.fstart); else if (k === 'end') this.setFrame(this.S.fend); else if (k === 'kprev') this.jumpKey(-1); else if (k === 'knext') this.jumpKey(1); this.uiDirty = true; return; }
-    if ((el = t.closest('[data-tm]'))) { const r = el.getBoundingClientRect(); if (el.dataset.tm === 'keying') showMenu(r.left, r.bottom + 2, null, [{ t: 'Вставити ключові кадри', k: 'I', f: () => this.keyInsert() }, { t: 'Видалити ключові кадри', k: 'Alt I', f: () => this.keyDelete() }]); else showMenu(r.left, r.bottom + 2, null, [{ t: 'Відтворити', k: 'Пробіл', f: () => this.play(true) }, { t: 'Зупинити', f: () => this.play(false) }]); return; }
+    if ((el = t.closest('[data-tl]'))) { const k = el.dataset.tl; if (k === 'autokey') { this.S.autoKey = !this.S.autoKey; this.rec('autokey', { on: this.S.autoKey }); this.toast(this.S.autoKey ? 'Автоключування увімкнено' : 'Автоключування вимкнено'); this.uiDirty = true; this.changed('ui', true); return; } if (k === 'akmenu') { const r = el.getBoundingClientRect(); showMenu(r.left, r.bottom + 2, 'Автоключування', [{ t: 'Додати й Замінити', f: () => {} }, { t: 'Замінити', dis: true, why: 'Недоступно в емуляторі', emu: this }]); return; } if (k === 'play') this.play(this.ui.playing && !this.ui.rev ? false : true, false); else if (k === 'rev') this.play(this.ui.playing && this.ui.rev ? false : true, true); else if (k === 'start') this.setFrame(this.S.fstart); else if (k === 'end') this.setFrame(this.S.fend); else if (k === 'kprev') this.jumpKey(-1); else if (k === 'knext') this.jumpKey(1); this.uiDirty = true; return; }
+    if ((el = t.closest('[data-tm]'))) { this.tlPopover(el.dataset.tm, el); return; }
     if ((el = t.closest('[data-key]'))) { const [p, i] = el.dataset.key.split('.'); const a = this.active(); if (!a) return; if (this.keyState(a, p, +i) === 1) this.keyDelete(p, +i, a); else { this.push('Вставити ключовий кадр'); this.insertKey(a, p, +i); this.rec('keyframe_insert', { frame: this.S.frame, path: p, idx: +i }); this.changed('keyframe', true); } return; }
     if ((el = t.closest('[data-ceye]'))) { const c = (this.S.colls || []).find(x => x.id === el.dataset.ceye); if (c) { this.push('Сховати колекцію'); this.setCollHide(c, !c.hide); } return; }
     if ((el = t.closest('[data-eye]'))) { const o = this.obj(el.dataset.eye); this.push('Сховати'); this.setHide(o, !o.hide); this.rec('hide', { name: o.name, v: o.hide }); return; }
@@ -3650,13 +3755,13 @@ Emu.prototype.bindUI = function () {
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); ghost.style.opacity = ''; pnls.forEach(p => p.style.borderTop = ''); if (to !== from) this.moveModifier(from, to); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); });
   // шкала часу
-  this.tlc.addEventListener('pointerdown', e => { const r = this.tlc.getBoundingClientRect(); const set = ev => { if (this.tlF) this.setFrame(Math.max(0, this.tlF(ev.clientX - r.left))); this.uiDirty = true; }; set(e); this.tlc.setPointerCapture(e.pointerId); const mv = ev => set(ev); const up = () => { this.tlc.removeEventListener('pointermove', mv); this.tlc.removeEventListener('pointerup', up); this.rec('frame', { frame: this.S.frame }); }; this.tlc.addEventListener('pointermove', mv); this.tlc.addEventListener('pointerup', up); });
+  this.tlPointer();
 };
 Emu.prototype.afterSet = function (full) { const a = this.active(); if (a) { a._ek = null; if (a.type === 'FONT') this.touchText(a); } if (this.ui.lastOp && this.ui.lastOp.kind === 'add') { /* панель останньої операції */ } this.changed('edit', full !== false); };
 Emu.prototype.editField = function (nf, key) {
   const b = this.B[key]; if (!b || !b.set) return; const cur = nf.querySelector('.nv').textContent; const inp = document.createElement('input'); inp.value = b.kind === 'f' ? trimNum(b.get(), 5) : cur.replace(/\s*px$|\s*mm$|\s*W$|%$/, ''); inp.setAttribute('inputmode', 'decimal'); nf.appendChild(inp); this.editing = true; inp.focus(); inp.select();
   let done = false; const fin = ok => { if (done) return; done = true; this.editing = false;
-    if (ok) { const kind = b.kind === 'int' || b.kind === 'pct' ? 'f' : b.kind; const v = this.parseVal(inp.value, kind); if (v != null) { this.push('Змінити значення'); const isLO = key.startsWith('lo_'); b.set(v); this.rec('field', { key, v }); if (isLO) this.redoAdd(); this.afterSet(true); return; } else this.toast('Неправильне значення', true); }
+    if (ok) { const kind = b.kind === 'int' || b.kind === 'pct' ? 'f' : b.kind; const v = this.parseVal(inp.value, kind); if (v != null) { this.push('Змінити значення'); const isLO = key.startsWith('lo_'); b.set(v); this.rec('field', { key, v }); if (b.o && b.o.anim && this.S.autoKey) this.autoKey([b.o.anim[0]], b.o.anim[1], b.o.anim[2]); if (isLO) this.redoAdd(); this.afterSet(true); return; } else this.toast('Неправильне значення', true); }
     this.uiDirty = true; this.requestDraw(); };
   inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') fin(true); else if (ev.key === 'Escape') fin(false); else if (ev.key === 'Tab') { ev.preventDefault(); fin(true); } });
   inp.addEventListener('blur', () => fin(true));
@@ -3674,6 +3779,12 @@ Emu.prototype.action = function (a, el, e) {
     case 'addmod': return showMenu(r.left, r.bottom + 2, 'Додати модифікатор', [{ t: 'Редагувати', sub: () => ['WELD', 'MASK'].map(t => this.modItem(t)) }, { t: 'Генерування', sub: () => ['ARRAY', 'BEVEL', 'BOOLEAN', 'BUILD', 'DECIMATE', 'EDGE_SPLIT', 'MASK', 'MIRROR', 'MULTIRES', 'REMESH', 'SCREW', 'SKIN', 'SOLIDIFY', 'SUBSURF', 'TRIANGULATE', 'VOLUME_TO_MESH', 'WELD', 'WIREFRAME'].map(t => this.modItem(t)) }, { t: 'Деформація', sub: () => [{ t: 'Згин (Simple Deform)', dis: true, why: 'Недоступно в емуляторі', emu: this }, { t: 'Зміщення (Displace)', dis: true, why: 'Недоступно в емуляторі', emu: this }] }, { t: 'Нормалі', sub: () => [{ t: 'Згладити за кутом', dis: true, why: 'Недоступно в емуляторі', emu: this }] }, { t: 'Фізика', sub: () => [{ t: 'Тканина', dis: true, why: 'Недоступно в емуляторі', emu: this }] }, '-', { t: 'Волосся', sub: () => [{ t: '—', dis: true }] }]);
     case 'slotadd': return this.matSlotAdd(); case 'slotdel': return this.matSlotRemove();
     case 'matnew': return this.matNew(); case 'massign': return this.matAssign(); case 'msel': return this.matSelect(true); case 'mdesel': return this.matSelect(false);
+    case 'talign': { const o = this.active(); const L = [['LEFT', 'Зліва'], ['CENTER', 'По центру'], ['RIGHT', 'Справа']].map(([v, n]) => ({ t: n, f: () => { this.push('Вирівнювання'); o.text.align = v; this.touchText(o); this.rec('text_align', { align: v }); this.afterSet(true); } }));
+      L.push({ t: 'Justify', dis: true, why: 'Недоступно в емуляторі', emu: this }, { t: 'Flush', dis: true, why: 'Недоступно в емуляторі', emu: this }); return showMenu(r.left, r.bottom + 2, 'Горизонтально', L); }
+    case 'tvalign': { const o = this.active(); const L = [['TOP_BASELINE', 'Top Baseline'], ['TOP', 'Top'], ['CENTER', 'Middle'], ['BOTTOM_BASELINE', 'Bottom Baseline'], ['BOTTOM', 'Bottom']].map(([v, n]) => ({ t: n, f: () => { this.push('Вирівнювання'); o.text.valign = v; this.touchText(o); this.rec('text_valign', { valign: v }); this.afterSet(true); } }));
+      return showMenu(r.left, r.bottom + 2, 'Вертикально', L); }
+    case 'tfont': { const sl = el.dataset.fslot; const L = Object.entries(B3D.FONTS).map(([k, F]) => ({ t: F.name, icon: 'F', f: () => this.setTextFont(sl, k) }));
+      return showMenu(r.left, r.bottom + 2, 'Відкрити шрифт', L); }
     case 'teximg': { const L = Object.entries(B3D.IMGS).map(([k, v]) => ({ t: v.name, icon: '▣', f: () => this.texImage(k) }));
       L.push('-', { t: 'Відкрити…', icon: '📂', f: () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = () => { const fl = inp.files[0]; if (!fl) return; const rd = new FileReader();
         rd.onload = () => { const im = new Image(); im.onload = () => { const N = 256; const c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d').drawImage(im, 0, 0, N, N); this.texImage(null, c.toDataURL('image/jpeg', 0.8), fl.name); }; im.src = rd.result; }; rd.readAsDataURL(fl); }; inp.click(); } });
@@ -3710,14 +3821,18 @@ Emu.prototype.headerMenu = function (k, x, y) {
   const views = () => [['Камера', 'Numpad 0', () => this.viewCamera()], ['Зверху', 'Numpad 7', () => this.viewAxis('top')], ['Знизу', 'Ctrl Numpad 7', () => this.viewAxis('bottom')], ['Спереду', 'Numpad 1', () => this.viewAxis('front')], ['Ззаду', 'Ctrl Numpad 1', () => this.viewAxis('back')], ['Справа', 'Numpad 3', () => this.viewAxis('right')], ['Зліва', 'Ctrl Numpad 3', () => this.viewAxis('left')]].map(([t, kk, f]) => ({ t, k: kk, f }));
   const M = {
     view: [{ t: 'Панель інструментів', k: 'T', f: () => { this.$('.toolbar').classList.toggle('hidec'); } }, { t: 'Бічна панель', k: 'N', f: () => this.toggleN() }, '-', { t: 'Кадрувати вибране', k: 'Numpad .', f: () => this.frameSel() }, { t: 'Кадрувати все', k: 'Home', f: () => this.frameAll() }, '-', { t: 'Перспектива/Ортографічно', k: 'Numpad 5', f: () => { this.view.ortho = !this.view.ortho; this.changed('view', true); } }, { t: 'Точки огляду', sub: views }, { t: 'Камера', sub: () => [{ t: 'Вирівняти активну камеру за видом', k: 'Ctrl Alt Numpad 0', f: () => this.alignCamToView() }, { t: 'Встановити активний об’єкт як камеру', k: 'Ctrl Numpad 0', f: () => { const a = this.active(); if (a && a.type === 'CAMERA') { this.S.camera = a.id; this.viewCamera(true); } } }] }, '-', { t: 'Кадр анімації', sub: () => [{ t: 'Відтворити анімацію', k: 'Пробіл', f: () => this.play() }] }],
-    sel: ed ? this.editMenu('sel') : [{ t: 'Усе', k: 'A', f: () => this.selectAll(true) }, { t: 'Нічого', k: 'Alt A', f: () => this.selectAll(false) }, { t: 'Інвертувати', k: 'Ctrl I', f: () => this.invertSel() }],
+    sel: S.mode === 'EDIT_TEXT' ? [{ t: 'Усе', k: 'Ctrl A', f: () => this.textSelectAll() }] : ed ? this.editMenu('sel') : [{ t: 'Усе', k: 'A', f: () => this.selectAll(true) }, { t: 'Нічого', k: 'Alt A', f: () => this.selectAll(false) }, { t: 'Інвертувати', k: 'Ctrl I', f: () => this.invertSel() }],
     add: this.addMenuItems(),
     obj: [{ t: 'Трансформувати', sub: () => [{ t: 'Перемістити', k: 'G', f: () => this.startTransform('G') }, { t: 'Обернути', k: 'R', f: () => this.startTransform('R') }, { t: 'Масштабувати', k: 'S', f: () => this.startTransform('S') }, '-', { t: 'Вирівняти об’єкти', f: () => this.alignObjects() }] }, { t: 'Застосувати', k: 'Ctrl A', sub: () => this.applyItems() }, { t: 'Очистити', sub: () => [{ t: 'Розташування', k: 'Alt G', f: () => this.clearTransform('L') }, { t: 'Обертання', k: 'Alt R', f: () => this.clearTransform('R') }, { t: 'Масштаб', k: 'Alt S', f: () => this.clearTransform('S') }] }, { t: 'Прив’язати', k: 'Shift S', sub: () => this.snapItems() }, '-', { t: 'Колекція', sub: () => [{ t: 'Перемістити у Колекцію', k: 'M', sub: () => this.collItems() }] }, '-', { t: 'Повторити останнє', k: 'Shift R', f: () => this.repeatLast() }, { t: 'Дублювати об’єкти', k: 'Shift D', f: () => { if (this.duplicate(false)) { this._dupPending = false; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, { t: 'Дублювати зв’язано', k: 'Alt D', f: () => { if (this.duplicate(true)) { this._dupPending = true; this.startTransform('G', { noPush: true, keepOnCancel: true }); } } }, { t: 'Пов’язати/Перенести Дані', sub: () => this.linkItems() }, { t: 'Об’єднати', k: 'Ctrl J', f: () => this.join() }, '-',
       { t: 'Приріднення', sub: () => [{ t: 'Об’єкт', k: 'Ctrl P', f: () => this.setParent() }, { t: 'Очистити батька', k: 'Alt P', f: () => this.clearParent(false) }, { t: 'Очистити й зберегти перетворення', f: () => this.clearParent(true) }] }, '-', { t: 'Згладжене тонування', f: () => this.shade(true) }, { t: 'Shade Auto Smooth', dis: true, why: 'Недоступно в емуляторі', emu: this }, { t: 'Відтінити Плоско', f: () => this.shade(false) }, '-', { t: 'Конвертувати В', sub: () => [{ t: 'Сіть', f: () => this.convertToMesh() }] }, '-',
       { t: 'Анімація', sub: () => [{ t: 'Вставити ключовий кадр', k: 'I', f: () => this.keyInsert() }, { t: 'Видалити ключові кадри', k: 'Alt I', f: () => this.keyDelete() }] }, '-', { t: 'Показати/Сховати', sub: () => [{ t: 'Показати сховані', k: 'Alt H', f: () => this.unhideAll() }, { t: 'Сховати вибране', k: 'H', f: () => this.hideSel() }] }, '-', { t: 'Видалити', k: 'X', f: () => this.deleteSelected() }],
     mesh: this.editMenu('mesh'), vert: this.editMenu('vert'), edge: this.editMenu('edge'), face: this.editMenu('face'),
     uv: [{ t: 'Розгорнути', dis: true, why: 'UV-розгортання в емуляторі недоступне', emu: this }],
-    textm: [{ t: 'Вийти з редагування тексту', k: 'Tab', f: () => this.setMode('OBJECT') }]
+    textm: (() => { const ND = t => ({ t, dis: true, why: 'Недоступно в емуляторі', emu: this }); const SP = ['©', '®', '™', '°', '±', '×', '÷', '€', '§', '¶', '«', '»', '…', '½', '¼', '¾'];
+      return [{ t: 'Вирізати', k: 'Ctrl X', f: () => this.textCopy(true) }, { t: 'Копіювати', k: 'Ctrl C', f: () => this.textCopy(false) }, { t: 'Вставити', k: 'Ctrl V', f: () => this.textPaste() }, '-', ND('Вставити файл'), '-',
+        { t: 'У Верхній регістр', f: () => this.textCase(true) }, { t: 'У Нижній регістр', f: () => this.textCase(false) }, '-', ND('Insert Unicode'), { t: 'Спеціальні символи', sub: () => SP.map(ch => ({ t: ch, f: () => this.textInsert(ch) })) }, '-',
+        { t: 'Перемкнути Жирний', k: 'Ctrl B', f: () => this.textToggle(1) }, { t: 'Перемкнути Курсив', k: 'Ctrl I', f: () => this.textToggle(2) }, { t: 'Перемкнути Підкреслення', k: 'Ctrl U', f: () => this.textToggle(4) }, ND('Перемкнути Зменшені Заголовні'),
+        { t: 'Кернінг', sub: () => [ND('Kern')] }, '-', { t: 'Видалення', sub: () => [ND('Delete')] }]; })()
   };
   showMenu(x, y, null, M[k] || []);
 };
@@ -3730,7 +3845,7 @@ Emu.prototype.topMenu = function (k, x, y) {
     file: [{ t: 'Новий', sub: () => [{ t: 'Загальний', f: () => { this.push('Новий файл'); this.reset('default'); } }, { t: 'Порожня сцена', f: () => { this.push('Новий файл'); this.reset('empty'); } }] }, { t: 'Відкрити… (файл емулятора .json)', k: 'Ctrl O', f: () => this.openFile() }, '-', { t: 'Зберегти (файл емулятора .json)', k: 'Ctrl S', f: () => this.saveFile() }, '-',
       { t: 'Експорт', sub: () => [{ t: 'Stl (.stl)', f: () => this.doExport('stl') }, { t: 'Wavefront (.obj)', f: () => this.doExport('obj') }] }, '-', { t: 'Вийти', dis: true, why: 'Це лише емулятор у браузері', emu: this }],
     edit: [{ t: 'Скасувати', k: 'Ctrl Z', f: () => this.undo() }, { t: 'Повторити', k: 'Shift Ctrl Z', f: () => this.redo() }, '-', { t: 'Історія скасувань', sub: () => this.undoStack.slice(-12).map(s => ({ t: s.label, dis: true })).concat(this.undoStack.length ? [] : [{ t: '(порожньо)', dis: true }]) }, '-', { t: 'Параметри', dis: true, why: 'У емуляторі одиниці змінюються на вкладці «Сцена»', emu: this }],
-    render: [{ t: 'Відмалювати зображення', k: 'F12', f: () => this.renderStill() }, { t: 'Відмалювати анімацію', k: 'Ctrl F12', f: () => this.renderAnim() }, '-', { t: 'Переглянути рендер', k: 'F11', f: () => this.showLastRender() }],
+    render: [{ t: 'Рендер Зображення', k: 'F12', f: () => this.renderStill() }, { t: 'Рендер Анімації', k: 'Ctrl F12', f: () => this.renderAnim() }, { t: 'Рендер Аудіо…', dis: true, why: 'Недоступно в емуляторі', emu: this }, '-', { t: 'Огляд Рендера', k: 'F11', f: () => this.showLastRender() }, { t: 'Огляд Анімації', k: 'Ctrl F11', f: () => this.showLastVideo() }],
     window: [{ t: 'Перемкнути повноекранний режим', f: () => { if (document.fullscreenElement) document.exitFullscreen(); else this.root.requestFullscreen && this.root.requestFullscreen(); } }],
     help: [{ t: 'Про емулятор', f: () => this.toast('Навчальний емулятор інтерфейсу Blender 4.2 LTS для уроків інформатики (9 клас)') }, { t: 'Гарячі клавіші', f: () => this.toast('G/R/S — перемістити/обернути/масштабувати; X Y Z — осі; Tab — режим редагування; Shift+A — додати; F12 — рендер') }]
   };
@@ -3890,6 +4005,7 @@ Emu.prototype.modalEnd = function (ok) {
   if (ok && mo.base && mo.base.kind === 'o' && (mo.type === 'G' || mo.type === 'R' || mo.type === 'S')) { const it = mo.base.list[0]; const nw = this.world(it.o); this.lastRepeat = { dup: this._dupPending != null ? this._dupPending : null, type: mo.type, M: M4.mul(nw, M4.inv(it.w)) }; }
   this._dupPending = null;
   if (ok && mo.base && mo.base.kind === 'o') this.ui.lastOp = null;
+  if (ok && mo.base && mo.base.kind === 'o' && this.S.autoKey && { G: 1, R: 1, S: 1 }[mo.type]) this.autoKey(mo.base.list.map(it => it.o), { G: 'loc', R: 'rot', S: 'scale' }[mo.type]);
   this.changed(ok ? 'transform' : 'cancel', true);
 };
 Emu.prototype.modalKey = function (e) {
@@ -3919,12 +4035,14 @@ Emu.prototype.handleKey = function (e) {
   const S = this.S; const k = e.key; const c = e.code; const ctrl = e.ctrlKey || e.metaKey; const sh = e.shiftKey, alt = e.altKey; this.ctrl = ctrl;
   if (B3D.closeMenus && document.querySelector('.b3d-menu')) { if (k === 'Escape') { B3D.closeMenus(); return true; } }
   if (this.renderWin && k === 'Escape') { this.closeRender(); return true; }
+  if (this.tlMove) return this.tlMoveKey(e);
   if (this.modal) return this.modalKey(e);
+  if (this.overTL && this.tlKey(e)) return true;
   if (ctrl && (k === 'z' || k === 'Z' || c === 'KeyZ')) { if (sh) this.redo(); else this.undo(); return true; }
   if (ctrl && (c === 'KeyY')) { this.redo(); return true; }
   if (ctrl && c === 'KeyS') { this.saveFile(); return true; }
   if (c === 'F12') { if (ctrl) this.renderAnim(); else this.renderStill(); return true; }
-  if (c === 'F11') { this.showLastRender(); return true; }
+  if (c === 'F11') { if (ctrl) this.showLastVideo(); else this.showLastRender(); return true; }
   // огляд
   if (c.startsWith('Numpad')) { const n = c.slice(6);
     if (n === '1') this.viewAxis(ctrl ? 'back' : 'front'); else if (n === '3') this.viewAxis(ctrl ? 'left' : 'right'); else if (n === '7') this.viewAxis(ctrl ? 'bottom' : 'top');
@@ -4029,6 +4147,7 @@ Emu.prototype.bindInput = function () {
   });
   const end = e => {
     const p = pos(e); ptrs.delete(e.pointerId);
+    if (this.S.mode === 'EDIT_TEXT' && e.pointerType !== 'mouse' && this.focusTextInput && !this.noTin) this.focusTextInput();
     if (gest && gest.kind === 'modal') { const g = gest; gest = null; if (this.modal && this.modal.type === 'loopcut' && Math.hypot(p.x - g.start.x, p.y - g.start.y) < 8) { this.modalUpdate(); } return; }
     if (gest && gest.kind === 'gizmo') { gest = null; this.modalEnd(true); return; }
     if (gest && gest.kind === 'navg') { if (!gest.moved) { const n = gest.axis; if (n === 'bg') { } else this.navClick(n); } gest = null; return; }
@@ -4157,18 +4276,38 @@ Emu.prototype.saveRender = function () { const cv = this.lastRenderCanvas; if (!
 Emu.prototype.renderAnim = function () {
   const S = this.S; if (!S.camera || !this.obj(S.camera)) { this.toast('Немає камери в сцені', true); return; }
   const n = S.fend - S.fstart + 1; if (n > 400) return this.toast('Забагато кадрів для емулятора (до 400)', true);
-  let w = Math.round(S.resX * S.resP / 100), h = Math.round(S.resY * S.resP / 100); const mx = 640; if (w > mx) { h = Math.round(h * mx / w); w = mx; }
+  let w = Math.round(S.resX * S.resP / 100), h = Math.round(S.resY * S.resP / 100); const mx = 640; if (w > mx) { h = Math.round(h * mx / w); w = mx; } if (h > mx) { w = Math.round(w * mx / h); h = mx; }
   const out = document.createElement('canvas'); out.width = w; out.height = h; const g = out.getContext('2d'); const keep = S.frame; let f = S.fstart;
-  const info = document.createElement('div'); this.openRenderWin(out, `Рендер анімації: кадри ${S.fstart}–${S.fend} (${S.fps} fps)`, `<span class="ibtn" data-rw="vid" style="display:none" id="b3dvid">Зберегти відео</span>`);
-  let rec = null, chunks = []; try { if (out.captureStream && window.MediaRecorder) { rec = new MediaRecorder(out.captureStream(S.fps), { mimeType: MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '' }); rec.ondataavailable = e => chunks.push(e.data); rec.start(); } } catch (e) { rec = null; }
-  const step = () => { if (!this.renderWin) { if (rec) rec.stop(); S.frame = keep; this.evalAnim(); this.changed('frame'); return; }
+  const vid = S.fileFormat === 'FFMPEG'; const pad = v => String(v).padStart(4, '0'); const want = ['MPEG4', 'QUICKTIME'].includes(S.ffContainer || 'MPEG4') ? 'mp4' : 'webm';
+  const MP4 = ['video/mp4;codecs=avc1', 'video/mp4']; const canMp4 = window.MediaRecorder && MP4.find(m => MediaRecorder.isTypeSupported(m)); const ext = want === 'mp4' && canMp4 ? 'mp4' : 'webm';
+  const mime = ext === 'mp4' ? canMp4 : (window.MediaRecorder && MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+  this.videoName = pad(S.fstart) + '-' + pad(S.fend) + '.' + ext; this.videoBlob = null; const run = this.animRun = (this.animRun || 0) + 1;
+  this.openRenderWin(out, `Рендер анімації: кадри ${S.fstart}–${S.fend} (${S.fps} fps)`, `<span class="ibtn" data-rw="vid" style="display:none" id="b3dvid">Зберегти відео</span>`);
+  const frames = []; const alive = () => this.renderWin && this.animRun === run; const info = t => { if (this.renderWin) this.renderWin.querySelector('.rinfo').textContent = t; };
+  const finish = () => { S.frame = keep; this.evalAnim(); this.changed('frame'); };
+  // 1) відмальовуємо всі кадри
+  const step = () => { if (!alive()) return finish();
     S.frame = f; this.evalAnim(); const cv = this.renderImage(w, h); g.drawImage(cv, 0, 0); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, h - 18, 90, 18); g.fillStyle = '#fff'; g.font = '12px sans-serif'; g.fillText('Кадр ' + f, 6, h - 5);
-    this.renderWin.querySelector('.rinfo').textContent = `Рендер анімації: кадр ${f} з ${S.fend}`;
-    if (f < S.fend) { f++; setTimeout(step, 1000 / S.fps); } else { S.frame = keep; this.evalAnim(); this.renders = (this.renders || 0) + 1; this.lastRender = { frame: null, frames: n, anim: true, w, h, camera: this.obj(S.camera).name, fileFormat: S.fileFormat }; this.rec('render_anim', this.lastRender); this.changed('render', true);
-      if (rec) { rec.onstop = () => { this.videoBlob = new Blob(chunks, { type: 'video/webm' }); const b = this.renderWin && this.renderWin.querySelector('#b3dvid'); if (b) b.style.display = ''; if (this.renderWin) this.renderWin.querySelector('.rinfo').textContent = `Готово: ${n} кадрів. Натисни «Зберегти відео».`; }; rec.stop(); } } };
+    if (vid) frames.push(cv.toDataURL('image/jpeg', .88)); info(`Рендер анімації: кадр ${f} з ${S.fend}`);
+    if (f < S.fend) { f++; setTimeout(step, 0); return; }
+    finish(); this.renders = (this.renders || 0) + 1;
+    this.lastRender = { frame: null, frames: n, anim: true, w, h, camera: this.obj(S.camera).name, fileFormat: S.fileFormat, fps: S.fps, fstart: S.fstart, fend: S.fend, video: vid ? this.videoName : null, container: S.ffContainer || 'MPEG4' };
+    this.rec('render_anim', this.lastRender); this.changed('render', true);
+    if (!vid) return info(`Готово: ${n} кадрів збережено як окремі зображення ${S.fileFormat}. Для відео обери «Формат файлу: Відео FFmpeg».`);
+    encode(); };
+  // 2) кодуємо відео з точною частотою кадрів
+  const encode = () => { let rec = null, chunks = []; try { if (out.captureStream && window.MediaRecorder) { rec = new MediaRecorder(out.captureStream(S.fps), mime ? { mimeType: mime } : undefined); rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; } } catch (e) { rec = null; }
+    if (!rec) { this.videoBlob = null; return info(`Готово: ${n} кадрів. Цей браузер не вміє записувати відео.`); }
+    const imgs = frames.map(src => { const im = new Image(); im.src = src; return im; });
+    Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => {}) : Promise.resolve())).then(() => { if (!alive()) return; info('Кодування відео…'); rec.start(); let k = 0; const t0 = performance.now();
+      const tick = () => { if (!alive()) { try { rec.stop(); } catch (e) {} return; } const want = Math.floor((performance.now() - t0) / (1000 / S.fps)); if (want >= imgs.length) { setTimeout(() => rec.stop(), 1000 / S.fps); return; }
+        if (want !== k || k === 0) { k = want; g.drawImage(imgs[k], 0, 0); } requestAnimationFrame(tick); };
+      g.drawImage(imgs[0], 0, 0); requestAnimationFrame(tick); });
+    rec.onstop = () => { this.videoBlob = new Blob(chunks, { type: mime || 'video/webm' }); const b = this.renderWin && this.renderWin.querySelector('#b3dvid'); if (b) b.style.display = '';
+      info(`Готово: ${n} кадрів → ${this.videoName}${ext !== want ? ' (цей браузер не записує MP4 — збережено WebM)' : ''}. Натисни «Зберегти відео».`); this.changed('render'); }; };
   step();
 };
-Emu.prototype.saveVideo = function () { if (!this.videoBlob) return; const a = document.createElement('a'); a.download = 'animation.webm'; a.href = URL.createObjectURL(this.videoBlob); a.click(); this.rec('video_save'); this.lastRender && (this.lastRender.saved = true); this.changed('save'); };
+Emu.prototype.saveVideo = function () { if (!this.videoBlob) return; const a = document.createElement('a'); a.download = this.videoName || 'animation.webm'; a.href = URL.createObjectURL(this.videoBlob); a.click(); this.rec('video_save'); this.lastRender && (this.lastRender.saved = true); this.changed('save'); };
 Emu.prototype.download = function (name, text, type) { const a = document.createElement('a'); a.download = name; a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.click(); };
 Emu.prototype.doExport = function (fmt) { const s = this.exportMesh(fmt); if (!s) return this.toast('Немає сіток для експорту', true); this.download('model.' + fmt, s, fmt === 'stl' ? 'model/stl' : 'text/plain'); this.exported = this.exported || []; this.exported.push(fmt); this.rec('export', { fmt }); this.toast('Експортовано: model.' + fmt); this.changed('export'); };
 Emu.prototype.saveFile = function () { this.download('scene.b3d.json', this.serialize(), 'application/json'); this.rec('save'); this.toast('Сцену збережено (файл емулятора)'); };
@@ -4189,6 +4328,116 @@ Emu.prototype.nodeMenu = function (sock, x, y) {
   B3D.showNodeMenu(x, y, cols, ok && mt.tex ? [{ t: 'Від’єднати', f: () => this.matNode(null) }] : []);
 };
 
+/* ================== шкала часу: ключові кадри, інтерполяція (урок 10) ================== */
+const IP_NAMES = { CONSTANT: 'Constant', LINEAR: 'Linear', BEZIER: 'Bézier', SINE: 'Sinusoidal', QUAD: 'Quadratic', CUBIC: 'Cubic', QUART: 'Quartic', QUINT: 'Quintic', EXPO: 'Exponential', CIRC: 'Circular', BACK: 'Back', BOUNCE: 'Bounce', ELASTIC: 'Elastic' };
+B3D.IP_NAMES = IP_NAMES;
+function ipIcon(ip) {
+  const f = ip === 'CONSTANT' ? (t => (t < 1 ? 0 : 1)) : ip === 'LINEAR' ? (t => t) : ip === 'BEZIER' ? (t => t * t * (3 - 2 * t)) : (t => B3D.ease(ip, 'AUTO', t));
+  let d = ''; if (ip === 'CONSTANT') d = 'M2 13H12V3H14'; else for (let k = 0; k <= 24; k++) { const t = k / 24; const v = Math.max(-.35, Math.min(1.35, f(t))); d += (k ? 'L' : 'M') + (2 + 12 * t).toFixed(1) + ' ' + (13 - 10 * v).toFixed(1); }
+  return `<svg viewBox="0 0 16 16" width="16" height="16"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
+}
+Emu.prototype.interpMenu = function (x, y) {
+  const mk = ip => ({ t: IP_NAMES[ip], k: 'T', icon: ipIcon(ip), f: () => this.setInterp(ip) });
+  B3D.showNodeMenu(x, y, [{ t: 'Interpolation', items: ['CONSTANT', 'LINEAR', 'BEZIER'].map(mk) }, { t: 'Easing (by strength)', items: ['SINE', 'QUAD', 'CUBIC', 'QUART', 'QUINT', 'EXPO', 'CIRC'].map(mk) }, { t: 'Dynamic Effects', items: ['BACK', 'BOUNCE', 'ELASTIC'].map(mk) }], [], { title: 'Задати Інтерполяцію Ключкадрів', left: true, cls: 'ipm' });
+};
+Emu.prototype.easeMenu = function (x, y) {
+  showMenu(x, y, 'Задати Режим Полегшування Ключкадрів', [['AUTO', 'Automatic Easing'], ['IN', 'Ease In'], ['OUT', 'Ease Out'], ['IN_OUT', 'Ease In and Out']].map(([v, t]) => ({ t, k: 'Ctrl E', f: () => this.setEasing(v) })));
+};
+Emu.prototype.tlContext = function (x, y) {
+  const NA = t => ({ t, dis: true, why: 'Недоступно в емуляторі', emu: this });
+  showMenu(x, y, 'Аркуш експозицій', [{ t: 'Копіювати', k: 'Ctrl C', f: () => this.tlCopy() }, { t: 'Вставити', k: 'Ctrl V', f: () => this.tlPaste() }, NA('Вставити Перевернуто'), '-',
+    Object.assign(NA('Тип Ключкадру'), { k: 'R' }), Object.assign(NA('Тип Держака'), { k: 'V' }),
+    { t: 'Режим Інтерполяції', sub: () => ['CONSTANT', 'LINEAR', 'BEZIER', '-', 'SINE', 'QUAD', 'CUBIC', 'QUART', 'QUINT', 'EXPO', 'CIRC', '-', 'BACK', 'BOUNCE', 'ELASTIC'].map(ip => ip === '-' ? '-' : { t: IP_NAMES[ip], icon: ipIcon(ip), f: () => this.setInterp(ip) }) },
+    { t: 'Режим Полегшування', sub: () => [['AUTO', 'Automatic Easing'], ['IN', 'Ease In'], ['OUT', 'Ease Out'], ['IN_OUT', 'Ease In and Out']].map(([v, t]) => ({ t, f: () => this.setEasing(v) })) }, '-',
+    { t: 'Вставити Ключкадри', k: 'I', f: () => this.keyInsert() }, { t: 'Дублювання', k: 'Shift D', f: () => this.tlDupGrab() }, { t: 'Видалити ключові кадри', k: 'X', f: () => this.tlDelete() }, '-',
+    Object.assign(NA('Дзеркалення'), { sub: null }), NA('Підхоп')]);
+};
+/* перетягування ключів: G на шкалі часу або мишею/пальцем */
+Emu.prototype.tlGrab = function (cx, base, dup) {
+  if (!this.tlSelected().length) return this.toast('Спершу виберіть ключові кадри', true);
+  this.push(dup ? 'Дублювати ключові кадри' : 'Перемістити ключові кадри'); const b = base || this.tlBase(); if (dup) b.dupKeep = true;
+  this.tlMove = { base: b, x0: cx != null ? cx : (this.lastCX || 0), d: 0, num: '', dup: !!dup };
+  const r = () => this.tlc.getBoundingClientRect();
+  const mv = ev => { if (!this.tlMove || this.tlMove.num) return; const R = r(); const d = Math.round(this.tlF(ev.clientX - R.left) - this.tlF(this.tlMove.x0 - R.left)); this.tlApply(d); };
+  const dn = ev => { if (!this.tlMove) return; ev.preventDefault(); ev.stopPropagation(); this.tlMoveEnd(ev.button !== 2); };
+  this.tlMove.off = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerdown', dn, true); };
+  window.addEventListener('pointermove', mv); setTimeout(() => { if (this.tlMove) window.addEventListener('pointerdown', dn, true); }, 0);
+  this.changed('keyframe');
+};
+Emu.prototype.tlApply = function (d) { const M = this.tlMove; if (!M) return; M.d = d;
+  if (M.dup) { // дублікати: вихідні ключі лишаються на місці
+    const fr = new Set(M.base.sel); M.base.list.forEach(({ o, anim }) => { Object.keys(anim).forEach(k => { const src = anim[k]; const add = src.filter(x => fr.has(x[0])).map(x => [x[0] + d, x[1], x[2], x[3]]); const tgt = new Set(add.map(x => x[0]));
+      o.anim[k] = src.filter(x => !tgt.has(x[0])).map(x => x.slice()).concat(d ? add : []).sort((a, b) => a[0] - b[0]); }); });
+    const s = this.tlSel(); s.clear(); M.base.sel.forEach(f => s.add(f + d)); this.evalAnim(); this.changed('keyframe'); }
+  else this.tlShift(d, M.base); };
+Emu.prototype.tlMoveEnd = function (ok) { const M = this.tlMove; if (!M) return; M.off(); this.tlMove = null;
+  if (!ok) { this.tlRestore(M.base); this.undoStack.pop(); this.rec('key_move_cancel'); }
+  else this.rec(M.dup ? 'key_duplicate' : 'key_move', { d: M.d, frames: this.tlSelected() });
+  this.changed('keyframe', true); };
+Emu.prototype.tlMoveKey = function (e) { const M = this.tlMove; const k = e.key;
+  if (k === 'Escape') { this.tlMoveEnd(false); return true; } if (k === 'Enter' || k === ' ') { this.tlMoveEnd(true); return true; }
+  if (/^[0-9]$/.test(k) || k === '-' || k === 'Backspace') { if (k === 'Backspace') M.num = M.num.slice(0, -1); else if (k === '-') M.num = M.num.startsWith('-') ? M.num.slice(1) : '-' + M.num; else M.num += k;
+    const v = parseInt(M.num, 10); this.tlApply(isNaN(v) ? 0 : v); return true; }
+  return true; };
+Emu.prototype.tlDupGrab = function (cx) { if (!this.tlSelected().length) return this.toast('Спершу виберіть ключові кадри', true); this.tlGrab(cx, null, true); };
+Emu.prototype.tlKey = function (e) {
+  const c = e.code, ctrl = e.ctrlKey || e.metaKey, sh = e.shiftKey, alt = e.altKey; const R = this.tlc.getBoundingClientRect(); const mx = this.lastCX || R.left + 40, my = this.lastCY || R.top;
+  if (c === 'KeyA' && !ctrl && !sh) { this.tlSelAll(!alt); return true; }
+  if (c === 'KeyG' && !ctrl) { this.tlGrab(this.lastCX); return true; }
+  if (c === 'KeyD' && sh) { this.tlDupGrab(this.lastCX); return true; }
+  if ((c === 'KeyX' || c === 'Delete') && !ctrl) { this.tlDelete(); return true; }
+  if (c === 'KeyT' && !ctrl) { this.interpMenu(mx, my); return true; }
+  if (c === 'KeyE' && ctrl) { this.easeMenu(mx, my); return true; }
+  if (c === 'KeyC' && ctrl) { this.tlCopy(); return true; }
+  if (c === 'KeyV' && ctrl) { this.tlPaste(); return true; }
+  return false;
+};
+Emu.prototype.tlPointer = function () {
+  const cv = this.tlc; const root = this.root;
+  const track = e => { this.overTL = !!(e.target.closest && e.target.closest('.atl')); this.lastCX = e.clientX; this.lastCY = e.clientY; };
+  root.addEventListener('pointermove', track); root.addEventListener('pointerdown', track, true);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  const keyAt = (px, py, touch) => { if (!this.tlX) return null; const ks = this.allKeys(); const tol = touch ? 13 : 7; let best = null, bd = 1e9; if (Math.abs(py - (this.tlKY || 30)) > (touch ? 13 : 8)) return null;
+    ks.forEach(k => { const d = Math.abs(this.tlX(k) - px); if (d <= tol && d < bd) { bd = d; best = k; } }); return best; };
+  cv.addEventListener('pointerdown', e => {
+    if (this.tlMove) return; const r = cv.getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top; const touch = e.pointerType !== 'mouse';
+    const k = keyAt(px, py, touch);
+    if (k != null) { e.preventDefault(); const s = this.tlSel();
+      if (e.button === 2) { if (!s.has(k)) this.tlSelect(k, false); this.tlContext(e.clientX, e.clientY); return; }
+      if (e.shiftKey) { this.tlSelect(k, true); return; }
+      if (!s.has(k)) this.tlSelect(k, false);
+      // перетягування ключа або довге натискання (меню)
+      const x0 = e.clientX; let moved = false, base = null, pushed = false; const lp = touch ? setTimeout(() => { if (!moved) { done(); this.tlContext(e.clientX, e.clientY); } }, 550) : null;
+      cv.setPointerCapture(e.pointerId);
+      const mv = ev => { const d = Math.round(this.tlF(ev.clientX - r.left) - this.tlF(x0 - r.left)); if (!moved && Math.abs(ev.clientX - x0) < 4) return; moved = true; if (lp) clearTimeout(lp);
+        if (!pushed) { this.push('Перемістити ключові кадри'); pushed = true; base = this.tlBase(); } this.tlShift(d, base); this.dragD = d; };
+      const done = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); if (lp) clearTimeout(lp); };
+      const up = () => { done(); if (moved) { this.rec('key_move', { d: this.dragD || 0, frames: this.tlSelected() }); this.changed('keyframe', true); } else if (!e.shiftKey) { this.setFrame(k); this.rec('frame', { frame: k }); this.uiDirty = true; } };
+      cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); return; }
+    if (e.button === 2) { this.tlContext(e.clientX, e.clientY); return; }
+    if (py >= (this.tlKY || 30) - 8 && !e.shiftKey && this.tlSel().size) { this.tlSel().clear(); this.changed('keyframe'); }
+    const set = ev => { if (this.tlF) this.setFrame(Math.max(0, this.tlF(ev.clientX - r.left))); this.uiDirty = true; }; set(e); cv.setPointerCapture(e.pointerId);
+    const mv = ev => set(ev); const up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); this.rec('frame', { frame: this.S.frame }); };
+    cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up);
+  });
+};
+Emu.prototype.tlPopover = function (kind, el) {
+  B3D.closeMenus(); const r = el.getBoundingClientRect(); const S = this.S; const pop = document.createElement('div'); pop.className = 'b3d-menu tlpop';
+  const cb = (t, on, dis) => `<div class="prow"><span class="cb${on ? ' on' : ''}${dis ? ' dis3' : ''}"><i>${on ? '✓' : ''}</i>${esc(t)}</span></div>`;
+  if (kind === 'play') pop.innerHTML = `<div class="pg"><span class="pl">Синхронізація</span><span class="sel dis3">Грати Кожен Кадр</span></div><div class="pg"><span class="pl">Аудіо</span><div>${cb('Шкряботіння', 0, 1)}${cb('Play Audio', 1, 1)}</div></div><div class="pg"><span class="pl">Програвання</span><div>${cb('Лімітувати Діапазоном Кадрів', 0, 1)}${cb('Слідувати за Поточним Кадром', 0, 1)}</div></div><div class="pg"><span class="pl">Грання В</span><div>${cb('Активний Редактор', 0, 1)}${cb('Вікно 3D-огляду', 1, 1)}${cb('Редактори анімації', 1, 1)}</div></div><div class="pbtns"><span class="pbtn" data-pp="s">Встановити початковий кадр</span><span class="pbtn" data-pp="e">Встановити кінцевий кадр</span></div>`;
+  else pop.innerHTML = `<div class="pl2">Активний набір ключів</div><div class="sel dis3">Набір ключів</div><div class="pl2">Тип нового ключового кадру</div><div class="sel dis3">◆ Ключкадр</div>${cb('Ключування з урахуванням Зацикленості', 0, 1)}`;
+  document.body.appendChild(pop); const pr = pop.getBoundingClientRect(); let py = r.top - pr.height - 4; if (py < 4) py = r.bottom + 2; let px = Math.min(r.left, window.innerWidth - pr.width - 4);
+  pop.style.left = Math.max(4, px) + 'px'; pop.style.top = py + 'px'; B3D._pushMenu(pop);
+  pop.addEventListener('pointerdown', e => e.stopPropagation());
+  pop.addEventListener('click', e => { const b = e.target.closest('[data-pp]'); if (!b) { const d = e.target.closest('.dis3'); if (d) this.toast('Недоступно в емуляторі'); return; }
+    if (b.dataset.pp === 's') { this.push('Початковий кадр'); S.fstart = S.frame; if (S.fend < S.fstart) S.fend = S.fstart; } else { this.push('Кінцевий кадр'); S.fend = Math.max(S.fstart, S.frame); }
+    this.rec('frame_range', { fstart: S.fstart, fend: S.fend }); B3D.closeMenus(); this.changed('ui', true); });
+};
+Emu.prototype.showLastVideo = function () {
+  if (!this.videoBlob) return this.toast('Ще немає відео: Рендер Анімації (Ctrl F12) з форматом «Відео FFmpeg»', true);
+  const v = document.createElement('video'); v.src = URL.createObjectURL(this.videoBlob); v.controls = true; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true; v.style.maxWidth = '100%'; v.style.maxHeight = '100%';
+  this.openRenderWin(v, 'Огляд Анімації: ' + (this.videoName || ''), `<span class="ibtn" data-rw="vid">Зберегти відео</span>`); this.rec('view_anim');
+};
 })();
 
 /* ==== edit.js ==== */
@@ -4421,74 +4670,130 @@ Emu.prototype.selectLinked = function () { const m = this.mesh(this.active()); i
 (function () {
 'use strict';
 const Emu = B3D.Emu; const T = THREE; const { Mesh, V } = B3DMesh; const M4 = Emu.M4;
-const FONT = { list: null, loading: null, urls: B3D.fontUrls || ['https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.1.0/files/roboto-cyrillic-400-normal.woff', 'https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.1.0/files/roboto-latin-400-normal.woff'], waiters: new Set() };
-function loadFonts() {
-  if (FONT.list || FONT.loading) return FONT.loading; if (typeof opentype === 'undefined') return null;
-  const urls = B3D.fontUrls || FONT.urls;
-  FONT.loading = Promise.all(urls.map(u => fetch(u).then(r => r.arrayBuffer()).then(b => opentype.parse(b)))).then(list => { FONT.list = list; FONT.waiters.forEach(e => { e.S.objects.forEach(o => { if (o.type === 'FONT') e.touchText(o); }); e.changed('font', true); }); }).catch(err => { console.warn('B3D: шрифти не завантажились', err); FONT.list = []; });
-  return FONT.loading;
+const CDN = 'https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.1.0/files/roboto-';
+const fu = (w, st) => [CDN + 'cyrillic-' + w + '-' + st + '.woff', CDN + 'latin-' + w + '-' + st + '.woff'];
+/* шрифти: Bfont Regular — вбудований; решту учень «відкриває» з переліку (кнопка-папка) */
+const FONTS = { bfont: { name: 'Bfont Regular', urls: B3D.fontUrls || fu(400, 'normal') }, rb: { name: 'Roboto Bold', urls: fu(700, 'normal') }, ri: { name: 'Roboto Italic', urls: fu(400, 'italic') }, rbi: { name: 'Roboto Bold Italic', urls: fu(700, 'italic') } };
+Object.values(FONTS).forEach(F => { F.list = null; F.loading = null; });
+const FONT = { waiters: new Set() };
+B3D.FONTS = FONTS;
+function loadFont(key) {
+  const F = FONTS[key] || FONTS.bfont; if (F.list || F.loading) return F.loading; if (typeof opentype === 'undefined') return null;
+  F.loading = Promise.all(F.urls.map(u => fetch(u).then(r => r.arrayBuffer()).then(b => opentype.parse(b)))).then(list => { F.list = list; FONT.waiters.forEach(e => { e.S.objects.forEach(o => { if (o.type === 'FONT') e.touchText(o); }); e.changed('font', true); }); }).catch(err => { console.warn('B3D: шрифт не завантажився', err); F.list = []; });
+  return F.loading;
 }
-B3D.loadFonts = loadFonts;
-function glyphFor(ch) { for (const f of FONT.list) { const g = f.charToGlyph(ch); if (g && g.index !== 0) return { f, g }; } const f = FONT.list[0]; return f ? { f, g: f.charToGlyph(ch) } : null; }
+function loadFonts() { return loadFont('bfont'); }
+B3D.loadFonts = loadFonts; B3D.loadFont = loadFont;
+function glyphIn(F, ch) { if (!F.list) return null; for (const f of F.list) { const g = f.charToGlyph(ch); if (g && g.index !== 0) return { f, g }; } return null; }
+function glyphFor(ch, key) { const F = FONTS[key] || FONTS.bfont; return glyphIn(F, ch) || glyphIn(FONTS.bfont, ch) || (FONTS.bfont.list && FONTS.bfont.list[0] ? { f: FONTS.bfont.list[0], g: FONTS.bfont.list[0].charToGlyph(ch) } : null); }
+/* усталені властивості тексту (старі сцени без нових полів теж працюють) */
+const TDEF = { size: 1, extrude: 0, bevel: 0, bres: 4, offset: 0, res: 12, align: 'LEFT', valign: 'TOP_BASELINE', cs: 1, ws: 1, ls: 1, ox: 0, oy: 0, shear: 0, ul: 0, ut: 0.05 };
+function tnorm(t) { for (const k in TDEF) if (t[k] == null) t[k] = TDEF[k]; if (!t.fonts) t.fonts = { r: 'bfont', b: 'bfont', i: 'bfont', bi: 'bfont' }; if (!Array.isArray(t.st)) t.st = []; while (t.st.length < t.body.length) t.st.push(0); if (t.st.length > t.body.length) t.st.length = t.body.length; return t; }
+B3D.tnorm = tnorm;
 Emu.prototype.touchText = function (o) { o._tk = (o._tk || 0) + 1; o._tm = null; o._ek = null; };
+const slotOf = st => (st & 1) && (st & 2) ? 'bi' : (st & 1) ? 'b' : (st & 2) ? 'i' : 'r';
 Emu.prototype.textMesh = function (o) {
   FONT.waiters.add(this);
-  const t = o.text; const key = [t.body, t.size, t.extrude, t.bevel, t.align, !!(FONT.list && FONT.list.length), o._tk].join('|');
+  const t = tnorm(o.text); const key = JSON.stringify([t.body, t.size, t.extrude, t.bevel, t.bres, t.offset, t.res, t.align, t.valign, t.cs, t.ws, t.ls, t.ox, t.oy, t.shear, t.ul, t.ut, t.fonts, t.st]) + '|' + Object.values(FONTS).map(F => !!(F.list && F.list.length)).join() + '|' + o._tk;
   if (o._tm && o._tmk === key) return o._tm;
-  const m = new Mesh([], []); m._ver = (this.uid++); o._caret = [];
-  if (!FONT.list) { loadFonts(); // поки шрифт вантажиться — прямокутник-заглушка
+  const m = new Mesh([], []); m._ver = (this.uid++); o._caret = []; o._cbox = [];
+  const need = new Set(['bfont']); t.st.forEach(st => need.add(t.fonts[slotOf(st)] || 'bfont'));
+  need.forEach(k => { if (!FONTS[k] || !FONTS[k].list) loadFont(k); });
+  if (!FONTS.bfont.list) { // поки шрифт вантажиться — прямокутник-заглушка
     const w = Math.max(1, t.body.length) * 0.55 * t.size, h = 0.7 * t.size; m.v = [[0, 0, 0], [w, 0, 0], [w, h, 0], [0, h, 0]]; m.f = [[0, 1, 2, 3]]; m.fm = [0]; o._tm = m; o._tmk = key; return m; }
-  if (!FONT.list.length) { o._tm = m; o._tmk = key; return m; }
-  const lines = t.body.split('\n'); const LH = 1.2 * t.size; const shapes = []; const caret = [];
+  if (!FONTS.bfont.list.length) { o._tm = m; o._tmk = key; return m; }
+  const S = t.size; const lines = t.body.split('\n'); const LH = 1.2 * S * t.ls; const asc = 0.75 * S, desc = 0.22 * S; const n = lines.length;
+  const dy = t.valign === 'TOP' ? -asc : t.valign === 'CENTER' ? -(asc - ((n - 1) * LH + desc)) / 2 : t.valign === 'BOTTOM_BASELINE' ? (n - 1) * LH : t.valign === 'BOTTOM' ? (n - 1) * LH + desc : 0;
+  const shapes = []; const caret = []; const boxes = []; let ci = 0;
+  const shx = (x, y) => x + t.shear * y; // косування
   lines.forEach((line, li) => {
-    const by = li * LH; // вниз у координатах шрифту
-    let x = 0; const lineShapes = []; const lc = [];
-    for (const ch of line) { lc.push(x); const gg = glyphFor(ch); if (!gg) continue; const { f, g } = gg; const p = g.getPath(x, by, t.size); const sp = new T.ShapePath();
-      p.commands.forEach(c => { if (c.type === 'M') sp.moveTo(c.x, -c.y); else if (c.type === 'L') sp.lineTo(c.x, -c.y); else if (c.type === 'Q') sp.quadraticCurveTo(c.x1, -c.y1, c.x, -c.y); else if (c.type === 'C') sp.bezierCurveTo(c.x1, -c.y1, c.x2, -c.y2, c.x, -c.y); });
-      if (sp.subPaths.length) lineShapes.push(...sp.toShapes(false));
-      x += g.advanceWidth / f.unitsPerEm * t.size; }
+    const by = li * LH; let x = 0, xEnd = 0; const lineShapes = []; const lc = []; const lb = []; const ulr = [];
+    for (const ch of line) {
+      const st = t.st[ci] || 0; lc.push(x); const gg = glyphFor(ch, t.fonts[slotOf(st)] || 'bfont'); let adv = 0.3 * S;
+      if (gg) { const { f, g } = gg; adv = g.advanceWidth / f.unitsPerEm * S; const p = g.getPath(x, by, S); const sp = new T.ShapePath();
+        p.commands.forEach(c => { if (c.type === 'M') sp.moveTo(shx(c.x, -c.y + by), -c.y); else if (c.type === 'L') sp.lineTo(shx(c.x, -c.y + by), -c.y); else if (c.type === 'Q') sp.quadraticCurveTo(shx(c.x1, -c.y1 + by), -c.y1, shx(c.x, -c.y + by), -c.y); else if (c.type === 'C') sp.bezierCurveTo(shx(c.x1, -c.y1 + by), -c.y1, shx(c.x2, -c.y2 + by), -c.y2, shx(c.x, -c.y + by), -c.y); });
+        if (sp.subPaths.length) lineShapes.push(...sp.toShapes(false)); }
+      const w = (ch === ' ' ? adv * t.ws : adv) * t.cs; lb.push([x, x + w]); if (st & 4) ulr.push([x, x + w]); xEnd = x + adv; x += w; ci++; }
+    ci++; // символ \n
     lc.push(x);
-    const off = t.align === 'CENTER' ? -x / 2 : t.align === 'RIGHT' ? -x : 0;
-    lineShapes.forEach(s => { s.curves.forEach(c => { ['v0', 'v1', 'v2', 'v3'].forEach(k => { if (c[k]) c[k].x += off; }); }); s.holes.forEach(hh => hh.curves.forEach(c => { ['v0', 'v1', 'v2', 'v3'].forEach(k => { if (c[k]) c[k].x += off; }); })); shapes.push(s); });
-    lc.forEach(cx => caret.push([cx + off, -by])); caret.push(null); // null — кінець рядка
+    ulr.forEach(([a, b]) => { const y0 = -by - (0.1 + t.ul) * S, y1 = y0 - t.ut * S; const s2 = new T.Shape(); s2.moveTo(a, y1); s2.lineTo(b, y1); s2.lineTo(b, y0); s2.lineTo(a, y0); s2.closePath(); lineShapes.push(s2); });
+    const off = (t.align === 'CENTER' ? -xEnd / 2 : t.align === 'RIGHT' ? -xEnd : 0) + t.ox; const oy = dy + t.oy;
+    const mv = v => { if (v) { v.x += off; v.y += oy; } };
+    lineShapes.forEach(s => { s.curves.forEach(c => { ['v0', 'v1', 'v2', 'v3'].forEach(k => mv(c[k])); }); s.holes.forEach(hh => hh.curves.forEach(c => { ['v0', 'v1', 'v2', 'v3'].forEach(k => mv(c[k])); })); shapes.push(s); });
+    lc.forEach(cx => caret.push([cx + off, -by + oy])); caret.push(null);
+    lb.forEach(([a, b]) => boxes.push([a + off, b + off, -by + oy])); boxes.push(null);
   });
-  o._caret = caret.filter((c, i) => c !== null || i < caret.length - 1);
+  o._caret = caret.filter((c, i) => c !== null || i < caret.length - 1); o._cbox = boxes;
   let geo; if (!shapes.length) { o._tm = m; o._tmk = key; return m; }
-  if (t.extrude <= 0 && t.bevel <= 0) geo = new T.ShapeGeometry(shapes, 3);
-  else { geo = new T.ExtrudeGeometry(shapes, { depth: Math.max(1e-4, t.extrude * 2), bevelEnabled: t.bevel > 0, bevelThickness: t.bevel, bevelSize: t.bevel * 0.9, bevelOffset: 0, bevelSegments: 2, curveSegments: 3 }); geo.translate(0, 0, -t.extrude); }
+  const cs = Math.max(1, Math.round(t.res / 4));
+  if (t.extrude <= 0 && t.bevel <= 0 && !t.offset) geo = new T.ShapeGeometry(shapes, cs);
+  else { const bv = t.bevel > 0; geo = new T.ExtrudeGeometry(shapes, { depth: Math.max(1e-4, t.extrude * 2), bevelEnabled: bv || !!t.offset, bevelThickness: bv ? t.bevel : 1e-5, bevelSize: bv ? t.bevel * 0.9 : 0, bevelOffset: t.offset || 0, bevelSegments: bv ? Math.max(1, Math.round(t.bres) + 1) : 1, curveSegments: cs }); geo.translate(0, 0, -t.extrude); }
   // перетворити на полігональну сітку (зварити вершини)
   const pos = geo.attributes.position.array; const idx = geo.index ? geo.index.array : null; const map = new Map(); const vv = []; const vi = k => { const p = [pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]]; const key2 = p.map(x => Math.round(x * 1e5)).join(','); if (!map.has(key2)) { map.set(key2, vv.length); vv.push(p); } return map.get(key2); };
-  const n = idx ? idx.length : pos.length / 3; const ff = [];
-  for (let i = 0; i < n; i += 3) { const a = vi(idx ? idx[i] : i), b = vi(idx ? idx[i + 1] : i + 1), c = vi(idx ? idx[i + 2] : i + 2); if (a !== b && b !== c && a !== c) ff.push([a, b, c]); }
+  const nn = idx ? idx.length : pos.length / 3; const ff = [];
+  for (let i = 0; i < nn; i += 3) { const a = vi(idx ? idx[i] : i), b = vi(idx ? idx[i + 1] : i + 1), c = vi(idx ? idx[i + 2] : i + 2); if (a !== b && b !== c && a !== c) ff.push([a, b, c]); }
   geo.dispose(); m.v = vv; m.f = ff; m.fm = ff.map(() => 0); o._tm = m; o._tmk = key; return m;
 };
 Emu.prototype.focusTextInput = function () { const ti = this.tin; if (!ti) return; ti.value = ''; try { ti.focus({ preventScroll: true }); } catch (e) { } if (!this._tinBound) { this._tinBound = true;
   ti.addEventListener('beforeinput', e => { if (this.S.mode !== 'EDIT_TEXT') return; e.preventDefault(); if (e.inputType === 'insertText' && e.data) this.textInsert(e.data); else if (e.inputType === 'deleteContentBackward') this.textKey({ key: 'Backspace' }); else if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') this.textInsert('\n'); });
-  ti.addEventListener('keydown', e => { if (this.S.mode !== 'EDIT_TEXT') return; if (['Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Delete', 'Backspace', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); this.textKey(e); } }); } };
-Emu.prototype.textInsert = function (s) { const o = this.active(); if (!o || o.type !== 'FONT') return; if (!this._textPushed) { this.push('Редагувати текст'); this._textPushed = true; } const b = o.text.body; const c = Math.min(this.textCaret, b.length); o.text.body = b.slice(0, c) + s + b.slice(c); this.textCaret = c + s.length; this.touchText(o); this.rec('text_edit', { body: o.text.body }); this.changed('edit', true); };
+  ti.addEventListener('keydown', e => { if (this.S.mode !== 'EDIT_TEXT') return; if (e.ctrlKey || e.metaKey || ['Tab', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Delete', 'Backspace', 'Enter'].includes(e.key)) { if (this.textKey(e)) { e.preventDefault(); e.stopPropagation(); } } }); } };
+/* ---------- редагування тексту: курсор, виділення, стилі ---------- */
+Emu.prototype.textObj = function () { const o = this.active(); return o && o.type === 'FONT' ? tnorm(o.text) && o : null; };
+Emu.prototype.textBegin = function () { if (!this._textPushed) { this.push('Редагувати текст'); this._textPushed = true; } };
+Emu.prototype.textRange = function () { const s = this.textSel; if (!s || s[0] === s[1]) return null; return [Math.min(s[0], s[1]), Math.max(s[0], s[1])]; };
+Emu.prototype.textSplice = function (o, a, b, str, style) { const t = o.text; t.body = t.body.slice(0, a) + str + t.body.slice(b); t.st.splice(a, b - a, ...Array.from(str).map(ch => ch === '\n' ? 0 : style)); this.textCaret = a + str.length; this.textSel = null; this.touchText(o); this.rec('text_edit', { body: t.body }); this.changed('edit', true); };
+Emu.prototype.textInsert = function (s) { const o = this.textObj(); if (!o) return; this.textBegin(); const r = this.textRange(); const c = Math.min(this.textCaret, o.text.body.length);
+  const style = this.textStyle != null ? this.textStyle : (c > 0 ? o.text.st[c - 1] || 0 : 0); if (r) this.textSplice(o, r[0], r[1], s, style); else this.textSplice(o, c, c, s, style); };
+Emu.prototype.textSelectAll = function () { const o = this.textObj(); if (!o) return; this.textSel = [0, o.text.body.length]; this.textCaret = o.text.body.length; this.rec('text_select_all', {}); this.requestDraw(); };
+/* Ctrl + B / I / U: перемкнути стиль виділених символів (без виділення — для наступних символів) */
+Emu.prototype.textToggle = function (bit) { const o = this.textObj(); if (!o) return; const r = this.textRange(); const t = o.text;
+  if (r) { this.textBegin(); const on = !t.st.slice(r[0], r[1]).every(x => x & bit); for (let i = r[0]; i < r[1]; i++) if (t.body[i] !== '\n') t.st[i] = on ? (t.st[i] | bit) : (t.st[i] & ~bit); this.touchText(o); this.changed('edit', true); }
+  else { const cur = this.textStyle != null ? this.textStyle : 0; this.textStyle = cur ^ bit; }
+  this.rec('text_style', { bit, n: r ? r[1] - r[0] : 0 }); };
+Emu.prototype.textCase = function (up) { const o = this.textObj(); if (!o) return; this.textBegin(); const t = o.text; const r = this.textRange() || [0, t.body.length]; const part = t.body.slice(r[0], r[1]); const st = t.st.slice();
+  const out = up ? part.toUpperCase() : part.toLowerCase(); t.body = t.body.slice(0, r[0]) + out + t.body.slice(r[1]); t.st = st; this.touchText(o); this.rec('text_case', { up }); this.changed('edit', true); };
+Emu.prototype.textCopy = function (cut) { const o = this.textObj(); if (!o) return; const r = this.textRange(); if (!r) return; B3D._clip = o.text.body.slice(r[0], r[1]); if (cut) { this.textBegin(); this.textSplice(o, r[0], r[1], '', 0); } };
+Emu.prototype.textPaste = function () { if (B3D._clip) this.textInsert(B3D._clip); };
+const wordL = (b, c) => { let i = c; while (i > 0 && /\s/.test(b[i - 1])) i--; while (i > 0 && !/\s/.test(b[i - 1])) i--; return i; };
+const wordR = (b, c) => { let i = c; while (i < b.length && /\s/.test(b[i])) i++; while (i < b.length && !/\s/.test(b[i])) i++; return i; };
 Emu.prototype.textKey = function (e) {
-  const o = this.active(); if (!o || o.type !== 'FONT') { this.S.mode = 'OBJECT'; return false; } const k = e.key; const b = o.text.body; let c = Math.min(this.textCaret, b.length);
-  if (k === 'Tab' || k === 'Escape') { this._textPushed = false; this.S.mode = 'OBJECT'; this.rec('mode', { mode: 'OBJECT' }); this.tin && this.tin.blur(); this.changed('mode', true); return true; }
-  if (e.ctrlKey || e.metaKey) { if (e.code === 'KeyZ') { this.undo(); return true; } return false; }
-  if (k === 'ArrowLeft') { this.textCaret = Math.max(0, c - 1); this.requestDraw(); return true; }
-  if (k === 'ArrowRight') { this.textCaret = Math.min(b.length, c + 1); this.requestDraw(); return true; }
-  if (k === 'Home') { this.textCaret = b.lastIndexOf('\n', c - 1) + 1; this.requestDraw(); return true; }
-  if (k === 'End') { const n = b.indexOf('\n', c); this.textCaret = n < 0 ? b.length : n; this.requestDraw(); return true; }
-  if (k === 'Backspace') { if (c > 0) { if (!this._textPushed) { this.push('Редагувати текст'); this._textPushed = true; } o.text.body = b.slice(0, c - 1) + b.slice(c); this.textCaret = c - 1; this.touchText(o); this.rec('text_edit', { body: o.text.body }); this.changed('edit', true); } return true; }
-  if (k === 'Delete') { if (c < b.length) { if (!this._textPushed) { this.push('Редагувати текст'); this._textPushed = true; } o.text.body = b.slice(0, c) + b.slice(c + 1); this.touchText(o); this.changed('edit', true); } return true; }
+  const o = this.textObj(); if (!o) { this.S.mode = 'OBJECT'; return false; } const k = e.key; const b = o.text.body; let c = Math.min(this.textCaret, b.length); const ctrl = e.ctrlKey || e.metaKey;
+  if (k === 'Tab' || k === 'Escape') { this._textPushed = false; this.textSel = null; this.textStyle = null; this.S.mode = 'OBJECT'; this.rec('mode', { mode: 'OBJECT' }); this.tin && this.tin.blur(); this.changed('mode', true); return true; }
+  const r = this.textRange();
+  const move = (to) => { if (e.shiftKey) { const a0 = this.textSel ? this.textSel[0] : c; this.textSel = [a0, to]; } else this.textSel = null; this.textCaret = to; this.requestDraw(); return true; };
+  if (ctrl) { const code = e.code || '';
+    if (code === 'KeyZ') { this.undo(); return true; } if (code === 'KeyA') { this.textSelectAll(); return true; }
+    if (code === 'KeyB') { this.textToggle(1); return true; } if (code === 'KeyI') { this.textToggle(2); return true; } if (code === 'KeyU') { this.textToggle(4); return true; }
+    if (code === 'KeyC') { this.textCopy(false); return true; } if (code === 'KeyX') { this.textCopy(true); return true; } if (code === 'KeyV') { this.textPaste(); return true; }
+    if (k === 'Backspace') { this.textBegin(); if (r) this.textSplice(o, r[0], r[1], '', 0); else { const a = wordL(b, c); if (a < c) this.textSplice(o, a, c, '', 0); } return true; }
+    if (k === 'Delete') { this.textBegin(); if (r) this.textSplice(o, r[0], r[1], '', 0); else { const z = wordR(b, c); if (z > c) this.textSplice(o, c, z, '', 0); } return true; }
+    if (k === 'ArrowLeft') return move(wordL(b, c)); if (k === 'ArrowRight') return move(wordR(b, c));
+    return false; }
+  if (k === 'ArrowLeft') return move(!e.shiftKey && r ? r[0] : Math.max(0, c - 1));
+  if (k === 'ArrowRight') return move(!e.shiftKey && r ? r[1] : Math.min(b.length, c + 1));
+  if (k === 'Home') return move(b.lastIndexOf('\n', c - 1) + 1);
+  if (k === 'End') { const nn = b.indexOf('\n', c); return move(nn < 0 ? b.length : nn); }
+  if (k === 'Backspace') { if (r) { this.textBegin(); this.textSplice(o, r[0], r[1], '', 0); } else if (c > 0) { this.textBegin(); this.textSplice(o, c - 1, c, '', 0); } return true; }
+  if (k === 'Delete') { if (r) { this.textBegin(); this.textSplice(o, r[0], r[1], '', 0); } else if (c < b.length) { this.textBegin(); this.textSplice(o, c, c + 1, '', 0); this.textCaret = c; } return true; }
   if (k === 'Enter') { this.textInsert('\n'); return true; }
   if (k && k.length === 1) { this.textInsert(k); return true; }
   return false;
 };
+/* позиції курсора для кожного індексу тексту (включно з кінцем кожного рядка) */
+function caretPos(o) { const flat = []; (o._caret || []).forEach(c => { if (c) flat.push(c); }); const b = o.text.body; const pos = []; let k = 0;
+  b.split('\n').forEach(ln => { for (let j = 0; j <= ln.length; j++) pos.push(flat[k + j] || flat[flat.length - 1]); k += ln.length + 1; }); return pos; }
 Emu.prototype.drawCaret = function (g) {
-  const o = this.active(); if (!o || o.type !== 'FONT' || !o._caret) return; const flat = []; o._caret.forEach(c => { if (c) flat.push(c); });
-  // позиції курсора: для кожного символу тексту, включно з \n
-  const b = o.text.body; let idx = 0; const pos = []; const lines = b.split('\n'); let k = 0;
-  lines.forEach((ln, li) => { for (let j = 0; j <= ln.length; j++) { pos.push(flat[k + j] || flat[flat.length - 1]); } k += ln.length + 1; });
-  const p = pos[Math.min(this.textCaret, pos.length - 1)]; if (!p) return; const wm = this.world(o); const t = o.text;
-  const a = this.toScreen(M4.apply(wm, [p[0], p[1] - 0.2 * t.size, t.extrude + 0.001])), c = this.toScreen(M4.apply(wm, [p[0], p[1] + 0.85 * t.size, t.extrude + 0.001]));
+  const o = this.active(); if (!o || o.type !== 'FONT' || !o._caret) return; const t = o.text; const wm = this.world(o); const pos = caretPos(o); const z = t.extrude + t.bevel + 0.001;
+  const P = (x, y) => this.toScreen(M4.apply(wm, [x, y, z]));
+  const r = this.textRange(); if (r) { g.fillStyle = 'rgba(80,140,255,.45)';
+    for (let i = r[0]; i < r[1]; i++) { if (t.body[i] === '\n') continue; const a = pos[i], b2 = pos[i + 1]; if (!a || !b2 || Math.abs(a[1] - b2[1]) > 1e-6) continue;
+      const p1 = P(a[0], a[1] - 0.2 * t.size), p2 = P(b2[0], a[1] - 0.2 * t.size), p3 = P(b2[0], a[1] + 0.85 * t.size), p4 = P(a[0], a[1] + 0.85 * t.size); if (!p1 || !p2 || !p3 || !p4) continue;
+      g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.lineTo(p3.x, p3.y); g.lineTo(p4.x, p4.y); g.closePath(); g.fill(); } }
+  const p = pos[Math.min(this.textCaret, pos.length - 1)]; if (!p) return;
+  const a = P(p[0], p[1] - 0.2 * t.size), c = P(p[0], p[1] + 0.85 * t.size); if (!a || !c) return;
   g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(c.x, c.y); g.stroke(); g.lineWidth = 1;
 };
+Emu.prototype.setTextFont = function (slot, key) { const o = this.active(); if (!o || o.type !== 'FONT') return; tnorm(o.text); this.push('Шрифт'); o.text.fonts[slot] = key; loadFont(key); this.touchText(o); this.rec('text_font', { slot, font: key }); this.changed('font', true); };
 })();
 
 B3D.mount=function(el,o){return new B3D.Emu(el,o);};
@@ -4509,9 +4814,9 @@ const LESSONS=[
  {part:2,n:6,t:'Режим редагування. Екструдування',d:'Вершини, ребра й грані, видавлювання, вставлення граней, замкнутий розріз, фаска',ready:true},
  {part:2,n:7,t:'Модифікатори',d:'Поділ поверхні й опорні петлі, дзеркалення половини, масив і потовщення, порядок у стеку, застосування',ready:true},
  {part:2,n:8,t:'Матеріали та графічні текстури',d:'Колір, метал, шорсткість, світіння, скло; кілька матеріалів на об’єкті, спільні матеріали, текстури й UV-розгортка',ready:true},
- {part:2,n:9,t:'Текстові об’єкти',d:'Додавання й редагування тексту, видавлювання й фаска, перетворення на сітку'},
- {part:2,n:10,t:'Анімація тривимірних об’єктів',d:'Кадри й шкала часу, ключові кадри, інтерполяція, рендеринг анімації'},
- {part:2,n:'ПР2',label:'Практична робота № 2',t:'3D-модель і анімація в Blender',d:'Завдання на оцінку за уроками 6–10 з надсиланням результату вчителю',href:'praktychna-2.html'},
+ {part:2,n:9,t:'Текстові об’єкти',d:'Додаємо об’ємні написи кирилицею: шрифти й накреслення, розмір і вирівнювання, товщина й фаска букв, напис на місці, матеріал і перетворення тексту на сітку',ready:true},
+ {part:2,n:10,t:'Анімація тривимірних об’єктів',d:'Оживляємо сцени: кадри й частота кадрів, ключові кадри на шкалі часу, інтерполяція й динамічні ефекти, анімація камери та збереження відео MP4',ready:true},
+ {part:2,n:'ПР2',label:'Практична робота № 2',t:'3D-модель і анімація в Blender',d:'Завдання на оцінку за уроками 6–10 з надсиланням результату вчителю',href:'praktychna-2.html',ready:true},
  {part:3,n:11,t:'Поняття про 3D-друк',d:'Технології друку, підготовка моделі, формати STL і OBJ, експорт'},
  {part:3,n:'КР',label:'Контрольна робота',t:'Контрольна за розділ',d:'Завдання за весь розділ (уроки 1–11), 45 хвилин',href:'kontrolna.html'},
  {part:4,n:12,extra:true,t:'Python у Blender (bpy)',d:'Для допитливих: створюємо й розставляємо об’єкти програмою на Python'}
