@@ -2218,6 +2218,10 @@ const Ops = {
     for (let i = 0; i < vs.length; i++) n = V.add(n, V.cross(V.sub(m.v[vs[i]], c), V.sub(m.v[vs[(i + 1) % vs.length]], c)));
     n = V.norm(V.len(n) > 1e-9 ? n : [0, 0, 1]); let u = V.norm(V.sub(m.v[vs[0]], c)); const w = V.cross(n, u);
     vs.sort((a, b) => { const pa = V.sub(m.v[a], c), pb = V.sub(m.v[b], c); return Math.atan2(V.dot(pa, w), V.dot(pa, u)) - Math.atan2(V.dot(pb, w), V.dot(pb, u)); });
+    /* як у Blender: нова грань орієнтується узгоджено із сусідніми гранями (нормаль назовні) */
+    let same = 0, opp = 0; for (let i = 0; i < vs.length; i++) { const p = vs[i], q = vs[(i + 1) % vs.length];
+      m.f.forEach(f => { for (let j = 0; j < f.length; j++) { const a = f[j], b = f[(j + 1) % f.length]; if (a === p && b === q) same++; else if (a === q && b === p) opp++; } }); }
+    if (same > opp) vs.reverse();
     m.f.push(vs); m.fm.push(0); m.compact(); return true;
   },
   subdivide(m) { // Ctrl… «Підрозбити» виділені грані (по центру)
@@ -5184,7 +5188,7 @@ const LESSONS=[
  {part:2,n:10,t:'Анімація тривимірних об’єктів',d:'Оживляємо сцени: кадри й частота кадрів, ключові кадри на шкалі часу, інтерполяція й динамічні ефекти, анімація камери та збереження відео MP4',ready:true},
  {part:2,n:'ПР2',label:'Практична робота № 2',t:'3D-модель і анімація в Blender',d:'Завдання на оцінку за уроками 6–10 з надсиланням результату вчителю',href:'praktychna-2.html',ready:true},
  {part:3,n:11,t:'Поняття про 3D-друк',d:'Технології FDM і SLA, підготовка моделі до друку, формати STL, OBJ, glTF і FBX, експорт і слайсер',ready:true},
- {part:3,n:'КР',label:'Контрольна робота',t:'Контрольна за розділ',d:'Завдання за весь розділ (уроки 1–11), 45 хвилин',href:'kontrolna.html'},
+ {part:3,n:'КР',label:'Контрольна робота',t:'Контрольна робота «Музей майбутнього»',d:'18 завдань за весь розділ (уроки 1–11), з них 4 в емуляторі Blender; 45 хвилин',href:'kontrolna.html',ready:true},
  {part:4,n:12,extra:true,t:'Python у Blender (bpy)',d:'Для допитливих: створюємо й розставляємо об’єкти програмою на Python'}
 ];
 
