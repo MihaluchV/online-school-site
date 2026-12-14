@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест з Python, 7 клас</title>
+<meta name="claude:search" content="Тест з інформатики з мови Python для 7 класу: 24 запитання різних типів. Учень реєструється, вільно переходить між запитаннями та отримує оцінку за 12-бальною шкалою.">
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--ink:#182338;--mute:#5b6780;--line:#d5dcea;--acc:#2456c9;--accbg:#e7eefc;--ok:#137a45;--mid:#96640a;--bad:#b3312f;--code:#172033;--codeink:#e8eefc}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#192032;--ink:#e8ecf6;--mute:#9aa5bd;--line:#313b54;--acc:#7ea6ff;--accbg:#22304f;--ok:#5ccf93;--mid:#e5b454;--bad:#ff8a85;--code:#0a0e18;--codeink:#e8eefc}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:820px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+h1{font-size:1.55rem;margin:0 0 6px}h2{font-size:1.12rem;margin:0 0 12px}.mute{color:var(--mute);font-size:.92rem}[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--card);font-weight:600}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text],select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:100%}
+label.f{display:block;margin:12px 0}label.f input{display:block;width:100%;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>.err{color:var(--bad);min-height:1.5em}</style>
+<section id="reg" class="card">
+  <h1>🐍 Тест з Python, 7 клас</h1>
+  <p class="mute">Типи даних і змінні · введення та f-рядки · умовні розгалуження · процедури та функції.<br>24 запитання, без обмеження часу. Між запитаннями можна переходити вільно.</p>
+  <form id="form" novalidate>
+    <label class="f">Прізвище<input type="text" id="ln" autocomplete="off"></label>
+    <label class="f">Ім’я<input type="text" id="fn" autocomplete="off"></label>
+    <label class="f">Клас<input type="text" id="cl" placeholder="Наприклад, 7-А" autocomplete="off"></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="pri" type="submit">Почати тест</button>
+  </form>
+  <div id="resume" hidden>
+    <p>Є незавершений тест: <b id="who"></b></p>
+    <button class="pri" id="cont">Продовжити</button> <button id="drop">Це не я, почати заново</button>
+  </div>
+</section>
+
+<style>
+#map{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}#map button{padding:0;min-height:40px;font-size:.9rem}
+#map button.done{background:var(--accbg);border-color:var(--acc)}#map button.cur{outline:3px solid var(--acc)}#map button.flag::after{content:"⚑";color:var(--bad);font-size:.7rem}
+@media(max-width:600px){#map{grid-template-columns:repeat(6,1fr)}}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;overflow-x:auto;font:15px/1.6 ui-monospace,Consolas,monospace;margin:0 0 14px}
+code,.mono{font-family:ui-monospace,Consolas,monospace}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.opt input{width:20px;height:20px;flex:none;accent-color:var(--acc)}.opt:has(input:checked){background:var(--accbg);border-color:var(--acc)}.opt span{white-space:pre-wrap;min-width:0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}
+.row>div:first-child{flex:1 1 220px;min-width:0}.row select{flex:1 1 220px}
+.seg{display:flex;gap:6px}.seg button.on,.chip.on,.ln.on{background:var(--accbg);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+pre select{min-height:36px;padding:2px 6px;font-family:inherit;background:var(--card);color:var(--ink)}
+.pool,.bin{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:66px}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.bin{cursor:pointer}.bin b{width:100%}
+.chip{touch-action:none;user-select:none;cursor:grab;max-width:100%;text-align:left}
+.ln{display:block;width:100%;text-align:left;white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;margin:6px 0}
+.ord{display:flex;gap:6px;align-items:stretch;margin:8px 0}.ord .txt{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;cursor:grab}
+.ord .txt.h{touch-action:none;user-select:none}.ord button{padding:4px 12px}
+.drag{opacity:.55;outline:2px dashed var(--acc)}
+.nav{display:flex;gap:8px;justify-content:space-between}@media(max-width:420px){.nav button{padding:8px 10px;font-size:.92rem}}
+</style>
+<section id="quiz" hidden>
+  <div class="card"><div class="mute" id="info"></div><div id="map" style="margin-top:10px"></div></div>
+  <div class="card"><div class="mute" id="meta"></div><h2 id="title"></h2><div id="body"></div></div>
+  <div class="nav"><button id="prev">← Назад</button><button id="flag">⚑ Позначити</button><button id="next">Далі →</button></div>
+  <p style="text-align:center"><button class="pri" id="finish">Завершити тест</button></p>
+  <div class="card" id="ask" hidden><p id="askText"></p><button class="pri" id="yes">Так, завершити</button> <button id="no">Повернутися до тесту</button></div>
+</section>
+
+<style>
+.big{font-size:4rem;font-weight:800;line-height:1;color:var(--acc)}.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.ok{color:var(--ok)}.mid{color:var(--mid)}.bad{color:var(--bad)}#copyBox{width:100%;min-height:150px;font:inherit;background:var(--card);color:var(--ink)}
+</style>
+<section id="res" hidden></section>
+</div>
+
+<script>
+"use strict";
+const KEY="py7test-v1";
+const TOPICS=["Вступ: типи, змінні, оператори","Введення даних та f-рядки","Умовні розгалуження","Процедури та функції"];
+/* t: one | many | input | match | seg | blanks | sort | line | order ; p — бали */
+const Q=[
+{t:"one",p:1,q:"Який тип даних має значення 10.2?",o:["float (дробове число)","int (ціле число)","str (рядок)","bool (логічний тип)"],a:0},
+{t:"sort",p:2,q:"Розподіліть значення за типами даних.",bins:["int (цілі)","float (дробові)","str (рядки)","bool (логічні)"],i:[["-10",0],["0.0",1],['"15"',2],["False",3],["5.2",1],["'Viktor'",2],["15",0],["True",3]]},
+{t:"many",p:2,q:"Оберіть УСІ правильні імена змінних.",o:["x2","2x","my-name","_count","START_LIFE","user age"],a:[0,3,4]},
+{t:"match",p:2,q:"Доберіть результат до кожного виразу.",i:[["7 / 2","3.5"],["7 // 2","3"],["7 % 2","1"],["2 ** 3","8"]],x:["6"]},
+{t:"input",p:1,q:"Що виведе програма? Запишіть точно.",c:'x = 5\nx = x + 10\nprint("x =", x)',a:"x = 15"},
+{t:"seg",p:2,q:"Правда чи неправда?",opts:["Правда","Неправда"],i:[["Імена констант за домовленістю пишуть ВЕЛИКИМИ літерами.",0],["ageStudent та agestudent — це одна й та сама змінна.",1],["Оператор = записує значення у змінну.",0],["print() (виведення) може вивести кілька значень, записаних через кому.",0]]},
+
+{t:"one",p:1,q:"Користувач увів 5, а потім 3. Що виведе програма?",c:'a = input("a = ")\nb = input("b = ")\nprint(a + b)',o:["53","8","a + b","Помилку"],a:0},
+{t:"blanks",p:2,q:"Заповніть пропуски, щоб програма правильно обчислила вартість покупки. Ціна може бути дробовою, кількість — ціла.",c:'price = {0}(input("Ціна: "))\ncount = {1}(input("Кількість: "))\nprint({2}"Сума: {price * count:.2f}")',b:[["float","int","str"],["float","int","str"],["f","d","s"]],a:["float","int","f"]},
+{t:"match",p:2,q:"Що з’явиться на екрані? Доберіть результат до кожного формату.",c:"val = 12.34567\npct = 0.75\nnum = 5",i:[["{val:.2f}","12.35"],["{val:.0f}","12"],["{pct:.1%}","75.0%"],["{num:04d}","0005"]],x:["12.34","0.75%"]},
+{t:"input",p:1,q:"Що виведе програма? Запишіть точно.",c:'name = "Оля"\nage = 13\nprint(f"{name}: {age + 1}")',a:"Оля: 14"},
+{t:"one",p:1,q:'Яка команда виведе на екран: Книга "Python"',mono:true,o:['print("Книга \\"Python\\"")','print("Книга "Python"")','print("Книга \\nPython\\n")','print("Книга /"Python/"")'],a:0},
+{t:"order",p:2,q:"Складіть програму, яка обчислює площу квадрата. Розташуйте рядки в правильному порядку.",i:['text = input("Сторона квадрата: ")',"side = float(text)","area = side ** 2",'print(f"Площа: {area:.1f}")']},
+
+{t:"many",p:2,q:"Які вирази дають результат True (істина)? Оберіть УСІ.",mono:true,o:["5 != 3","7 > 10","6 >= 6","3 <= 2","4 < 9","5 == 6"],a:[0,2,4]},
+{t:"line",p:1,q:"Знайдіть помилку: натисніть на рядок, у якому вона є.",i:['x = int(input("Введіть число: "))',"if x > 0",'    print("Число додатне")',"else:",'    print("Число не додатне")'],a:1},
+{t:"one",p:1,q:"Що виведе програма?",c:'score = 75\nif score >= 90:\n    print("Високий")\nelif score >= 70:\n    print("Достатній")\nelif score >= 50:\n    print("Середній")\nelse:\n    print("Початковий")',o:["Достатній","Високий","Середній","Достатній і Середній"],a:0},
+{t:"seg",p:2,q:"Нехай age = 13, а day = \"пн\". Визначте значення кожної умови.",opts:["True","False"],i:[["age >= 12 and age <= 14",0],['day == "сб" or day == "нд"',1],["not (age > 10)",1],['age < 10 or day == "пн"',0]],mono:true},
+{t:"input",p:1,q:"Яке число виведе програма?",c:"a = 8\nif a % 2 == 0:\n    a = a // 2\nelse:\n    a = a * 3\nprint(a)",a:"4"},
+{t:"blanks",p:2,q:"Доповніть однорядковий (тернарний) запис: якщо n ділиться на 5, у змінну потрапляє \"так\", інакше — \"ні\".",c:'result = "так" {0} n % 5 == 0 {1} "ні"',b:[["elif","if","else","and"],["or","elif","if","else"]],a:["if","else"]},
+
+{t:"one",p:1,q:"Яким ключовим словом у Python створюють підпрограму?",o:["def (визначити)","func (функція)","return (повернути)","input (ввести)"],a:0},
+{t:"sort",p:2,q:"Що стосується процедури, а що — функції?",bins:["Процедура","Функція"],i:[["Виконує дію, але нічого не повертає",0],["Має return результат",1],["Результат присвоюють змінній",1],["Викликають як окрему команду",0],['privit("Олена")',0],["s = plosha(5, 4)",1]]},
+{t:"match",p:2,q:"Доберіть пояснення до кожного поняття.",i:[["Підпрограма","Частина програми з власним іменем, яку можна викликати"],["Параметр","Змінна в дужках під час створення підпрограми"],["Аргумент","Конкретне значення, яке передають під час виклику"],["Значення за замовчуванням","Використовується, якщо аргумент не вказано"]],x:[]},
+{t:"input",p:2,q:"Яке число виведе програма?",c:"def perymetr(a, b):\n    p = (a + b) * 2\n    return p\n\np1 = perymetr(5, 3)\np2 = perymetr(10, 4)\nprint(p1 + p2)",a:"44"},
+{t:"one",p:1,q:"Що виведе програма?",c:'def privit(imya="Друже"):\n    print("Привіт,", imya)\n\nprivit()\nprivit("Олена")',mono:true,o:["Привіт, Друже\nПривіт, Олена","Привіт, Олена\nПривіт, Олена","Привіт, imya\nПривіт, Олена","Помилку в першому виклику"],a:0},
+{t:"order",p:2,q:"Складіть програму з функцією площі прямокутника. Відступи вже розставлені, упорядкуйте рядки.",i:["def plosha(a, b):","    s = a * b","    return s","res = plosha(5, 4)","print(res)"]}
+];
+const MAX=Q.reduce((s,q)=>s+q.p,0);
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+let S=null,picked=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.ans&&s.perm?s:null}catch(e){return null}};
+const forget=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(n>1&&a.every((v,i)=>v===i))a.push(a.shift());return a}
+const optsOf=q=>q.t==="match"?q.i.map(r=>r[1]).concat(q.x):null;
+function makePerm(q){if(q.t==="one"||q.t==="many")return shuffle(q.o.length);if(q.t==="match")return shuffle(optsOf(q).length);if(q.t==="sort"||q.t==="order")return shuffle(q.i.length);return null}
+
+/* ── перевірка: частка правильності 0..1 ── */
+const norm=s=>String(s||"").trim().replace(/\s+/g," ").replace(/^(["'])(.*)\1$/,"$2");
+function frac(q,a){
+ if(a===undefined||a===null)return 0;
+ if(q.t==="one"||q.t==="line")return a===q.a?1:0;
+ if(q.t==="many"){const good=a.filter(v=>q.a.includes(v)).length;return Math.max(0,good-(a.length-good))/q.a.length}
+ if(q.t==="input")return norm(a)===q.a?1:0;
+ if(q.t==="order")return a.every((v,i)=>v===i)?1:0;
+ const key=q.t==="match"?q.i.map(r=>r[1]):q.t==="blanks"?q.a:q.i.map(r=>r[1]);
+ return key.filter((v,i)=>a[i]===v).length/key.length;
+}
+function answered(i){const q=Q[i],a=S.ans[i];if(a===undefined||a===null)return false;
+ if(q.t==="input")return norm(a)!=="";
+ if(q.t==="many")return a.length>0;
+ if(["match","seg","blanks","sort"].includes(q.t)){const n=q.t==="blanks"?q.a.length:q.i.length;for(let k=0;k<n;k++)if(a[k]===undefined||a[k]===null||a[k]==="")return false}
+ return true}
+
+/* ── відображення запитання ── */
+function setAns(v){S.ans[S.cur]=v;save();drawMap()}
+const arr=n=>(S.ans[S.cur]||Array(n).fill(null)).slice();
+function render(){
+ const i=S.cur,q=Q[i],perm=S.perm[i],body=$("body");picked=null;body.innerHTML="";
+ $("meta").textContent=`Запитання ${i+1} з ${Q.length} · ${TOPICS[Math.floor(i/6)]} · балів: ${q.p}`;
+ $("title").textContent=q.q;
+ if(q.c&&q.t!=="blanks")body.append(el("pre","",q.c));
+ const a=S.ans[i];
+ if(q.t==="one"||q.t==="many"){perm.forEach(k=>{const l=el("label","opt"),inp=el("input");inp.type=q.t==="one"?"radio":"checkbox";inp.name="o";
+   inp.checked=q.t==="one"?a===k:!!a&&a.includes(k);
+   inp.onchange=()=>{if(q.t==="one")setAns(k);else setAns([...body.querySelectorAll("input")].map((x,n)=>x.checked?perm[n]:null).filter(v=>v!==null))};
+   l.append(inp,el("span",q.mono?"mono":"",q.o[k]));body.append(l)})}
+ else if(q.t==="input"){const inp=el("input");inp.type="text";inp.value=a||"";inp.placeholder="Ваша відповідь";inp.autocomplete="off";inp.spellcheck=false;inp.setAttribute("autocapitalize","off");inp.setAttribute("autocorrect","off");inp.style.width="100%";inp.className="mono";inp.oninput=()=>setAns(inp.value);body.append(inp)}
+ else if(q.t==="match"){const o=optsOf(q);q.i.forEach((r,n)=>{const row=el("div","row"),sel=el("select");sel.setAttribute("aria-label",r[0]);sel.append(new Option("— оберіть —",""));
+   perm.forEach(k=>sel.append(new Option(o[k],o[k])));sel.value=(a&&a[n])||"";sel.onchange=()=>{const v=arr(q.i.length);v[n]=sel.value;setAns(v)};
+   row.append(el("div","mono",r[0]),sel);body.append(row)});
+   if(q.i[0][0]==="Підпрограма")body.querySelectorAll(".mono").forEach(e=>e.classList.remove("mono"))}
+ else if(q.t==="seg"){q.i.forEach((r,n)=>{const row=el("div","row"),seg=el("div","seg");q.opts.forEach((name,k)=>{const b=el("button",a&&a[n]===k?"on":"",name);b.setAttribute("aria-pressed",!!(a&&a[n]===k));
+   b.onclick=()=>{const v=arr(q.i.length);v[n]=k;setAns(v);render()};seg.append(b)});row.append(el("div",q.mono?"mono":"",r[0]),seg);body.append(row)})}
+ else if(q.t==="blanks"){const pre=el("pre");q.c.split(/(\{\d\})/).forEach(part=>{const m=part.match(/^\{(\d)\}$/);if(!m){pre.append(part);return}
+   const n=+m[1],sel=el("select");sel.setAttribute("aria-label","Пропуск "+(n+1));sel.append(new Option("▢ ?",""));q.b[n].forEach(o=>sel.append(new Option(o,o)));sel.value=(a&&a[n])||"";
+   sel.onchange=()=>{const v=arr(q.a.length);v[n]=sel.value;setAns(v)};pre.append(sel)});body.append(pre)}
+ else if(q.t==="line"){q.i.forEach((line,n)=>{const b=el("button","ln"+(a===n?" on":""),line);b.onclick=()=>{setAns(n);render()};body.append(b)})}
+ else if(q.t==="sort")renderSort(q,perm,body);
+ else if(q.t==="order")renderOrder(q,perm,body);
+ $("prev").disabled=i===0;$("next").disabled=i===Q.length-1;
+ $("flag").textContent=S.flag[i]?"⚑ Зняти позначку":"⚑ Позначити";
+ drawMap();
+}
+function renderSort(q,perm,body){
+ body.append(el("p","mute","Перетягніть картку в потрібну групу або натисніть на картку, а потім на групу."));
+ const a=S.ans[S.cur]||[];
+ const place=(n,bin)=>{const v=arr(q.i.length);v[n]=bin;setAns(v);render()};
+ const pool=el("div","pool");pool.dataset.bin="-1";
+ const bins=el("div","bins");
+ const zones=[pool,...q.bins.map((name,k)=>{const z=el("div","bin");z.dataset.bin=k;z.append(el("b","",name));bins.append(z);return z})];
+ zones.forEach(z=>z.onclick=()=>{if(picked!==null)place(picked,z.dataset.bin==="-1"?null:+z.dataset.bin)});
+ perm.forEach(n=>{const c=el("button","chip mono",q.i[n][0]);const where=a[n];(where===undefined||where===null?pool:zones[where+1]).append(c);
+   let start=null,moved=false;
+   c.onpointerdown=e=>{start=[e.clientX,e.clientY];moved=false;c.setPointerCapture(e.pointerId)};
+   c.onpointermove=e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.hypot(dx,dy)>6)moved=true;if(moved){c.style.transform=`translate(${dx}px,${dy}px)`;c.style.position="relative";c.style.zIndex=9;c.style.pointerEvents="none"}};
+   c.onpointerup=e=>{if(!start)return;start=null;if(!moved)return;const z=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-bin]");
+     if(z)place(n,z.dataset.bin==="-1"?null:+z.dataset.bin);else render()};
+   c.onpointercancel=()=>render();
+   c.onclick=e=>{e.stopPropagation();if(moved)return;picked=n;body.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c))};
+ });
+ body.append(pool,bins);
+}
+function renderOrder(q,perm,body){
+ body.append(el("p","mute","Перетягуйте рядки мишею або користуйтеся стрілками (на телефоні — стрілками)."));
+ const list=el("div");let cur=(S.ans[S.cur]||perm).slice(),from=null;
+ const move=(x,y)=>{if(y<0||y>=cur.length||x===y)return;const [v]=cur.splice(x,1);cur.splice(y,0,v);setAns(cur.slice());render()};
+ const fine=window.matchMedia("(pointer:fine)").matches;
+ cur.forEach((n,pos)=>{const row=el("div","ord"),txt=el("div","txt"+(fine?" h":""),q.i[n]),up=el("button","","↑"),dn=el("button","","↓");
+   up.setAttribute("aria-label","Вище");dn.setAttribute("aria-label","Нижче");up.disabled=pos===0;dn.disabled=pos===cur.length-1;up.onclick=()=>move(pos,pos-1);dn.onclick=()=>move(pos,pos+1);
+   if(fine){txt.onpointerdown=e=>{from=pos;txt.setPointerCapture(e.pointerId);row.classList.add("drag")};
+     txt.onpointerup=e=>{if(from===null)return;const rows=[...list.children];let to=rows.findIndex(r=>e.clientY<r.getBoundingClientRect().bottom);if(to<0)to=rows.length-1;const f=from;from=null;row.classList.remove("drag");move(f,to)};
+     txt.onpointercancel=()=>{from=null;row.classList.remove("drag")}}
+   row.append(txt,up,dn);list.append(row)});
+ body.append(list);
+}
+function drawMap(){const m=$("map");m.innerHTML="";Q.forEach((q,i)=>{const done=answered(i);const b=el("button",[done?"done":"",i===S.cur?"cur":"",S.flag[i]?"flag":""].join(" "),i+1);
+  b.setAttribute("aria-label",`Запитання ${i+1}${done?", є відповідь":""}`);b.onclick=()=>go(i);m.append(b)});
+ $("info").textContent=`${S.ln} ${S.fn}, ${S.cl} · відповіді: ${Q.filter((_,i)=>answered(i)).length} з ${Q.length}`}
+function go(i){S.cur=i;$("ask").hidden=true;save();render()}
+function show(id){["reg","quiz","res"].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+
+/* ── результат ── */
+const fmt=x=>String(Math.round(x*100)/100).replace(".",",");
+function finish(){S.done=S.done||new Date().toLocaleString("uk-UA",{dateStyle:"short",timeStyle:"short"});save();results()}
+function results(){
+ const got=Q.map((q,i)=>q.p*frac(q,S.ans[i]));const total=got.reduce((s,v)=>s+v,0);
+ const grade=Math.max(1,Math.round(12*total/MAX+1e-9));
+ const level=grade>=10?"Високий рівень":grade>=7?"Достатній рівень":grade>=4?"Середній рівень":"Початковий рівень";
+ const r=$("res");r.innerHTML="";
+ const head=el("div","card");head.append(el("h1","","Результат тесту"),el("p","",`${S.ln} ${S.fn}, ${S.cl} · ${S.done}`),el("div","big",grade),el("p","",`з 12 · ${level}`),el("p","",`Набрано балів: ${fmt(total)} з ${MAX} (${Math.round(100*total/MAX)}%)`));r.append(head);
+ const topics=el("div","card");topics.append(el("h2","","За темами"));
+ const lines=TOPICS.map((name,t)=>{const s=got.slice(t*6,t*6+6).reduce((x,v)=>x+v,0),m=Q.slice(t*6,t*6+6).reduce((x,q)=>x+q.p,0);
+   const bar=el("div","bar"),fill=el("i");fill.style.width=100*s/m+"%";bar.append(fill);topics.append(el("p","",`${name}: ${fmt(s)} з ${m}`),bar);return `${name}: ${fmt(s)}/${m}`});
+ r.append(topics);
+ const list=el("div","card");list.append(el("h2","","За запитаннями"));
+ Q.forEach((q,i)=>{const f=frac(q,S.ans[i]),row=el("div","row");const mark=f===1?"✔":f>0?"◐":"✘";
+   row.append(el("div","",`${i+1}. ${q.q}`),el("b",f===1?"ok":f>0?"mid":"bad",`${mark} ${fmt(got[i])} / ${q.p}`));list.append(row)});
+ r.append(list);
+ const text=`Тест з Python, 7 клас\n${S.ln} ${S.fn}, ${S.cl}\nДата: ${S.done}\nОцінка: ${grade} з 12\nБали: ${fmt(total)} з ${MAX}\n${lines.join("\n")}`;
+ const act=el("div","card"),copy=el("button","pri","Копіювати результат"),again=el("button","","Новий учень"),box=el("textarea");box.id="copyBox";box.readOnly=true;box.value=text;box.hidden=true;
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);copy.textContent="Скопійовано ✔"}catch(e){box.hidden=false;box.select()}};
+ let sure=false;again.onclick=()=>{if(!sure){sure=true;again.textContent="Стерти цей результат? Натисніть ще раз";return}forget();S=null;$("form").reset();$("form").hidden=false;$("resume").hidden=true;show("reg")};
+ act.append(copy," ",again,box);r.append(act);show("res");
+}
+
+/* ── керування ── */
+$("form").onsubmit=e=>{e.preventDefault();const ln=$("ln").value.trim(),fn=$("fn").value.trim(),cl=$("cl").value.trim();
+ if(!ln||!fn||!cl){$("err").textContent="Заповніть прізвище, ім’я та клас.";return}$("err").textContent="";
+ S={ln,fn,cl,cur:0,ans:{},flag:{},perm:Q.map(makePerm),done:null};save();show("quiz");render()};
+$("prev").onclick=()=>go(S.cur-1);$("next").onclick=()=>go(S.cur+1);
+$("flag").onclick=()=>{S.flag[S.cur]=!S.flag[S.cur];save();render()};
+$("finish").onclick=()=>{const miss=Q.map((_,i)=>answered(i)?null:i+1).filter(v=>v);
+ $("askText").textContent=miss.length?`Без повної відповіді залишилися запитання: ${miss.join(", ")}. Завершити тест?`:"Ви відповіли на всі запитання. Завершити тест?";
+ $("ask").hidden=false;$("ask").scrollIntoView({block:"nearest"})};
+$("yes").onclick=finish;$("no").onclick=()=>$("ask").hidden=true;
+const old=load();
+if(old){$("form").hidden=true;$("resume").hidden=false;$("who").textContent=`${old.ln} ${old.fn}, ${old.cl}`;
+ $("cont").onclick=()=>{S=old;if(S.done)results();else{show("quiz");render()}};
+ $("drop").onclick=()=>{forget();$("form").hidden=false;$("resume").hidden=true}}
+</script>
+</body>
+</html>
