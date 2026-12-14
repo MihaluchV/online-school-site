@@ -296,7 +296,7 @@
          "type": "quiz",
          "title": "",
          "file": "7/python/quiz.html",
-         "open": false,
+         "open": true,
          "new": true
         }
        ]
