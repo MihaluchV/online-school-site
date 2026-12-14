@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-12",
+ "updated": "2026-12-14",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -291,6 +291,13 @@
          "file": "7/python/praktychna.html",
          "open": true,
          "new": false
+        },
+        {
+         "type": "quiz",
+         "title": "",
+         "file": "7/python/quiz.html",
+         "open": false,
+         "new": true
         }
        ]
       },
