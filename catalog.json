@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-14",
+ "updated": "2026-12-16",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -1050,6 +1050,13 @@
          "file": "9/python/praktychna-3.html",
          "open": true,
          "new": false
+        },
+        {
+         "type": "practical",
+         "title": "",
+         "file": "9/python/praktychna-robota-2-practical.html",
+         "open": true,
+         "new": true
         }
        ]
       },
