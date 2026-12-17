@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Веб-дизайн: демо середовища для коду</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--panel:light-dark(#ffffff,#0f1c3d);--soft:light-dark(#eef2fb,#132452);
+--ink:light-dark(#10183a,#e9edf8);--mute:light-dark(#55608a,#a6b0d2);--line:light-dark(#d6dcef,#25366a);
+--navy:#0b1f4b;--acc:#0b7fab;--yel:#ffd43b;
+--ok:light-dark(#0f8a4f,#43d18d);--ok-soft:light-dark(#e3f6ec,#0f3324);--bad:light-dark(#c2410c,#ff9b6a);--bad-soft:light-dark(#fff0e6,#3a1d10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.15;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(24px,3.6vw,34px)}h2{font-size:clamp(20px,2.6vw,26px)}
+code{font-family:"JetBrains Mono",monospace;background:var(--soft);border-radius:5px;padding:0 4px;font-size:.92em;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:var(--navy);color:#fff}
+.top-in,main{max-width:1320px;margin:0 auto;padding-inline:max(2.5vw,12px)}
+.top-in{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.brand{font:600 15px Rubik,sans-serif;margin-right:auto}.brand b{color:var(--yel)}
+.tbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:7px 12px;min-height:38px;font-size:14px}
+.steps{display:flex;gap:6px;overflow-x:auto;max-width:1320px;margin:0 auto;padding:0 max(2.5vw,12px) 10px}
+.steps button{flex:none;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.1);color:#cfd7f3;font-size:14px;white-space:nowrap}
+.steps button[aria-selected=true]{background:var(--yel);color:#10183a;font-weight:600}
+main{padding-block:18px 60px}
+section.task{display:none}section.task.cur{display:block}
+.lead{color:var(--mute);max-width:80ch;margin:0 0 8px}
+details{background:var(--soft);border-radius:10px;padding:8px 12px;margin:6px 0;max-width:80ch}
+summary{cursor:pointer;font-weight:600;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--soft);border-radius:14px;padding:14px 18px}
+.card h3{font-size:18px}.card ul{margin:0;padding-left:1.2em}.card li{margin:.35em 0}
+.dev{margin-top:18px;font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+/* середовище коду */
+.wd{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:clip;margin:14px 0}
+.wd.full{position:fixed;inset:0;z-index:100;margin:0;border-radius:0;overflow:auto}
+body.wd-lock{overflow:hidden}
+.wd-bar,.wd-files{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:var(--soft)}
+.wd-sp{flex:1}
+.wd-b{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 12px;min-height:40px;font-size:14px;font-weight:600}
+.wd-b:hover{border-color:var(--acc)}
+.wd-b.wd-pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.wd-b:disabled{opacity:.5}
+.wd-run.stale{border-color:var(--yel);box-shadow:0 0 0 3px color-mix(in srgb,var(--yel) 55%,transparent)}
+.wd-seg{display:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.wd-seg button{border:0;background:none;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
+.wd-seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.wd-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-block:1px solid var(--line)}
+.wd-code{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.wd-view{display:flex;flex-direction:column}
+.wd-tabs{display:flex;overflow-x:auto;background:var(--soft);border-bottom:1px solid var(--line)}
+.wd-tabs button{flex:none;border:0;background:none;padding:9px 14px;min-height:40px;font:600 13.5px "JetBrains Mono",monospace;color:var(--mute);border-bottom:3px solid transparent}
+.wd-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);background:var(--panel)}
+.wd-keys{display:flex;gap:4px;overflow-x:auto;padding:5px 6px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.wd-keys button{flex:none;min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:600 15px "JetBrains Mono",monospace}
+@media(hover:hover) and (pointer:fine) and (min-width:861px){.wd-keys{display:none}}
+.wd-host{height:420px;position:relative;background:var(--panel)}
+.wd-host .CodeMirror{height:100%;font:14.5px/1.55 "JetBrains Mono",monospace;background:var(--panel);color:var(--ink)}
+.wd-ta{width:100%;height:100%;border:0;resize:none;padding:10px;background:var(--panel);color:var(--ink);font:15px/1.55 "JetBrains Mono",monospace;tab-size:2}
+.CodeMirror-gutters{background:var(--soft)!important;border-right:1px solid var(--line)!important}
+.CodeMirror-linenumber{color:var(--mute)!important}
+.CodeMirror-cursor{border-left:2px solid var(--ink)!important}
+.CodeMirror-selected{background:color-mix(in srgb,var(--acc) 25%,transparent)!important}
+.cm-s-default .cm-tag{color:light-dark(#0b6b2f,#7ee2a0)}
+.cm-s-default .cm-attribute,.cm-s-default .cm-property{color:light-dark(#0a3fa8,#8fc1ff)}
+.cm-s-default .cm-string,.cm-s-default .cm-string-2{color:light-dark(#a11d4a,#ff9fbd)}
+.cm-s-default .cm-comment{color:light-dark(#7a6a3a,#b9ad85)}
+.cm-s-default .cm-keyword,.cm-s-default .cm-atom{color:light-dark(#6b1fb0,#d0a6ff)}
+.cm-s-default .cm-number{color:light-dark(#8a4b00,#ffc27a)}
+.cm-s-default .cm-def,.cm-s-default .cm-variable-2,.cm-s-default .cm-variable-3,.cm-s-default .cm-qualifier,.cm-s-default .cm-builtin{color:light-dark(#005f73,#7fdcea)}
+.cm-s-default .cm-bracket,.cm-s-default .cm-meta{color:var(--mute)}
+.wd-hl{background:color-mix(in srgb,var(--yel) 45%,transparent)}
+.wd-helper{border-top:1px solid var(--line);padding:8px 12px;font-size:14px;min-height:40px}
+.wd-helper button{display:block;width:100%;text-align:left;border:0;background:var(--bad-soft);border-left:4px solid var(--bad);border-radius:6px;padding:6px 10px;margin:4px 0;font-size:14px;line-height:1.4}
+.wd-helper button.warn{background:var(--soft);border-left-color:var(--yel)}
+.wd-helper .wd-ok{color:var(--ok)}
+.wd-more{color:var(--mute);font-size:13px}
+.wd-h{font:600 14px Rubik,sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.wd-vbar{display:flex;gap:4px;align-items:center;padding:5px 8px;background:var(--soft);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.wd-addr{font:13px "JetBrains Mono",monospace;background:var(--panel);border-radius:8px;padding:5px 10px;border:1px solid var(--line)}
+.wd-w{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 9px;min-height:32px;font-size:13px}
+.wd-w[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wd-note{font-size:13px;padding:5px 10px;background:var(--bad-soft)}
+.wd-framebox{position:relative;overflow:hidden;background:#d9dbe3;height:420px;flex:1 0 420px}
+.wd-framebox iframe{position:absolute;top:0;border:0;background:#fff;transform-origin:0 0;color-scheme:light}
+.wd-console{border-top:1px solid var(--line);padding:8px 12px;background:var(--panel)}
+.wd-log{max-height:150px;overflow:auto;font:13px/1.45 "JetBrains Mono",monospace}
+.wd-log>*{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 2px;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.wd-log .warn{background:var(--soft)}
+.wd-log .error{background:var(--bad-soft);font-family:Inter,sans-serif;font-size:14px}
+.wd-log small{display:block;color:var(--mute);font:12px "JetBrains Mono",monospace}
+.wd-req{padding:12px 14px}
+.wd-checks{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+.wd-checks li{display:flex;gap:10px;padding:7px 10px;border-radius:10px;background:var(--soft);font-size:15px}
+.wd-checks li .m{font-weight:700;width:1.1em;flex:none}
+.wd-checks li.ok{background:var(--ok-soft)}.wd-checks li.ok .m{color:var(--ok)}
+.wd-checks li.no{background:var(--bad-soft)}.wd-checks li.no .m{color:var(--bad)}
+.wd-checks small{display:block;color:var(--mute)}
+.wd-score{font-size:14px;color:var(--mute)}.wd-score.ok{color:var(--ok);font-weight:700}
+.wd-imgs{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px}
+.wd-imgs .wd-h,.wd-imgs p{flex-basis:100%;margin:0}
+.wd-imgs p{font-size:14px;color:var(--mute)}
+.wd-imgs figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:6px;width:132px;font-size:11.5px;overflow-wrap:anywhere;text-align:center}
+.wd-imgs img{width:100%;height:80px;object-fit:cover;border-radius:6px}
+.wd-imgs button{border:1px solid var(--line);background:var(--panel);border-radius:6px;font-size:12px;padding:3px 8px;margin:2px}
+.wd-msg{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:120;background:var(--navy);color:#fff;border-radius:12px;padding:10px 16px;max-width:min(92vw,560px);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.wd-msg.show{display:block}.wd-msg.bad{background:#8a2a0a}
+@media(max-width:860px){
+  .wd-seg{display:flex}
+  .wd-main{grid-template-columns:minmax(0,1fr)}
+  .wd-code{border-right:0}
+  .wd[data-pane=code] .wd-view,.wd[data-pane=view] .wd-code{display:none}
+  .wd-host{height:min(52vh,420px);height:min(52dvh,420px);min-height:220px}
+  .wd-framebox{height:min(62dvh,520px);flex-basis:auto;min-height:260px}
+  .wd-bar .wd-sp{display:none}
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in"><span class="brand">Веб-дизайн · <b>демо середовища для коду</b></span><button class="tbtn" id="theme" type="button">◐ Тема</button></div>
+  <nav class="steps" role="tablist" id="nav"></nav>
+</header>
+<main id="main">
+<section class="task" data-t="Що перевірити">
+  <h1>Перевірка середовища на ПК і телефоні</h1>
+  <p class="lead">Це не урок. Тут лише інструмент, який буде в кожному уроці. Чотири вкладки вгорі показують, що він уміє.</p>
+  <div class="cards">
+    <div class="card"><h3>На комп’ютері</h3><ul>
+      <li>Напишіть тег, наприклад <code>&lt;p&gt;</code>: закривний тег з’явиться сам.</li>
+      <li>Перемикайте ширину перегляду: 360, 768, 1280.</li>
+      <li>У «2. CSS» додайте <code>@media</code> і натисніть «Перевірити».</li>
+      <li>У «4. Проєкт» додайте фото, збережіть ZIP, розпакуйте й відкрийте <code>index.html</code>.</li>
+      <li>Змініть файл у VS Code і поверніть його кнопкою «Відкрити файли».</li></ul></div>
+    <div class="card"><h3>На телефоні</h3><ul>
+      <li>Перемикачі «Код» і «Результат».</li>
+      <li>Рядок символів над редактором: <code>&lt; &gt; / = " { }</code>.</li>
+      <li>Виділення, видалення й вставляння тексту. Якщо незручно, натисніть «Простий редактор» і порівняйте.</li>
+      <li>Фото з камери чи галереї в «4. Проєкт».</li>
+      <li>Збереження ZIP і те, чи легко його знайти та надіслати.</li></ul></div>
+  </div>
+  <p class="dev" id="dev"></p>
+</section>
+
+<section class="task" data-t="1. HTML">
+  <h2>Полагодь сторінку</h2>
+  <p class="lead">У коді кілька помилок. Знайди їх за підказками помічника під редактором і виконай усі вимоги.</p>
+  <details><summary>Підказка 1</summary>Почни з першого зауваження помічника: натисни на нього, і курсор стане в потрібний рядок. Порівняй відкривні й закривні теги.</details>
+  <details><summary>Підказка 2</summary>Решта вимог стосується тегу <code>html</code>, «службової» частини <code>head</code> і атрибута, який описує картинку словами.</details>
+  <div data-ed="t1"></div>
+</section>
+
+<section class="task" data-t="2. CSS">
+  <h2>Картки, що перебудовуються на телефоні</h2>
+  <p class="lead">Зроби три картки: на ноутбуці в ряд, на телефоні одна під одною. Кути заокруглені на <code>12px</code>, проміжок між картками <code>16px</code>, є власний колір тла та ефект наведення.</p>
+  <details><summary>Підказка 1</summary>Ряд задається для контейнера карток, а не для кожної картки. Для вузького екрана потрібне окреме правило з умовою.</details>
+  <details><summary>Підказка 2</summary>Пригадай: гнучке розміщення, напрямок осі, медіазапит із максимальною шириною і псевдоклас наведення.</details>
+  <div data-ed="t2"></div>
+</section>
+
+<section class="task" data-t="3. JavaScript">
+  <h2>Лічильник вподобань</h2>
+  <p class="lead">Запусти сторінку й натисни кнопку: у консолі з’явиться помилка. Виправ її. Потім додай кнопку з <code>id="reset"</code>, яка повертає лічильник до нуля.</p>
+  <details><summary>Підказка 1</summary>У повідомленні про помилку названо рядок. Порівняй імена змінних літера за літерою.</details>
+  <details><summary>Підказка 2</summary>Для другої частини потрібні три речі: кнопка в HTML, обробник її натискання і оновлення тексту на сторінці.</details>
+  <div data-ed="t3"></div>
+</section>
+
+<section class="task" data-t="4. Проєкт">
+  <h2>Мініпроєкт із двох сторінок</h2>
+  <p class="lead">Так виглядатиме наскрізний проєкт: кілька файлів, власні фото, посилання між сторінками, архів ZIP для вчителя. Додай на головну фото з описом.</p>
+  <details><summary>Підказка 1</summary>Спершу завантаж фото кнопкою «＋ Фото», а шлях до нього скопіюй із папки images під редактором.</details>
+  <details><summary>Підказка 2</summary>Тег зображення одинарний і має два обов’язкові атрибути: звідки взяти файл і що на ньому.</details>
+  <div data-ed="t4"></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script>/* WD · веб-середовище серії «Веб-дизайн»: розбір коду, збирання сторінки, перевірки */
+const WD = {};
+(function () {
+'use strict';
+
+const VOID = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
+const TAGS = new Set(('a abbr address area article aside audio b base bdi bdo blockquote body br button canvas caption cite code col colgroup data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe img input ins kbd label legend li link main map mark menu meta meter nav noscript object ol optgroup option output p picture pre progress q rp rt ruby s samp script search section select slot small source span strong style sub summary sup svg table tbody td template textarea tfoot th thead time title tr track u ul var video wbr math').split(' '));
+const RAW = new Set(['script', 'style', 'textarea', 'title']);
+const BADQ = /^[“”„‟«»‘’‚‛′″]/;
+const lineAt = (s, i) => { let n = 1; for (let k = 0; k < i && k < s.length; k++) if (s.charCodeAt(k) === 10) n++; return n; };
+
+/* ---------- HTML: власна перевірка структури ---------- */
+WD.parseHTML = function (src) {
+  const probs = [], refs = [], stack = [];
+  const err = (i, m, warn) => probs.push({ line: lineAt(src, i), m, warn: !!warn });
+  let i = 0, svg = 0;
+  const n = src.length;
+  while (i < n) {
+    const lt = src.indexOf('<', i);
+    if (lt < 0) break;
+    if (src.startsWith('<\!--', lt)) {
+      const e = src.indexOf('-->', lt + 4);
+      if (e < 0) { err(lt, 'Коментар <\!-- не закрито: додай -->'); break; }
+      i = e + 3; continue;
+    }
+    if (src[lt + 1] === '!') { const e = src.indexOf('>', lt); i = e < 0 ? n : e + 1; continue; }
+    const m = /^<(\/?)([A-Za-z][^\s/<>]*)/.exec(src.slice(lt, lt + 80));
+    if (!m) { i = lt + 1; continue; }
+    const close = !!m[1], name = m[2].toLowerCase();
+    let j = lt + m[0].length, ended = false, selfc = false;
+    const attrs = {};
+    while (j < n) {
+      while (j < n && /\s/.test(src[j])) j++;
+      if (src[j] === '>') { ended = true; j++; break; }
+      if (src[j] === '/' && src[j + 1] === '>') { ended = true; selfc = true; j += 2; break; }
+      if (src[j] === '<') break;
+      if (src[j] === '/') { j++; continue; }
+      const am = /^[^\s=/<>]+/.exec(src.slice(j, j + 200));
+      if (!am) { j++; continue; }
+      const an = am[0].toLowerCase(), at = j;
+      j += am[0].length;
+      let k = j; while (k < n && /\s/.test(src[k])) k++;
+      let val = '';
+      if (src[k] === '=') {
+        k++; while (k < n && /\s/.test(src[k])) k++;
+        const q = src[k];
+        if (q === '"' || q === "'") {
+          const e = src.indexOf(q, k + 1);
+          const chunk = e < 0 ? '' : src.slice(k + 1, e);
+          if (e < 0 || /<\/?[a-z]/i.test(chunk) && /\n/.test(chunk)) { err(at, 'В атрибуті ' + an + ' тегу <' + name + '> не закрито лапки'); j = k + 1; const g = src.indexOf('>', j); j = g < 0 ? n : g; continue; }
+          val = chunk; j = e + 1;
+        } else {
+          if (BADQ.test(src.slice(k, k + 1))) err(at, 'В атрибуті ' + an + ' стоять «друкарські» лапки. Потрібні прямі: ' + an + '="…"');
+          const um = /^[^\s<>]*/.exec(src.slice(k, k + 400))[0];
+          val = um; j = k + um.length;
+          if (!um) err(at, 'Атрибут ' + an + ' має = але не має значення');
+        }
+      }
+      if (an in attrs) err(at, 'Атрибут ' + an + ' записано двічі в тезі <' + name + '>');
+      attrs[an] = val;
+      if (!close && (an === 'src' || an === 'href' || an === 'poster') && val) refs.push({ tag: name, attr: an, val, line: lineAt(src, at) });
+    }
+    if (!ended) { err(lt, 'Тег <' + (close ? '/' : '') + name + ' не закрито символом >'); i = j; continue; }
+    if (!TAGS.has(name) && !svg && name.indexOf('-') < 0) err(lt, 'Немає такого тегу: <' + name + '>. Перевір написання');
+    if (close) {
+      if (VOID.has(name)) err(lt, 'Тег <' + name + '> одинарний: </' + name + '> не пишуть');
+      else {
+        let p = stack.length - 1;
+        while (p >= 0 && stack[p].name !== name) p--;
+        if (p < 0) err(lt, 'Є </' + name + '>, але немає відповідного <' + name + '>');
+        else {
+          for (let t = stack.length - 1; t > p; t--) err(stack[t].at, 'Тег <' + stack[t].name + '> не закрито (або неправильна вкладеність)');
+          if (name === 'svg') svg--;
+          stack.length = p;
+        }
+      }
+    } else {
+      if (name === 'img' && !('alt' in attrs)) err(lt, 'У <img> немає атрибута alt (опису зображення)', true);
+      const top = stack[stack.length - 1];
+      if (top && top.name === name && /^(h[1-6]|p|a|title|button|span|strong|em|b|i|label)$/.test(name) && !Object.keys(attrs).length && !selfc) {
+        err(lt, 'Мабуть, тут має бути закривний тег </' + name + '>: пропущено /');
+        stack.pop(); i = j; continue;
+      }
+      if (!VOID.has(name) && !(selfc && svg)) {
+        if (RAW.has(name)) {
+          const re = new RegExp('</' + name + '\\s*>', 'ig'); re.lastIndex = j;
+          const e = re.exec(src);
+          if (!e) { err(lt, 'Тег <' + name + '> не закрито'); break; }
+          i = e.index + e[0].length; continue;
+        }
+        stack.push({ name, at: lt }); if (name === 'svg') svg++;
+      }
+    }
+    i = j;
+  }
+  stack.forEach(s => err(s.at, 'Тег <' + s.name + '> не закрито: додай </' + s.name + '>'));
+  probs.sort((a, b) => a.line - b.line);
+  return { probs, refs };
+};
+
+/* ---------- CSS ---------- */
+WD.checkCSS = function (src) {
+  const probs = [];
+  const err = (i, m) => probs.push({ line: lineAt(src, i), m });
+  let s = src.replace(/\/\*[\s\S]*?\*\//g, x => x.replace(/[^\n]/g, ' '));
+  const oc = s.indexOf('/*');
+  if (oc >= 0) { err(oc, 'Коментар /* не закрито: додай */'); s = s.slice(0, oc); }
+  const sup = (p, v) => !window.CSS || CSS.supports(p, v);
+  function decl(text, at) {
+    const t = text.trim(); if (!t) return;
+    const off = at + text.indexOf(t[0]);
+    const c = t.indexOf(':');
+    if (c < 0) { err(off, 'У рядку «' + t.split('\n')[0].slice(0, 40) + '» немає двокрапки (властивість: значення;)'); return; }
+    const p = t.slice(0, c).trim().toLowerCase();
+    let v = t.slice(c + 1).trim().replace(/\s*!important$/i, '');
+    if (/\n\s*[a-z-]+\s*:/i.test(v)) { err(off, 'Пропущено ; після «' + p + ': ' + v.split('\n')[0].trim() + '»'); return; }
+    if (p.startsWith('--')) return;
+    if (/[“”„«»‘’]/.test(v) && !/^["']/.test(v)) { err(off, 'У значенні ' + p + ' «друкарські» лапки. Потрібні прямі'); return; }
+    if (!v) { err(off, 'Властивість ' + p + ' не має значення'); return; }
+    if (!sup(p, 'initial')) { err(off, 'Немає такої властивості: ' + p); return; }
+    if (/var\(|env\(/.test(v)) return;
+    if (!sup(p, v)) {
+      let h = '';
+      if (/\d\s+(px|em|rem|%|vw|vh|s|ms)\b/.test(v)) h = '. Між числом і одиницею не має бути пробілу';
+      else if (/^-?\d*\.?\d+$/.test(v) && v !== '0') h = '. Додай одиницю, наприклад ' + v + 'px';
+      err(off, 'Значення «' + v + '» не підходить для ' + p + h);
+    }
+  }
+  let i = 0, start = 0, q = '', par = 0;
+  const stack = [];
+  for (; i < s.length; i++) {
+    const ch = s[i];
+    if (q) { if (ch === '\\') i++; else if (ch === q || ch === '\n') q = ''; continue; }
+    if (ch === '"' || ch === "'") { q = ch; continue; }
+    if (ch === '(') par++; else if (ch === ')') par = Math.max(0, par - 1);
+    if (par) continue;
+    if (ch === '{') {
+      const sel = s.slice(start, i).trim();
+      if (!sel) err(i, 'Перед { немає селектора');
+      else if (!sel.startsWith('@') && /;/.test(sel)) err(start, 'Перевір селектор «' + sel.slice(0, 30) + '»');
+      stack.push({ at: i, desc: /^@(font-face|page|property|counter-style)/i.test(sel) || (stack.length && stack[stack.length - 1].desc) });
+      start = i + 1;
+    } else if (ch === '}') {
+      if (!stack.length) { err(i, 'Зайва дужка } або пропущена {'); start = i + 1; continue; }
+      if (!stack[stack.length - 1].desc) decl(s.slice(start, i), start);
+      stack.pop(); start = i + 1;
+    } else if (ch === ';') {
+      if (stack.length) { if (!stack[stack.length - 1].desc) decl(s.slice(start, i), start); }
+      start = i + 1;
+    }
+  }
+  stack.forEach(b => err(b.at, 'Дужку { не закрито: додай }'));
+  if (!stack.length && s.slice(start).trim()) err(start, 'Текст поза правилом: «' + s.slice(start).trim().slice(0, 30) + '»');
+  probs.sort((a, b) => a.line - b.line);
+  return probs;
+};
+
+/* ---------- захист від нескінченних циклів (номери рядків не змінюються) ---------- */
+WD.guard = function (code) {
+  const ins = [];
+  const n = code.length;
+  let i = 0, last = '';
+  const toks = [];
+  const tpl = [];
+  let depth = 0;
+  function tmpl() { // від позиції i всередині `...`
+    while (i < n) {
+      if (code[i] === '\\') { i += 2; continue; }
+      if (code[i] === '`') { i++; return; }
+      if (code[i] === '$' && code[i + 1] === '{') { i += 2; tpl.push(depth); depth++; return; }
+      i++;
+    }
+  }
+  while (i < n) {
+    const c = code[i], d = code[i + 1];
+    if (c === '/' && d === '/') { const e = code.indexOf('\n', i); i = e < 0 ? n : e; continue; }
+    if (c === '/' && d === '*') { const e = code.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+    if (c === '"' || c === "'") { i++; while (i < n && code[i] !== c && code[i] !== '\n') { if (code[i] === '\\') i++; i++; } i++; last = 'v'; continue; }
+    if (c === '`') { i++; tmpl(); last = 'v'; continue; }
+    if (c === '/' && (last === '' || last === 'k' || /^[(,=:\[!&|?{};+\-*%<>~^]$/.test(last))) {
+      i++; let cls = false;
+      while (i < n && code[i] !== '\n') { const x = code[i]; if (x === '\\') { i += 2; continue; } if (x === '[') cls = true; else if (x === ']') cls = false; else if (x === '/' && !cls) break; i++; }
+      i++; while (i < n && /[a-z]/i.test(code[i])) i++; last = 'v'; continue;
+    }
+    if (/[A-Za-z_$\u0400-\u04FF]/.test(c)) {
+      let j = i + 1; while (j < n && /[\w$\u0400-\u04FF]/.test(code[j])) j++;
+      const w = code.slice(i, j);
+      toks.push({ t: w, a: i });
+      last = /^(return|typeof|case|in|of|new|delete|void|throw|else|do)$/.test(w) ? 'k' : 'v';
+      i = j; continue;
+    }
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '{') depth++;
+    if (c === '}') { depth--; if (tpl.length && tpl[tpl.length - 1] === depth) { tpl.pop(); i++; tmpl(); last = 'v'; continue; } }
+    toks.push({ t: c, a: i });
+    last = /\d/.test(c) ? 'v' : c; i++;
+  }
+  for (let k = 0; k < toks.length; k++) {
+    const w = toks[k].t;
+    if ((w !== 'for' && w !== 'while') || (k && toks[k - 1].t === '.')) continue;
+    let p = k + 1; if (toks[p] && toks[p].t === 'await') p++;
+    if (!toks[p] || toks[p].t !== '(') continue;
+    let lv = 0, close = -1; const semi = [];
+    for (let q = p; q < toks.length; q++) {
+      const t = toks[q].t;
+      if (t === '(' || t === '[' || t === '{') lv++;
+      else if (t === ')' || t === ']' || t === '}') { lv--; if (!lv) { close = q; break; } }
+      else if (t === ';' && lv === 1) semi.push(q);
+    }
+    if (close < 0) continue;
+    if (w === 'while') ins.push([toks[p].a + 1, '__t()&&('], [toks[close].a, ')']);
+    else if (semi.length === 2) {
+      const a = toks[semi[0]].a + 1, b = toks[semi[1]].a;
+      if (semi[1] === semi[0] + 1) ins.push([a, '__t()']); else ins.push([a, '__t()&&('], [b, ')']);
+    }
+  }
+  ins.sort((x, y) => y[0] - x[0]);
+  let out = code;
+  for (const [at, t] of ins) out = out.slice(0, at) + t + out.slice(at);
+  return out;
+};
+
+/* ---------- код, що виконується всередині перегляду ---------- */
+function PRE(C) {
+  var P = window.parent, post = function (o) { o.wd = C.id; P.postMessage(o, '*'); };
+  var t0 = 0, errs = [];
+  window.__t = function () {
+    if (!t0) { t0 = Date.now(); setTimeout(function () { t0 = 0; }); }
+    else if (Date.now() - t0 > 2000) throw new Error('__LOOP__');
+    return true;
+  };
+  var str = function (a) {
+    if (typeof a === 'string') return a;
+    if (a === undefined) return 'undefined';
+    if (typeof a === 'function') return 'function ' + a.name + '()';
+    if (a && a.nodeType === 1) return '<' + a.tagName.toLowerCase() + (a.id ? ' id="' + a.id + '"' : '') + (a.className ? ' class="' + a.className + '"' : '') + '>';
+    if (a instanceof Error) return a.name + ': ' + a.message;
+    try { var s = JSON.stringify(a); return s === undefined ? String(a) : s; } catch (e) { return String(a); }
+  };
+  ['log', 'info', 'warn', 'error'].forEach(function (k) {
+    var o = console[k];
+    console[k] = function () { post({ k: 'log', level: k, text: Array.prototype.map.call(arguments, str).join(' ').slice(0, 500) }); o.apply(console, arguments); };
+  });
+  var fileOf = function (f) { var m = /;f=([^;,]+)/.exec(f || ''); return m ? decodeURIComponent(m[1]) : (f && f.indexOf('data:') === 0 ? '' : C.page); };
+  addEventListener('error', function (e) {
+    if (!e.message) return;
+    var x = { k: 'err', text: String(e.message), file: fileOf(e.filename), line: e.lineno };
+    errs.push(x); post(x);
+  });
+  addEventListener('unhandledrejection', function (e) {
+    var x = { k: 'err', text: String((e.reason && e.reason.message) || e.reason), file: '', line: 0 };
+    errs.push(x); post(x);
+  });
+  ['alert', 'confirm', 'prompt'].forEach(function (k) {
+    var o = window[k];
+    window[k] = function () { if (C.checks) return k === 'prompt' ? '' : k === 'confirm' ? true : undefined; var r = o.apply(window, arguments); t0 = 0; return r; };
+  });
+  var mk = function (init, key) {
+    var d = Object.assign({}, init);
+    var save = function () { if (!C.checks) post({ k: 'store', key: key, data: d }); };
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; },
+      setItem: function (k, v) { d[k] = String(v); save(); },
+      removeItem: function (k) { delete d[k]; save(); },
+      clear: function () { d = {}; save(); },
+      key: function (i) { return Object.keys(d)[i] || null; },
+      get length() { return Object.keys(d).length; }
+    };
+  };
+  try {
+    Object.defineProperty(window, 'localStorage', { configurable: true, value: mk(C.store, 'local') });
+    Object.defineProperty(window, 'sessionStorage', { configurable: true, value: mk({}, 'session') });
+  } catch (e) {}
+  var realFetch = window.fetch;
+  window.fetch = function (u, o) {
+    var s = String((u && u.url) || u).replace(/^\.\//, '').split('?')[0];
+    if (Object.prototype.hasOwnProperty.call(C.data, s)) return Promise.resolve(new Response(C.data[s], { status: 200, headers: { 'Content-Type': /\.json$/.test(s) ? 'application/json' : 'text/plain' } }));
+    if (!/^(https?:)?\/\//i.test(s) && !/^data:/i.test(s)) return Promise.resolve(new Response('', { status: 404, statusText: 'Not Found' }));
+    return realFetch(u, o);
+  };
+  addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || e.defaultPrevented) return;
+    var h = a.getAttribute('href') || '';
+    e.preventDefault();
+    if (h.charAt(0) === '#') { var el = h.length > 1 && (document.getElementById(h.slice(1)) || document.getElementsByName(h.slice(1))[0]); if (el) el.scrollIntoView({ behavior: 'smooth' }); else scrollTo(0, 0); }
+    else if (h) post({ k: 'nav', href: h });
+  });
+  addEventListener('submit', function (e) { if (!e.defaultPrevented) { e.preventDefault(); post({ k: 'log', level: 'info', text: 'Форму надіслано. У перегляді сторінка не перезавантажується.' }); } });
+  if (C.hash) addEventListener('load', function () { var el = document.getElementById(C.hash); if (el) el.scrollIntoView(); });
+  if (!C.checks) return;
+
+  /* перевірки вимог */
+  var q = function (s) { try { return Array.prototype.slice.call(document.querySelectorAll(s)); } catch (e) { return null; } };
+  var tx = function (e) { return String(e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim(); };
+  var low = function (s) { return String(s == null ? '' : s).toLowerCase().trim(); };
+  var sh = function (s) { s = String(s); return s.length > 60 ? s.slice(0, 60) + '…' : s; };
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var val = function (t) { return /^(INPUT|TEXTAREA|SELECT|OUTPUT)$/.test(t.tagName) ? String(t.value) : tx(t); };
+  function one(r) {
+    var L = q(r.s);
+    if (L === null) return { ok: false, w: 'помилковий селектор' };
+    if (r.k === 'has') { var n = r.n || 1; return { ok: L.length >= n, w: 'знайдено: ' + L.length }; }
+    if (!L.length) return { ok: false, w: 'на сторінці немає «' + r.s + '»' };
+    if (r.k === 'attr') { var bad = L.filter(function (e) { var v = e.getAttribute(r.a); return v === null || (r.v ? v.trim() !== r.v : !v.trim()); }).length; return { ok: !bad, w: bad ? 'не виконано: ' + bad + ' з ' + L.length : '' }; }
+    if (r.k === 'text') { var ok = L.some(function (e) { return r.v ? low(tx(e)).indexOf(low(r.v)) >= 0 : tx(e).length >= (r.min || 1); }); return { ok: ok, w: ok ? '' : 'зараз: «' + sh(tx(L[0])) + '»' }; }
+    if (r.k === 'css') {
+      var e = L[0], cv = getComputedStyle(e).getPropertyValue(r.p).trim();
+      if (r.op === '~') return { ok: low(cv).indexOf(low(r.v)) >= 0, w: 'зараз: ' + (cv || '(не задано)') };
+      if (r.op === '!=') { var nv = probe(e, r.p, r.v); return { ok: cv !== nv, w: 'зараз: ' + (cv || '(не задано)') }; }
+      if (r.op === '>=') return { ok: parseFloat(cv) >= parseFloat(r.v), w: 'зараз: ' + cv };
+      return { ok: cv === probe(e, r.p, r.v), w: 'зараз: ' + (cv || '(не задано)') };
+    }
+    if (r.k === 'row' || r.k === 'col') {
+      if (L.length < 2) return { ok: false, w: 'потрібно щонайменше 2 елементи «' + r.s + '»' };
+      var R = L.map(function (e) { return e.getBoundingClientRect(); }), good = true;
+      for (var i = 1; i < R.length; i++) {
+        var a = R[i - 1], b = R[i];
+        if (r.k === 'row') good = good && b.top < a.bottom - 1 && b.left >= a.right - 1;
+        else good = good && b.top >= a.bottom - 1;
+      }
+      return { ok: good, w: good ? '' : (r.k === 'row' ? 'елементи не стоять в один ряд' : 'елементи не стоять один під одним') };
+    }
+    if (r.k === 'imgok') { var br = L.filter(function (e) { return !(e.complete && e.naturalWidth); }).length; return { ok: !br, w: br ? 'не завантажилося зображень: ' + br : '' }; }
+    if (r.k === 'fit') { var over = document.documentElement.scrollWidth - innerWidth; return { ok: over <= 1, w: over > 1 ? 'сторінка ширша за екран на ' + over + ' px' : '' }; }
+    return { ok: false, w: '' };
+  }
+  function probe(e, p, v) {
+    var tg = /^(html|body|head)$/i.test(e.tagName) ? 'div' : e.tagName, pr = document.createElement(tg);
+    if (p !== 'position') pr.style.setProperty('position', 'absolute', 'important');
+    pr.style.setProperty('visibility', 'hidden', 'important'); pr.style.setProperty(p, v, 'important');
+    (e.parentNode && e.parentNode.nodeType === 1 ? e.parentNode : document.body).appendChild(pr);
+    var out = getComputedStyle(pr).getPropertyValue(p).trim(); pr.remove(); return out;
+  }
+  var done = false;
+  async function go() {
+    if (done) return; done = true;
+    var out = {};
+    for (var i = 0; i < C.checks.length; i++) {
+      var r = C.checks[i];
+      try {
+        if (r.k === 'noerr') out[r.i] = { ok: !errs.length, w: errs.length ? errs[0].text : '' };
+        else if (r.k === 'click') {
+          if (r.inp) { var I = q(r.inp); if (!I || !I.length) { out[r.i] = { ok: false, w: 'немає поля «' + r.inp + '»' }; continue; } I[0].value = r.val || ''; I[0].dispatchEvent(new Event('input', { bubbles: true })); I[0].dispatchEvent(new Event('change', { bubbles: true })); }
+          var B = q(r.s); if (!B || !B.length) { out[r.i] = { ok: false, w: 'на сторінці немає «' + r.s + '»' }; continue; }
+          for (var c = 0; c < (r.times || 1); c++) { B[0].click(); await wait(60); }
+          await wait(250);
+          var T = q(r.t); if (!T || !T.length) { out[r.i] = { ok: false, w: 'на сторінці немає «' + r.t + '»' }; continue; }
+          var tv = val(T[0]);
+          out[r.i] = { ok: r.eq ? tv.trim() === String(r.v) : low(tv).indexOf(low(r.v)) >= 0, w: 'зараз: «' + sh(tv) + '»' };
+        } else out[r.i] = one(r);
+      } catch (e) { out[r.i] = { ok: false, w: e.message === '__LOOP__' ? 'нескінченний цикл' : e.message }; }
+    }
+    post({ k: 'checked', r: out });
+  }
+  addEventListener('load', function () { setTimeout(go, 120); });
+  setTimeout(go, 3000);
+}
+
+const dataJS = (code, name) => 'data:text/javascript;charset=utf-8' + (name ? ';f=' + encodeURIComponent(name) : '') + ',' + encodeURIComponent(code);
+const dataCSS = code => 'data:text/css;charset=utf-8,' + encodeURIComponent(code);
+const local = v => { const s = v.trim(); if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(s)) return null; return s.replace(/^\.\//, '').split(/[?#]/)[0]; };
+WD.local = local;
+
+/* підставляє локальні файли в сторінку */
+WD.bundle = function (files, img, page, cfg) {
+  let src = files[page] != null ? files[page] : '';
+  const putImg = s => s.replace(/(["'(\s,])(?:\.\/)?(images\/[^"'()\s,]+)/g, (m, q, p) => img[p] ? q + img[p] : m);
+  src = src.replace(/<\!--[\s\S]*?-->|<script\b([^>]*)>([\s\S]*?)<\/script\s*>|<link\b[^>]*>/gi, (m, sa, body) => {
+    if (m.startsWith('<\!--')) return m;
+    if (/^<link/i.test(m)) {
+      const h = /\bhref\s*=\s*(["'])(.*?)\1/i.exec(m);
+      const p = h && local(h[2]);
+      if (p && files[p] != null && /stylesheet/i.test(m)) return m.replace(h[0], 'href="' + dataCSS(putImg(files[p])) + '"');
+      return m;
+    }
+    const s = /\bsrc\s*=\s*(["'])(.*?)\1/i.exec(sa);
+    if (s) {
+      const p = local(s[2]);
+      if (p && files[p] != null) return '<script' + sa.replace(s[0], 'src="' + dataJS(WD.guard(files[p]), p) + '"') + '><\/script>';
+      return m;
+    }
+    if (/type\s*=\s*["'](?!text\/javascript|module)/i.test(sa) || !body.trim()) return m;
+    return '<script' + sa + '>' + WD.guard(body) + '<\/script>';
+  });
+  src = putImg(src);
+  const data = {};
+  for (const k in files) if (/\.(json|txt|csv)$/i.test(k)) data[k] = files[k];
+  const pre = '<script src="' + dataJS('(' + PRE.toString() + ')(' + JSON.stringify(Object.assign({ page, data, store: {} }, cfg)) + ')') + '"><\/script>';
+  const dm = /^\s*<!doctype[^>]*>/i.exec(src);
+  return dm ? dm[0] + pre + src.slice(dm[0].length) : pre + src;
+};
+
+/* ---------- перевірка вимог ---------- */
+const STATIC = {
+  doctype: (F) => ({ ok: /^\s*(<\!--[\s\S]*?-->\s*)*<!doctype\s+html\s*>/i.test(F['index.html'] || ''), w: '' }),
+  lang: (F) => ({ ok: /<html\b[^>]*\slang\s*=\s*["']?[a-z]{2}/i.test(F['index.html'] || ''), w: '' }),
+  viewport: (F) => ({ ok: /<meta\b[^>]*name\s*=\s*["']?viewport/i.test(F['index.html'] || ''), w: '' }),
+  valid: (F) => {
+    for (const n in F) {
+      const p = /\.html$/i.test(n) ? WD.parseHTML(F[n]).probs.filter(x => !x.warn) : /\.css$/i.test(n) ? WD.checkCSS(F[n]) : [];
+      if (p.length) return { ok: false, w: n + ', рядок ' + p[0].line + ': ' + p[0].m };
+    }
+    return { ok: true, w: '' };
+  },
+  linked: (F, r) => {
+    const has = F[r.f] != null;
+    const used = has && WD.parseHTML(F[r.in || 'index.html'] || '').refs.some(x => local(x.val) === r.f);
+    return { ok: used, w: !has ? 'файлу ' + r.f + ' немає' : used ? '' : 'файл не підключено' };
+  },
+  rule: (F, r) => {
+    let css = '';
+    for (const n in F) {
+      if (/\.css$/i.test(n)) css += F[n] + '\n';
+      if (/\.html$/i.test(n)) (F[n].match(/<style[^>]*>[\s\S]*?<\/style>/gi) || []).forEach(x => css += x.replace(/<\/?style[^>]*>/gi, '') + '\n');
+    }
+    let found = false;
+    try {
+      const sh = new CSSStyleSheet(); sh.replaceSync(css);
+      const re = new RegExp(r.sel);
+      (function walk(list, media) {
+        for (const x of list) {
+          if (x.selectorText && re.test(x.selectorText) && (!r.p || x.style.getPropertyValue(r.p)) && (!r.media || media)) found = true;
+          if (x.cssRules && x.cssRules.length) walk(x.cssRules, media || !!x.media);
+        }
+      })(sh.cssRules, false);
+    } catch (e) {}
+    return { ok: found, w: found ? '' : 'такого правила ще немає' };
+  }
+};
+
+let seq = 0;
+WD.check = async function (files, img, rules) {
+  const res = new Array(rules.length), dyn = {};
+  rules.forEach((r, i) => {
+    if (STATIC[r.k]) res[i] = STATIC[r.k](files, r);
+    else (dyn[r.w || 1024] = dyn[r.w || 1024] || []).push(Object.assign({ i }, r));
+  });
+  for (const w in dyn) {
+    const page = dyn[w][0].page || 'index.html';
+    const out = await runHidden(files, img, page, dyn[w], +w);
+    dyn[w].forEach(r => res[r.i] = out[r.i] || { ok: false, w: out.fail || 'не перевірено' });
+  }
+  return res;
+};
+function runHidden(files, img, page, checks, w) {
+  return new Promise(done => {
+    const id = 'c' + (++seq), f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts'); f.title = 'перевірка';
+    f.style.cssText = 'position:fixed;left:-12000px;top:0;border:0;opacity:0;pointer-events:none;width:' + w + 'px;height:800px';
+    let over = false, tm;
+    const fin = o => { if (over) return; over = true; clearTimeout(tm); removeEventListener('message', on); f.remove(); done(o); };
+    const on = e => { if (e.source === f.contentWindow && e.data && e.data.k === 'checked') fin(e.data.r); };
+    addEventListener('message', on);
+    tm = setTimeout(() => fin({ fail: 'сторінка не відповіла (можливо, нескінченний цикл)' }), 8000);
+    f.srcdoc = WD.bundle(files, img, page, { id, checks });
+    document.body.appendChild(f);
+  });
+}
+
+/* ---------- пояснення помилок JavaScript українською ---------- */
+WD.explain = function (m) {
+  let x;
+  if (/__LOOP__/.test(m)) return 'Цикл виконується понад 2 секунди: схоже, він нескінченний. Перевір умову та зміну лічильника.';
+  if ((x = /(\S+) is not defined/.exec(m))) return 'Ім’я «' + x[1] + '» невідоме. Перевір написання (великі й малі літери) та чи створено змінну.';
+  if ((x = /Cannot (?:read|set) propert(?:y|ies) (?:of (null|undefined) \((?:reading|setting) '([^']+)'\)|'([^']+)' of (null|undefined))/.exec(m))) return 'Звернення до «' + (x[2] || x[3]) + '» у порожнього значення. Найчастіше querySelector або getElementById не знайшов елемент: перевір id, клас і селектор.';
+  if ((x = /(\S+) is not a function/.exec(m))) return '«' + x[1] + '» не є функцією. Перевір назву методу.';
+  if (/Unexpected end of input/.test(m)) return 'Код обірвано: не вистачає закривної дужки } або ).';
+  if (/Invalid or unexpected token/.test(m)) return 'Незрозумілий символ: перевір лапки (потрібні прямі) та чи закрито рядок.';
+  if ((x = /Unexpected token '?([^']*)'?/.exec(m))) return 'Несподіваний символ «' + x[1] + '»: перевір дужки, коми й крапки з комою перед ним.';
+  if (/Unexpected identifier|Unexpected string|Unexpected number/.test(m)) return 'Тут чогось не вистачає: можливо, коми, + або дужки.';
+  if (/missing \)/.test(m)) return 'Не вистачає закривної дужки ).';
+  if (/Assignment to constant/.test(m)) return 'Значення const не можна змінити. Оголоси змінну через let.';
+  if ((x = /Identifier '([^']+)' has already been declared/.exec(m))) return 'Змінну «' + x[1] + '» оголошено двічі.';
+  if (/Maximum call stack/.test(m)) return 'Функція викликає сама себе без кінця.';
+  return '';
+};
+
+/* ---------- ZIP ---------- */
+const CRC = (() => { const t = []; for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+const b64bytes = d => { const s = atob(d.slice(d.indexOf(',') + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+WD.zip = function (files, img) {
+  const enc = new TextEncoder(), list = [];
+  for (const n in files) list.push([n, enc.encode(files[n])]);
+  for (const n in img) list.push([n, b64bytes(img[n])]);
+  const parts = [], cd = []; let off = 0;
+  const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const head = (sig, len) => { const b = new DataView(new ArrayBuffer(len)); b.setUint32(0, sig, true); return b; };
+  for (const [name, data] of list) {
+    const nm = enc.encode(name), crc = crc32(data);
+    const h = head(0x04034b50, 30);
+    h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(10, time, true); h.setUint16(12, date, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    parts.push(h.buffer, nm, data);
+    const c = head(0x02014b50, 46);
+    c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cd.push(c.buffer, nm);
+    off += 30 + nm.length + data.length;
+  }
+  const size = cd.reduce((a, b) => a + b.byteLength, 0), e = head(0x06054b50, 22);
+  e.setUint16(8, list.length, true); e.setUint16(10, list.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cd, e.buffer], { type: 'application/zip' });
+};
+WD.unzip = async function (buf) {
+  const v = new DataView(buf), u = new Uint8Array(buf), dec = new TextDecoder();
+  let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('це не ZIP-архів');
+  const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const out = [];
+  for (let i = 0; i < n; i++) {
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nl));
+    const start = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
+    let data = u.subarray(start, start + csize);
+    p += 46 + nl + xl + cl;
+    if (name.endsWith('/') || /(^|\/)(\.|__MACOSX)/.test(name)) continue;
+    if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if (method !== 0) throw new Error('непідтримуваний архів');
+    out.push({ name, data });
+  }
+  return out;
+};
+WD.VOID = VOID;
+})();
+</script>
+<script>/* WD · інтерфейс середовища: редактор, перегляд, помічник, консоль, перевірки, файли */
+(function () {
+'use strict';
+const h = (tag, a, ...kids) => {
+  const e = document.createElement(tag);
+  for (const k in a || {}) {
+    if (k === 'class') e.className = a[k];
+    else if (k.startsWith('on')) e[k] = a[k];
+    else if (a[k] !== false && a[k] != null) e.setAttribute(k, a[k] === true ? '' : a[k]);
+  }
+  kids.flat().forEach(c => c != null && c !== false && e.append(c));
+  return e;
+};
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const MODE = n => /\.css$/i.test(n) ? 'css' : /\.js$/i.test(n) ? 'javascript' : /\.json$/i.test(n) ? { name: 'javascript', json: true } : /\.html?$/i.test(n) ? 'htmlmixed' : 'text/plain';
+const TEXTEXT = /\.(html?|css|js|json|txt|csv|svg)$/i;
+const IMGEXT = /\.(jpe?g|png|gif|webp|svg)$/i;
+const UA = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia' };
+const slug = s => s.toLowerCase().split('').map(c => c in UA ? UA[c] : c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'foto';
+const rd = (blob, how) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r['readAs' + how](blob); });
+async function packImage(blob, name) {
+  const ext = (/\.[a-z0-9]+$/i.exec(name) || ['.jpg'])[0].toLowerCase();
+  if (ext === '.svg' || (ext === '.gif' && blob.size < 300000)) return { ext, data: await rd(new Blob([blob], { type: ext === '.svg' ? 'image/svg+xml' : 'image/gif' }), 'DataURL') };
+  const url = URL.createObjectURL(blob);
+  try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('не вдалося прочитати зображення')); i.src = url; });
+    const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d');
+    const png = ext === '.png';
+    if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+    g.drawImage(im, 0, 0, c.width, c.height);
+    let data = c.toDataURL(png ? 'image/png' : 'image/jpeg', .82);
+    if (png && data.length > 500000) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); data = c.toDataURL('image/jpeg', .82); }
+    return { ext: data.startsWith('data:image/png') ? '.png' : '.jpg', data };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+let uid = 0;
+WD.mount = function (root, opt) {
+  const id = 'p' + (++uid), key = opt.key;
+  const start = () => ({ files: Object.assign({}, opt.files), img: Object.assign({}, opt.img || {}), store: {} });
+  const S = Object.assign(start(), store.get(key) || {});
+  const rank = n => n === 'index.html' ? 0 : /\.html?$/i.test(n) ? 1 : /\.css$/i.test(n) ? 2 : /\.js$/i.test(n) ? 3 : 4;
+  const names = () => Object.keys(S.files).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  let cur = opt.open && S.files[opt.open] != null ? opt.open : names()[0];
+  let page = 'index.html', hash = '', vw = 0, stale = false, cm = null, ta = null, docs = {}, plain = !!store.get('wd-plain'), saveT, runT, lintT, full = false;
+
+  const hasJS = () => Object.keys(S.files).some(n => /\.js$/i.test(n) && S.files[n].trim()) || Object.keys(S.files).some(n => /\.html$/i.test(n) && /<script\b(?![^>]*\ssrc)/i.test(S.files[n]));
+
+  /* ---- розмітка ---- */
+  const tabs = h('div', { class: 'wd-tabs', role: 'tablist' });
+  const host = h('div', { class: 'wd-host' });
+  const msg = h('div', { class: 'wd-msg', role: 'status' });
+  const frameBox = h('div', { class: 'wd-framebox' });
+  let frame = null;
+  const addr = h('span', { class: 'wd-addr' }, 'index.html');
+  const note = h('div', { class: 'wd-note', hidden: true });
+  const helper = h('div', { class: 'wd-helper' });
+  const cons = h('div', { class: 'wd-console', hidden: true }, h('div', { class: 'wd-h' }, 'Консоль'), h('div', { class: 'wd-log' }));
+  const log = cons.lastChild;
+  const imgs = h('div', { class: 'wd-imgs' });
+  const runBtn = h('button', { class: 'wd-b wd-run', type: 'button', onclick: () => { run(); show('view'); } }, '▶ Запустити');
+  const checkBtn = opt.checks && h('button', { class: 'wd-b wd-pri wd-check', type: 'button', onclick: check }, '✓ Перевірити');
+  const checksBox = opt.checks && h('ul', { class: 'wd-checks' });
+  const score = h('div', { class: 'wd-score', role: 'status' });
+
+  const widths = [[360, 'Телефон 360'], [768, 'Планшет 768'], [1280, 'Ноутбук 1280'], [0, 'По вікну']];
+  const wbtns = widths.map(([w, t]) => h('button', { class: 'wd-w', type: 'button', 'aria-pressed': w === vw, title: t, onclick: () => { vw = w; wbtns.forEach((b, i) => b.setAttribute('aria-pressed', widths[i][0] === w)); run(); } }, w ? String(w) : 'авто'));
+
+  const SYM = ['⇥', '<', '>', '/', '=', '"', '{', '}', ':', ';', '-', '.', '#', '(', ')', "'", '!'];
+  const keys = h('div', { class: 'wd-keys' },
+    [['↶', 'undo'], ['↷', 'redo']].map(([t, c]) => h('button', { type: 'button', title: c === 'undo' ? 'Скасувати' : 'Повернути', onpointerdown: e => e.preventDefault(), onclick: () => ed.cmd(c) }, t)),
+    SYM.map(s => h('button', { type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => ed.type(s === '⇥' ? '  ' : s) }, s)));
+
+  const fileIn = h('input', { type: 'file', multiple: true, accept: '.zip,.html,.css,.js,.json,.txt,.csv,.svg,.jpg,.jpeg,.png,.gif,.webp', hidden: true, onchange: () => { importFiles([...fileIn.files]); fileIn.value = ''; } });
+  const imgIn = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { importFiles([...imgIn.files]); imgIn.value = ''; } });
+  const tool = (t, title, fn) => h('button', { class: 'wd-b', type: 'button', title, onclick: fn }, t);
+  const plainBtn = tool(plain ? 'Звичайний редактор' : 'Простий редактор', 'Якщо на телефоні незручно набирати код', () => { plain = !plain; store.set('wd-plain', plain); plainBtn.textContent = plain ? 'Звичайний редактор' : 'Простий редактор'; buildEditor(); });
+  const fullBtn = tool('⛶ На весь екран', 'Розгорнути середовище', () => { full = !full; box.classList.toggle('full', full); document.body.classList.toggle('wd-lock', full); fullBtn.textContent = full ? '✕ Згорнути' : '⛶ На весь екран'; setTimeout(() => { ed.refresh(); fit(); }, 50); });
+
+  const seg = h('div', { class: 'wd-seg' },
+    h('button', { type: 'button', 'aria-pressed': 'true', onclick: () => show('code') }, 'Код'),
+    h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => { if (stale || !frame) run(); show('view'); } }, 'Результат'));
+
+  const box = h('div', { class: 'wd', 'data-pane': 'code' },
+    h('div', { class: 'wd-bar' }, seg, runBtn, checkBtn, h('span', { class: 'wd-sp' }), fullBtn),
+    h('div', { class: 'wd-main' },
+      h('section', { class: 'wd-code' }, tabs, keys, host, helper),
+      h('section', { class: 'wd-view' },
+        h('div', { class: 'wd-vbar' }, addr, h('span', { class: 'wd-sp' }), wbtns),
+        note, frameBox, cons)),
+    opt.project && imgs,
+    checksBox && h('div', { class: 'wd-req' }, h('div', { class: 'wd-h' }, 'Вимоги до завдання', score), checksBox),
+    h('div', { class: 'wd-files' },
+      opt.project && tool('＋ Фото', 'Додати зображення в папку images', () => imgIn.click()),
+      opt.project && tool('＋ Сторінка', 'Створити новий HTML-файл', addPage),
+      tool('⬇ Зберегти ZIP', 'Завантажити всі файли архівом', download),
+      tool('⬆ Відкрити файли', 'Відкрити ZIP або файли, створені в іншому редакторі', () => fileIn.click()),
+      plainBtn,
+      tool('↺ Спочатку', 'Повернути початковий код', reset),
+      fileIn, imgIn),
+    msg);
+  root.append(box);
+
+  function say(t, bad) { msg.textContent = t; msg.className = 'wd-msg show' + (bad ? ' bad' : ''); clearTimeout(say.t); say.t = setTimeout(() => msg.className = 'wd-msg', 5000); }
+  function show(p) { box.dataset.pane = p; seg.children[0].setAttribute('aria-pressed', p === 'code'); seg.children[1].setAttribute('aria-pressed', p === 'view'); if (p === 'code') ed.refresh(); else fit(); }
+  function save() { clearTimeout(saveT); saveT = setTimeout(() => { if (!store.set(key, S)) say('Браузер не зміг зберегти роботу (замало місця). Натисни «Зберегти ZIP».', true); }, 300); }
+
+  /* ---- редактор ---- */
+  function changed(v) {
+    S.files[cur] = v; save(); stale = true;
+    if (!hasJS()) { clearTimeout(runT); runT = setTimeout(run, 600); } else runBtn.classList.add('stale');
+    clearTimeout(lintT); lintT = setTimeout(lint, 1200);
+  }
+  function autoClose(c) {
+    const p = c.getCursor(), before = c.getLine(p.line).slice(0, p.ch), after = c.getLine(p.line).slice(p.ch), mode = c.getModeAt(p).name;
+    if (mode === 'xml' && before.endsWith('>')) {
+      const m = /<([a-zA-Z][\w-]*)(\s+[^<>]*)?>$/.exec(before);
+      if (m && !before.endsWith('/>') && !WD.VOID.has(m[1].toLowerCase()) && !after.startsWith('</' + m[1])) { c.replaceRange('</' + m[1] + '>', p, p, '+close'); c.setCursor(p); }
+    } else if ((mode === 'css' || mode === 'javascript') && before.endsWith('{') && !after.trim()) { c.replaceRange('}', p, p, '+close'); c.setCursor(p); }
+    else if (mode === 'xml' && before.endsWith('="') && !/^[\w#./]/.test(after)) { c.replaceRange('"', p, p, '+close'); c.setCursor(p); }
+  }
+  function enterKey(c) {
+    const p = c.getCursor(), l = c.getLine(p.line);
+    if (!c.somethingSelected() && ((l[p.ch - 1] === '>' && l.slice(p.ch, p.ch + 2) === '</') || (l[p.ch - 1] === '{' && l[p.ch] === '}'))) {
+      const base = /^\s*/.exec(l)[0];
+      c.replaceSelection('\n' + base + '  \n' + base, 'end', '+input');
+      c.setCursor({ line: p.line + 1, ch: base.length + 2 });
+    } else return window.CodeMirror.Pass;
+  }
+  const ed = {
+    refresh() { cm && cm.refresh(); },
+    cmd(c) { if (cm) { cm.execCommand(c); cm.focus(); } else { ta.focus(); document.execCommand(c); } },
+    type(s) {
+      if (cm) {
+        const p = cm.getCursor();
+        if ((s === '}' || s === '"') && !cm.somethingSelected() && cm.getLine(p.line)[p.ch] === s) cm.setCursor({ line: p.line, ch: p.ch + 1 });
+        else { cm.replaceSelection(s, 'end', '+input'); autoClose(cm); }
+        cm.focus();
+      } else { ta.focus(); ta.setRangeText(s, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+    },
+    jump(line) {
+      if (cm) { cm.focus(); cm.setCursor({ line: line - 1, ch: cm.getLine(line - 1) ? cm.getLine(line - 1).length : 0 }); cm.scrollIntoView(null, 60); cm.addLineClass(line - 1, 'background', 'wd-hl'); setTimeout(() => cm.removeLineClass(line - 1, 'background', 'wd-hl'), 2000); }
+      else { const a = ta.value.split('\n'); const pos = a.slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0); ta.focus(); ta.setSelectionRange(pos, pos + (a[line - 1] || '').length); }
+    },
+    load() {
+      if (cm) { if (!docs[cur] || docs[cur].getValue() !== S.files[cur]) docs[cur] = window.CodeMirror.Doc(S.files[cur], MODE(cur)); if (cm.getDoc() !== docs[cur]) cm.swapDoc(docs[cur]); cm.refresh(); }
+      else ta.value = S.files[cur];
+    }
+  };
+  function buildEditor() {
+    host.textContent = ''; docs = {}; cm = null; ta = null;
+    if (window.CodeMirror && !plain) {
+      cm = window.CodeMirror(host, { value: '', lineNumbers: true, tabSize: 2, indentUnit: 2, lineWrapping: true, spellcheck: false, autocorrect: false, autocapitalize: false,
+        extraKeys: { Tab: c => c.somethingSelected() ? c.execCommand('indentMore') : c.execCommand('insertSoftTab'), 'Shift-Tab': 'indentLess', Enter: enterKey, 'Ctrl-Enter': () => run(), 'Cmd-Enter': () => run() } });
+      cm.on('change', (_, c) => { if (c.origin !== 'setValue') changed(cm.getValue()); });
+      cm.on('inputRead', (c, ch) => { const t = ch.text.join(''); if (t.length === 1 && '>{"'.includes(t)) autoClose(c); });
+      cm.on('beforeChange', (c, ch) => {
+        if (ch.origin === '+input' && ch.text.length === 1 && (ch.text[0] === '}' || ch.text[0] === '"') && ch.from.line === ch.to.line && ch.from.ch === ch.to.ch && c.getLine(ch.from.line)[ch.from.ch] === ch.text[0]) { ch.cancel(); c.setCursor({ line: ch.from.line, ch: ch.from.ch + 1 }); }
+      });
+    } else {
+      ta = h('textarea', { class: 'wd-ta', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'soft', 'aria-label': 'Код' });
+      ta.oninput = () => changed(ta.value);
+      ta.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(); };
+      host.append(ta);
+    }
+    ed.load(); setTimeout(() => ed.refresh(), 80);
+  }
+
+  function open(n) { cur = n; renderTabs(); ed.load(); lint(); if (/\.html$/.test(n) && n !== page) { page = n; hash = ''; run(); } }
+  function renderTabs() {
+    tabs.textContent = '';
+    names().forEach(n => tabs.append(h('button', { type: 'button', role: 'tab', 'aria-selected': n === cur, onclick: () => open(n) }, n)));
+  }
+
+  /* ---- помічник ---- */
+  function problems() {
+    const src = S.files[cur] || '';
+    if (/\.html$/i.test(cur)) {
+      const p = WD.parseHTML(src);
+      const have = Object.keys(S.files).concat(Object.keys(S.img));
+      p.refs.forEach(r => {
+        const l = WD.local(r.val); if (!l || have.includes(l)) return;
+        const ci = have.find(x => x.toLowerCase() === l.toLowerCase());
+        p.probs.push({ line: r.line, warn: true, m: ci ? 'Файл називається «' + ci + '», а записано «' + l + '»: великі й малі літери мають збігатися' : 'Файлу «' + l + '» немає в проєкті' });
+      });
+      return p.probs;
+    }
+    if (/\.css$/i.test(cur)) return WD.checkCSS(src);
+    if (/\.json$/i.test(cur)) { try { JSON.parse(src); } catch (e) { return [{ line: 1, m: 'Помилка у форматі JSON: перевір коми, лапки й дужки' }]; } }
+    return [];
+  }
+  function lint() {
+    const p = problems();
+    helper.textContent = '';
+    if (!p.length) { helper.append(h('div', { class: 'wd-ok' }, /\.js$/i.test(cur) ? 'Помічник: помилки JavaScript з’являться в консолі після запуску.' : '✓ Помічник: помилок у структурі не знайдено')); return; }
+    helper.append(h('div', { class: 'wd-h' }, 'Помічник: зауважень — ' + p.length));
+    p.slice(0, 4).forEach(x => helper.append(h('button', { type: 'button', class: x.warn ? 'warn' : 'err', onclick: () => ed.jump(x.line) }, h('b', null, 'рядок ' + x.line), ' ' + x.m)));
+    if (p.length > 4) helper.append(h('div', { class: 'wd-more' }, 'Виправ перші — решта може зникнути.'));
+  }
+
+  /* ---- перегляд ---- */
+  function run() {
+    clearTimeout(runT); stale = false; runBtn.classList.remove('stale');
+    if (S.files[page] == null) page = 'index.html';
+    log.textContent = ''; cons.hidden = !hasJS();
+    const old = frame;
+    frame = h('iframe', { sandbox: 'allow-scripts allow-modals allow-forms', title: 'Перегляд сторінки' });
+    frame.srcdoc = WD.bundle(S.files, S.img, page, { id, store: S.store, hash });
+    if (old) old.remove();
+    frameBox.append(frame);
+    addr.textContent = page;
+    fit();
+  }
+  function fit() {
+    if (!frame) return;
+    const W = frameBox.clientWidth, H = frameBox.clientHeight;
+    if (!W || !H) return;
+    let w = vw || W;
+    const noVP = w < 700 && !/<meta\b[^>]*name\s*=\s*["']?viewport/i.test(S.files[page] || '');
+    note.hidden = !noVP;
+    if (noVP) { note.textContent = 'Немає meta viewport: телефон показує сторінку зменшеною, як великий екран.'; w = 980; }
+    const shown = noVP ? Math.min(W, vw || W) : Math.min(W, w), k = shown / w;
+    frame.style.width = w + 'px'; frame.style.height = (H / k) + 'px'; frame.style.transform = 'scale(' + k + ')';
+    frame.style.left = Math.max(0, (W - shown) / 2) + 'px';
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(frameBox);
+
+  addEventListener('message', e => {
+    const d = e.data;
+    if (!d || d.wd !== id || !frame || e.source !== frame.contentWindow) return;
+    if (d.k === 'log') { if (log.childElementCount < 100) log.append(h('div', { class: d.level }, d.text)); cons.hidden = false; }
+    else if (d.k === 'err') {
+      if (log.childElementCount >= 100) return;
+      cons.hidden = false;
+      const ex = WD.explain(d.text);
+      const where = d.file && d.line ? d.file + ', рядок ' + d.line + ': ' : '';
+      log.append(h('button', { type: 'button', class: 'error', onclick: () => { if (d.file && S.files[d.file] != null) { show('code'); open(d.file); ed.jump(d.line); } } },
+        h('b', null, where), ex || d.text, ex && !/__LOOP__/.test(d.text) ? h('small', null, d.text) : null));
+    } else if (d.k === 'store' && d.key === 'local') { S.store = d.data; save(); }
+    else if (d.k === 'nav') {
+      const l = WD.local(d.href);
+      if (l == null) say('Зовнішнє посилання «' + d.href + '»: у перегляді воно не відкривається, а на справжньому сайті працюватиме.');
+      else if (S.files[l] != null && /\.html$/i.test(l)) { page = l; hash = d.href.split('#')[1] || ''; run(); }
+      else say('Посилання веде на «' + l + '», а такого файлу в проєкті немає.', true);
+    }
+  });
+
+  /* ---- перевірка вимог ---- */
+  function renderChecks(res) {
+    checksBox.textContent = '';
+    opt.checks.forEach((r, i) => {
+      const x = res && res[i];
+      checksBox.append(h('li', { class: x ? (x.ok ? 'ok' : 'no') : '' }, h('span', { class: 'm', 'aria-hidden': 'true' }, x ? (x.ok ? '✓' : '✗') : '○'), h('span', null, r.l, x && !x.ok && x.w ? h('small', null, /__LOOP__|Uncaught/.test(x.w) ? WD.explain(x.w) || x.w : x.w) : null)));
+    });
+    if (res) { const n = res.filter(x => x.ok).length; score.textContent = n === res.length ? 'Усе виконано!' : 'Виконано ' + n + ' з ' + res.length; score.className = 'wd-score' + (n === res.length ? ' ok' : ''); }
+    else score.textContent = '';
+  }
+  async function check() {
+    checkBtn.disabled = true; score.textContent = 'Перевіряю…';
+    try {
+      const res = await WD.check(S.files, S.img, opt.checks);
+      renderChecks(res); run();
+      box.querySelector('.wd-req').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (opt.onCheck) opt.onCheck(res);
+    } finally { checkBtn.disabled = false; }
+  }
+
+  /* ---- файли ---- */
+  function renderImgs() {
+    if (!opt.project) return;
+    imgs.textContent = '';
+    const k = Object.keys(S.img);
+    imgs.append(h('div', { class: 'wd-h' }, 'Папка images (' + k.length + ')'));
+    if (!k.length) imgs.append(h('p', null, 'Тут з’являться фото. Натисни «＋ Фото», а потім напиши в коді шлях, наприклад <img src="images/foto.jpg" alt="опис">.'));
+    k.forEach(n => imgs.append(h('figure', null, h('img', { src: S.img[n], alt: n }),
+      h('figcaption', null, n),
+      h('button', { type: 'button', title: 'Скопіювати шлях', onclick: () => { (navigator.clipboard ? navigator.clipboard.writeText(n) : Promise.reject()).then(() => say('Шлях скопійовано: ' + n)).catch(() => say('Шлях: ' + n)); } }, 'шлях'),
+      h('button', { type: 'button', title: 'Видалити', onclick: () => { if (confirm('Видалити ' + n + '?')) { delete S.img[n]; save(); renderImgs(); run(); lint(); } } }, '✕'))));
+  }
+  function addPage() {
+    let n = prompt('Назва нової сторінки (латиницею), наприклад gallery', '');
+    if (!n) return;
+    n = slug(n.replace(/\.html$/i, '')) + '.html';
+    if (S.files[n] != null) return open(n);
+    S.files[n] = '<!DOCTYPE html>\n<html lang="uk">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Нова сторінка</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Нова сторінка</h1>\n  <a href="index.html">На головну</a>\n</body>\n</html>\n';
+    save(); open(n);
+  }
+  function download() {
+    let who = store.get('wd-who');
+    who = prompt('Прізвище та клас (для назви архіву):', who || '');
+    if (who === null) return;
+    store.set('wd-who', who);
+    const name = (opt.zip || 'sait') + (who.trim() ? '-' + slug(who) : '') + '.zip';
+    const a = h('a', { href: URL.createObjectURL(WD.zip(S.files, S.img)), download: name });
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    say('Архів ' + name + ' збережено в «Завантаженнях».');
+  }
+  async function importFiles(list) {
+    const got = [];
+    try {
+      for (const f of list) {
+        if (/\.zip$/i.test(f.name)) (await WD.unzip(await rd(f, 'ArrayBuffer'))).forEach(x => got.push({ path: x.name, blob: new Blob([x.data]) }));
+        else got.push({ path: f.name, blob: f, loose: true });
+      }
+      const pages = got.filter(x => /(^|\/)index\.html$/i.test(x.path));
+      const base = pages.length ? pages.sort((a, b) => a.path.length - b.path.length)[0].path.replace(/index\.html$/i, '') : '';
+      let n = 0;
+      for (const g of got) {
+        let p = base && g.path.startsWith(base) ? g.path.slice(base.length) : g.path;
+        const inImages = /(^|\/)images\//i.test(p) || (IMGEXT.test(p) && !/\.svg$/i.test(p)) || (/\.svg$/i.test(p) && g.loose);
+        if (inImages && IMGEXT.test(p)) {
+          const fn = p.split('/').pop(), stem = fn.replace(/\.[^.]+$/, '');
+          const r = await packImage(g.blob, fn);
+          const nm = !g.loose && /^images\//.test(p) && /^[A-Za-z0-9._-]+$/.test(fn) ? p : 'images/' + slug(stem) + r.ext;
+          S.img[nm] = r.data; n++;
+        } else if (TEXTEXT.test(p)) { S.files[p] = (await rd(g.blob, 'Text')).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'); n++; }
+      }
+      if (!n) return say('Не знайшов файлів, які можна відкрити.', true);
+      if (S.files[cur] == null) cur = names()[0];
+      docs = {}; save(); renderTabs(); ed.load(); lint(); renderImgs(); run();
+      say('Відкрито файлів: ' + n + '.');
+    } catch (e) { say('Не вдалося відкрити: ' + e.message, true); }
+  }
+  function reset() {
+    if (!confirm('Повернути початковий код? Твої зміни в цьому завданні буде стерто.')) return;
+    store.del(key); clearTimeout(saveT);
+    const s = start(); S.files = s.files; S.img = s.img; S.store = {};
+    cur = opt.open && S.files[opt.open] != null ? opt.open : names()[0]; page = 'index.html'; hash = ''; docs = {};
+    renderTabs(); ed.load(); lint(); renderImgs(); if (checksBox) renderChecks(); run(); say('Почато спочатку.');
+  }
+
+  renderTabs(); buildEditor(); lint(); renderImgs(); if (checksBox) renderChecks(); run();
+  return { el: box, state: S, run, check, open, show, refresh() { ed.refresh(); fit(); }, set(files) { Object.assign(S.files, files); docs = {}; save(); renderTabs(); ed.load(); lint(); run(); }, get cm() { return cm; } };
+};
+})();
+</script>
+<script>{
+const page = (title, body, head = '') => `<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title}</title>
+  <link rel="stylesheet" href="style.css">${head}
+</head>
+<body>
+${body}
+</body>
+</html>
+`;
+const CAM = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="#bfe3f0"/><circle cx="255" cy="52" r="26" fill="#ffd43b"/><path d="M0 200 90 90l60 70 50-50 120 90z" fill="#2f8f5b"/></svg>');
+
+const TASKS = {
+  t1: { key: 'wd-demo-t1', zip: 'zavdannia1', img: { 'images/foto.svg': CAM },
+    files: { 'index.html': `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title></title>
+</head>
+<body>
+  <h1>Моє хобі<h1>
+  <p>Я люблю фотографувати.</p>
+  <ul>
+    <li>природу</li>
+    <li>друзів
+  </ul>
+  <img src="images/foto.svg" width="240">
+</body>
+</html>
+` },
+    checks: [
+      { k: 'doctype', l: 'Є оголошення <!DOCTYPE html>' },
+      { k: 'valid', l: 'Усі теги правильно записані й закриті' },
+      { k: 'lang', l: 'У тегу <html> вказано мову сторінки' },
+      { k: 'viewport', l: 'Є meta viewport для телефонів' },
+      { k: 'text', s: 'title', l: 'Вкладка браузера має назву' },
+      { k: 'has', s: 'h1', l: 'Є головний заголовок' },
+      { k: 'has', s: 'ul > li', n: 3, l: 'У списку щонайменше 3 пункти' },
+      { k: 'attr', s: 'img', a: 'alt', l: 'Зображення має опис (alt)' }
+    ] },
+  t2: { key: 'wd-demo-t2', zip: 'zavdannia2', open: 'style.css',
+    files: { 'index.html': page('Мої гуртки', `  <h1>Мої гуртки</h1>
+  <div class="cards">
+    <div class="card"><h2>Фото</h2><p>Вчимося бачити кадр.</p></div>
+    <div class="card"><h2>Роботи</h2><p>Складаємо й програмуємо.</p></div>
+    <div class="card"><h2>Плавання</h2><p>Тренування двічі на тиждень.</p></div>
+  </div>`), 'style.css': `body {
+  font-family: system-ui, sans-serif;
+  margin: 16px;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid #999;
+}
+` },
+    checks: [
+      { k: 'valid', l: 'У HTML і CSS немає помилок запису' },
+      { k: 'css', s: '.card', p: 'border-radius', v: '12px', l: 'Кути карток заокруглені на 12px' },
+      { k: 'css', s: '.card', p: 'background-color', v: 'transparent', op: '!=', l: 'У карток є колір тла' },
+      { k: 'row', s: '.card', w: 1280, l: 'На ноутбуці картки стоять у ряд' },
+      { k: 'css', s: '.cards', p: 'column-gap', v: '16px', w: 1280, l: 'Проміжок між картками 16px' },
+      { k: 'col', s: '.card', w: 360, l: 'На телефоні картки стоять одна під одною' },
+      { k: 'fit', s: 'body', w: 360, l: 'На телефоні немає горизонтального прокручування' },
+      { k: 'rule', sel: '\\.card[^,{]*:hover', l: 'Картка реагує на наведення' }
+    ] },
+  t3: { key: 'wd-demo-t3', zip: 'zavdannia3', open: 'script.js',
+    files: { 'index.html': page('Лічильник', `  <h1>Мій малюнок</h1>
+  <button id="btn">❤ Подобається</button>
+  <p>Вподобань: <span id="count">0</span></p>
+  <script src="script.js"><\/script>`), 'script.js': `// Лічильник вподобань
+const btn = document.querySelector('#btn');
+const out = document.querySelector('#count');
+let count = 0;
+
+btn.addEventListener('click', () => {
+  console.log('Натиснули кнопку');
+  count = count + 1;
+  out.textContent = cont;
+});
+`, 'style.css': `body {
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+button {
+  font-size: 20px;
+  padding: 10px 20px;
+}
+` },
+    checks: [
+      { k: 'click', s: '#btn', t: '#count', v: '1', eq: true, l: 'Після одного натискання лічильник показує 1' },
+      { k: 'click', s: '#btn', times: 3, t: '#count', v: '3', eq: true, w: 1000, l: 'Після трьох натискань показує 3' },
+      { k: 'click', s: '#reset', t: '#count', v: '0', eq: true, w: 1000, l: 'Кнопка #reset повертає 0' },
+      { k: 'click', s: '#btn', t: '#count', v: '1', eq: true, w: 1000, l: 'Після скидання лічба починається з початку' },
+      { k: 'noerr', w: 1000, l: 'У консолі немає помилок' }
+    ] },
+  t4: { key: 'wd-demo-t4', zip: 'proiekt', project: true,
+    files: {
+      'index.html': page('Мій сайт', `  <nav>
+    <a href="index.html">Головна</a>
+    <a href="about.html">Про мене</a>
+    <button id="theme">Темна тема</button>
+  </nav>
+  <h1>Подорожі Україною</h1>
+  <p>Тут буде моє фото та розповідь.</p>
+  <script src="script.js"><\/script>`),
+      'about.html': page('Про мене', `  <nav>
+    <a href="index.html">Головна</a>
+    <a href="about.html">Про мене</a>
+  </nav>
+  <h1>Про мене</h1>
+  <p>Напиши кілька речень про себе.</p>`),
+      'style.css': `body {
+  font-family: system-ui, sans-serif;
+  margin: 0 auto;
+  max-width: 700px;
+  padding: 16px;
+}
+
+nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.dark {
+  background: #111827;
+  color: #e5e7eb;
+}
+`,
+      'script.js': `const themeBtn = document.querySelector('#theme');
+
+if (localStorage.getItem('theme') === 'dark') {
+  document.body.classList.add('dark');
+}
+
+themeBtn.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  const dark = document.body.classList.contains('dark');
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
+});
+` },
+    checks: [
+      { k: 'valid', l: 'У файлах немає помилок запису' },
+      { k: 'linked', f: 'style.css', l: 'Головна сторінка підключає style.css' },
+      { k: 'linked', f: 'about.html', l: 'З головної є посилання на about.html' },
+      { k: 'has', s: 'img', l: 'На головній є фото' },
+      { k: 'attr', s: 'img', a: 'alt', l: 'Фото має опис (alt)' },
+      { k: 'imgok', s: 'img', l: 'Фото завантажується' },
+      { k: 'fit', s: 'body', w: 360, l: 'На телефоні немає горизонтального прокручування' }
+    ] }
+};
+
+const sections = [...document.querySelectorAll('section.task')];
+const nav = document.getElementById('nav');
+const mounted = {};
+function go(i) {
+  sections.forEach((s, k) => { s.classList.toggle('cur', k === i); nav.children[k].setAttribute('aria-selected', k === i); });
+  const host = sections[i].querySelector('[data-ed]');
+  if (host) {
+    const id = host.dataset.ed;
+    if (!mounted[id]) mounted[id] = WD.mount(host, TASKS[id]); else mounted[id].refresh();
+  }
+  try { localStorage.setItem('wd-demo-tab', i); } catch (e) {}
+  scrollTo(0, 0);
+}
+sections.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = s.dataset.t; b.onclick = () => go(i); nav.append(b); });
+let first = 0; try { first = +localStorage.getItem('wd-demo-tab') || 0; } catch (e) {}
+go(sections[first] ? first : 0);
+document.getElementById('theme').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+};
+document.getElementById('dev').textContent = 'Пристрій: ' + navigator.userAgent + ' · ширина ' + innerWidth + ' px';
+window.__demo = { mounted, TASKS, go };
+}
+</script>
+</body>
+</html>
