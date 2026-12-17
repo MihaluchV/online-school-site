@@ -319,20 +319,24 @@ function tfield(type,[x0,y0,x1,y1]){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)|
 const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 function gimg(type,a,b,v){const d=new ImageData(GW,GH),t=tfield(type,v),p=rgb(COLORS[a]),q=rgb(COLORS[b]);for(let i=0;i<t.length;i++){for(let k=0;k<3;k++)d.data[i*4+k]=p[k]+(q[k]-p[k])*t[i];d.data[i*4+3]=255}return d}
 const diff=(a,b,step=1)=>{let s=0,n=0;for(let i=0;i<a.length;i+=step){s+=Math.abs(a[i]-b[i]);n++}return s/n};
-function t10(el){el.append(h(`<p class="m">Замовнику потрібні три градієнтні заливки інструментом <b>Gradient Tool (Градієнт)</b>. Для кожного зразка оберіть тип градієнта, Foreground color (основний колір, з нього починається перехід) і Background color (фоновий колір), а потім <b>протягніть лінію по своєму полотну</b>, як у Photoshop: від початку переходу до його кінця.</p>`));
+function t10(el){el.append(h(`<p class="m">Замовнику потрібні три градієнтні заливки інструментом <b>Gradient Tool (Градієнт)</b>. Для кожного зразка оберіть тип градієнта, Foreground color (основний колір, з нього починається перехід) і Background color (фоновий колір), а потім <b>проведіть на своєму полотні лінію напрямку</b> градієнта: від початку переходу (крапка) до його кінця (стрілка). Сам градієнт на вашому полотні не показується, тому уважно оцініть за зразком, де перехід починається і де закінчується.</p>`));
   const parts=GOALS.map((g,n)=>{el.append(h(`<h3>${n+1}. ${g.name}</h3>`));const two=h(`<div class="two"><div><b>Зразок</b></div><div><b>Ваше полотно</b></div></div>`);el.append(two);
     const a=cnv(GW,GH),c=cnv(GW,GH);c.className="act";two.children[0].append(a);two.children[1].append(c);a.getContext("2d").putImageData(gimg(g.type,g.a,g.b,g.v),0,0);
     const s={type:"linear",a:1,b:0,v:null};let drag=null;
     const sw=(k,label)=>`<div class="row"><span style="min-width:190px">${label}:</span>${COLORS.map((col,i)=>`<button type="button" class="sw" data-c="${k}" data-i="${i}" title="${CNAMES[i]}" aria-label="${CNAMES[i]}" style="background:${col}"></button>`).join("")}</div>`;
     const ctl=h(`<div><div class="row"><span>Тип:</span><select>${GTYPES.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select></div>${sw("a","Foreground (основний)")}${sw("b","Background (фоновий)")}</div>`);el.append(ctl);
     const x=c.getContext("2d");
-    function draw(line){if(s.v)x.putImageData(gimg(s.type,s.a,s.b,s.v),0,0);else{x.fillStyle="#e9e9e9";x.fillRect(0,0,GW,GH);x.fillStyle="#666";x.font="14px sans-serif";x.textAlign="center";x.fillText("Протягніть тут лінію",GW/2,GH/2)}
-      if(line&&s.v){const [x0,y0,x1,y1]=s.v;for(const [w,col] of [[3,"#000"],[1,"#fff"]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.beginPath();x.arc(x0,y0,3,0,7);x.stroke()}}}
+    /* на полотні учня лише лінія напрямку: градієнт не показується */
+    function draw(){x.fillStyle="#f4f4f4";x.fillRect(0,0,GW,GH);
+      if(!s.v){x.fillStyle="#666";x.font="14px sans-serif";x.textAlign="center";x.fillText("Проведіть тут лінію",GW/2,GH/2);return}
+      const [x0,y0,x1,y1]=s.v,an=Math.atan2(y1-y0,x1-x0);x.strokeStyle=x.fillStyle="#111";x.lineWidth=2;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
+      x.beginPath();x.arc(x0,y0,4,0,7);x.fill();
+      x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-10*Math.cos(an-.45),y1-10*Math.sin(an-.45));x.lineTo(x1-10*Math.cos(an+.45),y1-10*Math.sin(an+.45));x.closePath();x.fill()}
     const marks=()=>$$("[data-c]",ctl).forEach(b=>b.classList.toggle("on",s[b.dataset.c]===+b.dataset.i));
     $("select",ctl).onchange=e=>{s.type=e.target.value;draw()};
     $$("[data-c]",ctl).forEach(b=>b.onclick=()=>{s[b.dataset.c]=+b.dataset.i;marks();draw()});
     c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);drag=pos(c,e)};
-    c.onpointermove=e=>{if(!drag)return;const p=pos(c,e);if(Math.hypot(p[0]-drag[0],p[1]-drag[1])>6){s.v=[...drag,...p];draw(true)}};
+    c.onpointermove=e=>{if(!drag)return;const p=pos(c,e);if(Math.hypot(p[0]-drag[0],p[1]-drag[1])>6){s.v=[...drag,...p].map((v,i)=>Math.max(0,Math.min(i%2?GH:GW,v)));draw()}};
     c.onpointerup=c.onpointercancel=()=>{if(drag){drag=null;draw()}};
     marks();draw();return{g,s}});
   return()=>{const items=[];parts.forEach(({g,s},n)=>{const name="градієнт «"+g.name+"»: ";
