@@ -1414,6 +1414,19 @@
          "new": false
         }
        ]
+      },
+      {
+       "title": "Спільне середовище для коду",
+       "desc": "",
+       "materials": [
+        {
+         "type": "praktykum",
+         "title": "Демо-редактор",
+         "file": "10-11/web-design/demo-redaktor.html",
+         "open": true,
+         "new": true
+        }
+       ]
       }
      ]
     },
