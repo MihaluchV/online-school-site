@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -1366,7 +1366,21 @@
      "desc": "Колір, композиція, графічний дизайн.",
      "art": "graphics",
      "img": "",
-     "topics": []
+     "topics": [
+      {
+       "title": "Теустування",
+       "desc": "",
+       "materials": [
+        {
+         "type": "quiz",
+         "title": "",
+         "file": "10-11/graphics/teustuvannia-quiz.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      }
+     ]
     },
     {
      "id": "web-design",
