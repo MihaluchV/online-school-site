@@ -54,11 +54,19 @@ body.wd-lock{overflow:hidden}
 .wd-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-block:1px solid var(--line)}
 .wd-code{border-right:1px solid var(--line);display:flex;flex-direction:column}
 .wd-view{display:flex;flex-direction:column}
-.wd-tabs{display:flex;overflow-x:auto;background:var(--soft);border-bottom:1px solid var(--line)}
-.wd-tabs button{flex:none;border:0;background:none;padding:9px 14px;min-height:40px;font:600 13.5px "JetBrains Mono",monospace;color:var(--mute);border-bottom:3px solid transparent}
-.wd-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);background:var(--panel)}
-.wd-keys{display:flex;gap:4px;overflow-x:auto;padding:5px 6px;border-bottom:1px solid var(--line);scrollbar-width:none}
-.wd-keys button{flex:none;min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:600 15px "JetBrains Mono",monospace}
+.wd-tabs{display:flex;gap:5px;overflow-x:auto;padding:8px 8px 0;background:var(--soft);border-bottom:4px solid var(--acc)}
+.wd-tabs button{flex:none;display:flex;align-items:center;gap:7px;padding:8px 13px;min-height:42px;border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel);color:var(--mute);font:600 13.5px "JetBrains Mono",monospace}
+.wd-tabs button::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--mute)}
+.wd-tabs button[data-t=html]::before{background:#e8590c}
+.wd-tabs button[data-t=css]::before{background:#3b7ddd}
+.wd-tabs button[data-t=js]::before{background:#e8b400}
+.wd-tabs button:hover{border-color:var(--acc);color:var(--ink)}
+.wd-tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.wd-tabs button[aria-selected=true]::before{box-shadow:0 0 0 2px #fff}
+.wd-tabs button:focus-visible{outline-offset:-4px;outline-color:var(--yel)}
+.wd-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:3px;padding:5px 6px;border-bottom:1px solid var(--line)}
+.wd-keys button{min-width:0;min-height:40px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:600 16px "JetBrains Mono",monospace}
+@media(max-width:340px){.wd-keys{grid-template-columns:repeat(7,1fr)}}
 @media(hover:hover) and (pointer:fine) and (min-width:861px){.wd-keys{display:none}}
 .wd-host{height:420px;position:relative;background:var(--panel)}
 .wd-host .CodeMirror{height:100%;font:14.5px/1.55 "JetBrains Mono",monospace;background:var(--panel);color:var(--ink)}
@@ -720,6 +728,7 @@ const h = (tag, a, ...kids) => {
   for (const k in a || {}) {
     if (k === 'class') e.className = a[k];
     else if (k.startsWith('on')) e[k] = a[k];
+    else if (k.startsWith('aria-')) e.setAttribute(k, String(a[k])); /* ARIA чекає "true"/"false", а не порожнє значення */
     else if (a[k] !== false && a[k] != null) e.setAttribute(k, a[k] === true ? '' : a[k]);
   }
   kids.flat().forEach(c => c != null && c !== false && e.append(c));
@@ -889,7 +898,10 @@ WD.mount = function (root, opt) {
   function open(n) { cur = n; renderTabs(); ed.load(); lint(); if (/\.html$/.test(n) && n !== page) { page = n; hash = ''; run(); } }
   function renderTabs() {
     tabs.textContent = '';
-    names().forEach(n => tabs.append(h('button', { type: 'button', role: 'tab', 'aria-selected': n === cur, onclick: () => open(n) }, n)));
+    names().forEach(n => tabs.append(h('button', { type: 'button', role: 'tab', 'aria-selected': n === cur, 'data-t': n.split('.').pop().toLowerCase(), onclick: () => open(n) }, n)));
+    /* на вузькому екрані відкрита вкладка має лишатися видимою */
+    const on = tabs.querySelector('[aria-selected=true]');
+    if (on) { const a = on.getBoundingClientRect(), b = tabs.getBoundingClientRect(); if (a.left < b.left) tabs.scrollLeft -= b.left - a.left + 8; else if (a.right > b.right) tabs.scrollLeft += a.right - b.right + 8; }
   }
 
   /* ---- помічник ---- */
