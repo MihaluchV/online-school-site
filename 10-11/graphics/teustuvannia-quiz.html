@@ -53,10 +53,11 @@ canvas.act{touch-action:none;cursor:crosshair}
 .nd.on{border-color:var(--a2);box-shadow:0 0 0 3px #f08a2455}.mt svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .po{height:92px;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.1;position:relative}
 .opt{display:block;padding:7px 9px;border:1px solid var(--b);border-radius:9px;margin:5px 0;cursor:pointer}.opt:has(input:checked){border-color:var(--a);background:#e5f3ea}
+.sw{width:30px;height:30px;padding:0;border:2px solid #aab;border-radius:8px}.sw.on{outline:3px solid var(--a2);outline-offset:1px}
 .pool,.bin{min-height:52px;border:2px dashed var(--b);border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
 .bin{min-height:96px}.bin b{width:100%;font-size:14px}
 .chip{background:#fff;border:2px solid var(--a);border-radius:20px;padding:5px 11px;font-size:14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.chip.on{background:var(--a2);border-color:var(--a2);color:#fff}
+.chip.on{background:var(--a2);border-color:var(--a2);color:#fff}.chip.tool{border-radius:10px;padding:5px;line-height:0;background:#fff}.chip.tool.on{background:#ffd7a8}
 .pv{border:1px solid var(--b);border-radius:12px;padding:10px 12px;background:#fdfcf6;overflow:hidden}
 .ps{position:relative;width:100%;max-width:440px;aspect-ratio:4/5;margin:0 auto;border:1px solid var(--b);border-radius:10px;overflow:hidden;background:#fbf7ea;container-type:inline-size;user-select:none;-webkit-user-select:none}
 .ps>div{position:absolute;cursor:pointer;border:2px solid transparent;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}
@@ -64,7 +65,7 @@ canvas.act{touch-action:none;cursor:crosshair}
 </style></head><body><main id="m"></main>
 <script>
 "use strict";
-const SCRIPT_URL="https://script.google.com/macros/s/AKfycby5JuoBDhkyMaeFKb3bjrhbHsIZIhM4f741IKFEZzoxtfYlNnycEXdbmtxjUtl1QQYyRw/exec",KEY="змініть-на-свій-ключ",TASK="Photoshop. Растрова графіка",STORE="eco-pixel-v1";
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycby5JuoBDhkyMaeFKb3bjrhbHsIZIhM4f741IKFEZzoxtfYlNnycEXdbmtxjUtl1QQYyRw/exec",KEY="змініть-на-свій-ключ",TASK="Photoshop. Растрова графіка",STORE="eco-pixel-v2";
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -93,21 +94,36 @@ function radios(el,list,pre){
 const res=(items)=>({ok:items.filter(x=>x[0]).length,n:items.length,errs:items.filter(x=>!x[0]).map(x=>x[1])});
 const chosen=t=>t===null?"відповіді немає":"обрано «"+t.replace(/<[^>]+>/g,"")+"»";
 
-/* ---------- 1. Стрічка часу ---------- */
-const HIST=[["🪨","Наскельні малюнки в печерах"],["📜","Рукописні книги з орнаментами й мініатюрами"],["🖨️","Друкарський верстат Йоганна Ґутенберґа"],["🌸","Афіші Альфонса Мухи в стилі модерн"],["🔺","Школа дизайну «Баугауз»"],["💻","Перша версія Adobe Photoshop"]];
-function t1(el){el.append(h(`<p class="m">Замовник хоче стенд «Шлях графічного дизайну». Розташуйте віхи від <b>найдавнішої (зверху)</b> до <b>найновішої</b>. Тягніть за ☰ або користуйтесь ▲▼.</p>`));
-  const box=h("<div></div>");el.append(box);const s=sortable(box,shufNot(HIST.map((_,i)=>String(i))),k=>h(`<span>${HIST[k][0]} ${HIST[k][1]}</span>`));
-  return()=>{const o=s.order().map(Number),ok=lis(o);const bad=o.map((v,i)=>v!==i?"«"+HIST[v][1]+"»":null).filter(Boolean);
-    if(s.untouched())return{ok:0,n:o.length,errs:["порядок не змінювали"]};
-    return{ok,n:o.length,errs:bad.length?["порушено хронологію; не на своєму місці: "+bad.join(", ")]:[]}}}
+/* ---------- 1. Види графіки ---------- */
+const sv=(b,extra="")=>`<svg viewBox="0 0 120 80" width="100%" height="80" aria-hidden="true" ${extra}>${b}</svg>`;
+const KINDS=["Станкова","Прикладна (книжкова, газетно-журнальна)","Плакатна","Промислова","Архітектурна","Комп'ютерна"];
+const WORKS=[
+ [0,"Самостійний малюнок вугіллям для художньої виставки",sv('<rect x="22" y="4" width="76" height="72" fill="#fff" stroke="#8a5a34" stroke-width="5"/><path d="M34 64 Q48 34 58 52 T88 30" fill="none" stroke="#333" stroke-width="2"/><path d="M38 66h46M50 24q10-10 18 0t-9 16q-14-4-9-16" fill="none" stroke="#555" stroke-width="1.5"/>')],
+ [1,"Ілюстрації до казки в дитячій книжці",sv('<path d="M60 16C45 6 25 8 14 14v56c14-6 32-5 46 4 14-9 32-10 46-4V14C95 8 75 6 60 16z" fill="#fff" stroke="#1f7a4d" stroke-width="3"/><path d="M60 16v58" stroke="#1f7a4d" stroke-width="2"/><circle cx="36" cy="32" r="8" fill="#f08a24"/><path d="M22 58l14-18 14 18z" fill="#5aa83c"/><path d="M70 30h26M70 40h26M70 50h20" stroke="#777" stroke-width="3"/>')],
+ [2,"Яскравий аркуш на тумбі біля парку: «Всі на еко-ярмарок!»",sv('<rect x="32" y="3" width="56" height="74" rx="3" fill="#f08a24"/><text x="60" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">ВСІ НА</text><circle cx="60" cy="43" r="13" fill="#fff"/><path d="M60 33q13 10 0 21q-13-11 0-21" fill="#1f7a4d"/><text x="60" y="71" text-anchor="middle" font-size="11" font-weight="800" fill="#0f3d2a">ЯРМАРОК!</text>')],
+ [3,"Фірмовий знак на упаковці меду",sv('<path d="M38 20h44v52a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6z" fill="#f4b942"/><rect x="42" y="8" width="36" height="12" rx="2" fill="#8a5a34"/><circle cx="60" cy="48" r="15" fill="#fff"/><path d="M60 37l10 6v11l-10 6-10-6V43z" fill="none" stroke="#8a5a34" stroke-width="3"/>')],
+ [3,"Дизайн паперової банкноти",sv('<rect x="10" y="18" width="100" height="46" rx="4" fill="#bfe0c4" stroke="#1f7a4d" stroke-width="2"/><circle cx="60" cy="41" r="15" fill="none" stroke="#1f7a4d" stroke-width="2"/><circle cx="60" cy="41" r="10" fill="none" stroke="#1f7a4d" stroke-dasharray="2 2"/><text x="24" y="34" font-size="13" font-weight="800" fill="#0f3d2a">50</text><text x="96" y="58" text-anchor="end" font-size="13" font-weight="800" fill="#0f3d2a">50</text>')],
+ [4,"Креслення фасаду павільйону з розмірами",sv('<rect width="120" height="80" rx="6" fill="#1d4f8c"/><path d="M28 62V36L60 16l32 20v26zM50 62V46h20v16M34 40h12v10H34zM74 40h12v10H74z" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M28 71h64M28 67v8M92 67v8M104 16v46M100 16h8M100 62h8" stroke="#fff"/>')],
+ [5,"3D-модель ятки, створена в графічній програмі",sv('<rect x="10" y="4" width="100" height="62" rx="4" fill="#222"/><path d="M48 72h24v5H48z" fill="#555"/><g fill="none" stroke="#4fe3c1" stroke-width="1.2"><path d="M36 34l24-10 24 10-24 10zM36 34v16l24 10 24-10V34M60 44v16M48 29l24 10M72 29L48 39"/></g>')],
+ [1,"Оформлення шпальти та рисунки в журналі",sv('<rect x="28" y="4" width="64" height="72" fill="#fff" stroke="#999"/><rect x="33" y="9" width="54" height="10" fill="#c0392b"/><rect x="33" y="23" width="25" height="24" fill="#8ecdf2"/><path d="M33 47l9-12 7 8 4-5 5 9z" fill="#2f8f3a"/><path d="M62 25h25M62 31h25M62 37h25M62 43h25M33 53h54M33 59h54M33 65h38" stroke="#777" stroke-width="2"/>')]];
+function t1(el){el.append(h(`<p class="m">Замовник зібрав для стенда агенції <b>${WORKS.length} робіт</b>. Визначте, до якого <b>виду графіки</b> належить кожна: під кожною роботою оберіть один варіант. Види можуть повторюватися.</p>`));
+  const grid=h(`<div class="two"></div>`);el.append(grid);const order=shuf(WORKS.map((_,i)=>i));const val={};
+  order.forEach((i,n)=>{const w=WORKS[i];const d=h(`<div style="border:1px solid var(--b);border-radius:12px;padding:8px;background:#f6f9f4">${w[2]}<div style="margin:6px 0"><b>${n+1}.</b> ${w[1]}</div><select style="width:100%"><option value="">— вид графіки —</option>${KINDS.map((k,j)=>`<option value="${j}">${k}</option>`).join("")}</select></div>`);grid.append(d);$("select",d).onchange=e=>val[i]=e.target.value});
+  return()=>res(WORKS.map((w,i)=>[!!val[i]&&+val[i]===w[0],"робота «"+w[1]+"»: "+(val[i]?"помилково визначено вид «"+KINDS[val[i]]+"»":"вид не вказано")]))}
 
-/* ---------- 2. Стилі ---------- */
+/* ---------- 2. Тренди фірмового стилю (Урок 2) ---------- */
+const lg=(b,bg="#fff")=>`<div class="po" style="background:${bg}"><svg viewBox="0 0 140 90" width="100%" height="90" aria-hidden="true">${b}</svg></div>`;
+const tx=(x,y,t,a="")=>`<text x="${x}" y="${y}" text-anchor="middle" ${a}>${t}</text>`;
 const STY=[
- ['<div class="po" style="background:#f7f7f4;color:#222"><div style="width:14px;height:14px;border-radius:50%;background:#1f7a4d;margin-bottom:12px"></div><span style="font:400 11px Montserrat;letter-spacing:5px">ЕКО</span></div>',"Мінімалізм","постер із крапкою та багатьма порожніми полями"],
- ['<div class="po" style="background:#f2ead7"><i style="position:absolute;left:8px;top:10px;width:44px;height:44px;border-radius:50%;background:#d62b1f"></i><i style="position:absolute;right:10px;bottom:8px;border-left:24px solid transparent;border-right:24px solid transparent;border-bottom:42px solid #f4c020"></i><i style="position:absolute;left:34px;bottom:14px;width:70px;height:16px;background:#1d4fa0"></i><span style="font:800 18px Montserrat;position:relative;color:#111">ЕКО</span></div>',"Баугауз","постер із колом, трикутником і прямокутником"],
- ['<div class="po" style="background:repeating-conic-gradient(#e8c99b 0 10deg,#dfb47c 10deg 20deg);color:#6b3a1e;border:5px double #6b3a1e"><span style="font:700 25px Lobster">Еко-ярмарок</span><span style="font:400 11px PT Serif">★ з 1987 року ★</span></div>',"Ретро (вінтаж)","постер із променями та подвійною рамкою"],
- ['<div class="po" style="background:#0d0b1f;color:#fff"><span style="font:800 28px Montserrat;text-shadow:4px 0 #ff0066,-4px 0 #00e5ff">ЕКО</span><i style="position:absolute;left:0;right:0;top:44px;height:5px;background:#00e5ff99;transform:translateX(12px)"></i></div>',"Глітч","темний постер зі зсунутими кольоровими копіями тексту"],
- ['<div class="po" style="background:linear-gradient(135deg,#7b5cff,#ff7ab6 55%,#ffc25c)"><div style="background:#ffffff40;border:1px solid #fff9;backdrop-filter:blur(6px);border-radius:12px;padding:12px 26px;color:#fff;font:800 15px Montserrat">ЕКО</div></div>',"Гласморфізм (скляний ефект)","постер із напівпрозорою «скляною» карткою"]];
+ ["Мінімалізм",lg('<circle cx="70" cy="36" r="17" fill="none" stroke="#222" stroke-width="1.5"/>'+tx(72,74,"еко","font-family='Montserrat' font-size='12' letter-spacing='4' fill='#222'")),"знак із тонкого кола та маленького напису"],
+ ["Малюнок від руки",lg(tx(70,48,"Зелений двір","font-family='Caveat' font-weight='700' font-size='27' fill='#2f5d3a'")+'<path d="M22 62q14-8 26 0t26 0t26-1t20-5M112 24q10-14 16-6q-4 10-16 6q-2 8-8 12" fill="none" stroke="#2f5d3a" stroke-width="2" stroke-linecap="round"/>',"#fdf8ec"),"напис і завитки, ніби виведені пером"],
+ ["Негативний простір",lg('<path d="M20 6H70L52 32h10L40 58h14L32 74h32v10H20zM120 6H70l18 26H78l22 26H86l22 16H76v10h44z" fill="#14502f"/>'),"знак, у якому силует утворює порожнє місце між фігурами"],
+ ["Геометричні форми",lg('<g fill="none" stroke="#1d2433" stroke-width="2.5"><path d="M30 68L58 20l28 48zM54 68l28-48 28 48z"/><rect x="58" y="50" width="24" height="24" transform="rotate(45 70 62)"/></g>'),"знак із трикутників і ромба"],
+ ["Візерунок",lg('<defs><pattern id="pat" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M5 3q10 3 6 13q-10-3-6-13" fill="#2f8f3a"/><circle cx="17" cy="15" r="3" fill="#f08a24"/></pattern></defs><rect width="140" height="90" fill="url(#pat)"/><rect x="42" y="31" width="56" height="28" fill="#fff"/>'+tx(70,51,"ЕКО","font-family='Montserrat' font-weight='800' font-size='17' fill='#14502f'")),"фон з елементів, що повторюються"],
+ ["Анімовані логотипи",lg('<g><path d="M70 14q24 18 0 40q-24-22 0-40" fill="#2f8f3a"/><animateTransform attributeName="transform" type="rotate" from="0 70 36" to="360 70 36" dur="3s" repeatCount="indefinite"/></g>'+[..."ЕКО"].map((c,i)=>`<text x="${52+i*18}" y="76" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="17" fill="#14502f">${c}<animate attributeName="y" values="76;68;76" dur="1s" begin="${i*.2}s" repeatCount="indefinite"/></text>`).join("")),"знак, що обертається, та літери, які підстрибують"],
+ ["Вінтаж",lg('<g fill="none" stroke="#5b3a1e"><circle cx="70" cy="45" r="40" stroke-width="3"/><circle cx="70" cy="45" r="35"/></g>'+tx(70,32,"★ МЕД ★","font-family='PT Serif' font-size='10' fill='#5b3a1e'")+tx(70,51,"Пасіка","font-family='Lobster' font-size='20' fill='#5b3a1e'")+tx(70,66,"з 1987","font-family='PT Serif' font-size='10' fill='#5b3a1e'"),"#efe2c4"),"круглий значок «під старовину» з роком заснування"],
+ ["Кольорові переходи",lg('<defs><linearGradient id="grd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b2ff7"/><stop offset=".5" stop-color="#f72f8e"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs><rect x="40" y="15" width="60" height="60" rx="18" fill="url(#grd)"/>'+tx(70,59,"Е","font-family='Montserrat' font-weight='800' font-size='38' fill='#fff'")),"значок із плавним перетіканням кольорів"]];
+const TREND_EXTRA=["Фотографія в логотипах","Ілюстрації в логотипах"];
 function lines(el,left,right,keyName){
   let cn={},sel=null,dg=null;const ro=shuf(right.map((_,i)=>i)),lo=shuf(left.map((_,i)=>i));
   const mt=h(`<div class="mt"><svg></svg><div class="col">${lo.map(i=>`<div class="nd" data-s="l" data-i="${i}">${left[i]}</div>`).join("")}</div><div class="col">${ro.map(i=>`<div class="nd" data-s="r" data-i="${i}">${right[i]}</div>`).join("")}</div></div>`);
@@ -124,9 +140,9 @@ function lines(el,left,right,keyName){
     if(g.mv){if(to&&to.s!==g.s)link(g,to)}else if(sel&&sel.s!==g.s)link(sel,g);else sel=sel&&sel.i===g.i&&sel.s===g.s?null:{s:g.s,i:g.i};draw()};
   mt.onpointercancel=()=>{dg=null;draw()};
   return{draw,get:()=>cn}}
-function t2(el){el.append(h(`<p class="m">Агенція готує варіанти афіші. З'єднайте кожен постер із назвою його стилю: протягніть лінію або натисніть на постер, а потім на назву. Є зайві назви.</p>`));
-  const L=lines(el,STY.map(s=>s[0]),[...STY.map(s=>s[1]),"Готика","Кубізм"]);el.redraw=L.draw;
-  return()=>{const c=L.get(),names=[...STY.map(s=>s[1]),"Готика","Кубізм"];return res(STY.map((s,i)=>[c[i]===i,s[2]+": "+(c[i]===undefined?"стиль не вказано":"помилково названо «"+names[c[i]]+"»")]))}}
+function t2(el){const names=[...STY.map(s=>s[0]),...TREND_EXTRA];el.append(h(`<p class="m">Агенція підготувала <b>${STY.length} варіантів логотипа</b>. З'єднайте кожен із трендом фірмового стилю: протягніть лінію або натисніть на логотип, а потім на назву. Дві назви зайві.</p>`));
+  const L=lines(el,STY.map(s=>s[1]),names);el.redraw=L.draw;
+  return()=>{const c=L.get();return res(STY.map((s,i)=>[c[i]===i,"логотип ("+s[2]+"): "+(c[i]===undefined?"тренд не вказано":"помилково визначено як «"+names[c[i]]+"»")]))}}
 
 /* ---------- 3. Психологія реклами й інфографіка (правильна відповідь — перша) ---------- */
 const Q3=[
@@ -165,14 +181,14 @@ function scene(x,w,hh){x.fillStyle="#8ecdf2";x.fillRect(0,0,w,hh);x.fillStyle="#
 /* власний розрахунок пікселів: однаково працює в усіх браузерах */
 function adjust(x,src,br,ct,sa){const d=new ImageData(new Uint8ClampedArray(src.data),src.width,src.height),p=d.data,k=ct/100,s=sa/100,b=br/100;
   for(let i=0;i<p.length;i+=4){let r=(p[i]*b-128)*k+128,g=(p[i+1]*b-128)*k+128,bl=(p[i+2]*b-128)*k+128;const l=.3*r+.59*g+.11*bl;p[i]=l+(r-l)*s;p[i+1]=l+(g-l)*s;p[i+2]=l+(bl-l)*s}x.putImageData(d,0,0)}
-function t5(el){el.append(h(`<p class="m">Фото для банера вийшло темним і блідим. Повзунками зробіть його таким, як зразок, а потім налаштуйте файл для друку й вебу.</p>`));
+function t5(el){el.append(h(`<p class="m">Фото для банера вийшло темним і блідим. Повзунками зробіть його таким, як зразок, а потім налаштуйте файл для друку й вебу. Для повзунків <b>допускається похибка ±10%</b>; точніше підібрати значення допоможуть кнопки − і +.</p>`));
   const W=320,H=200,base=cnv(W,H);scene(base.getContext("2d"),W,H);const src=base.getContext("2d").getImageData(0,0,W,H);
   const goal={br:110,ct:115,sa:125},names={br:"Brightness (яскравість)",ct:"Contrast (контрастність)",sa:"Saturation (насиченість)"};
   const start={br:shuf([60,65,70])[0],ct:shuf([60,70])[0],sa:shuf([35,45,55])[0]};
   const g=h(`<div class="two"><div><b>Ваше фото</b></div><div><b>Зразок</b></div></div>`);el.append(g);
   const a=cnv(W,H),b=cnv(W,H);g.children[0].append(a);g.children[1].append(b);adjust(b.getContext("2d"),src,goal.br,goal.ct,goal.sa);
   const v={...start},draw=()=>adjust(a.getContext("2d"),src,v.br,v.ct,v.sa);draw();
-  for(const k in names){const r=h(`<div style="margin-top:8px"><span>${names[k]}: <b>${v[k]}</b>%</span><input type="range" min="0" max="200" step="5" value="${v[k]}" data-k="${k}"></div>`);el.append(r);$("input",r).oninput=e=>{v[k]=+e.target.value;$("b",r).textContent=v[k];draw()}}
+  for(const k in names){const r=h(`<div style="margin-top:8px"><span>${names[k]}: <b>${v[k]}</b>%</span><div style="display:flex;gap:8px;align-items:center"><button class="s" data-d="-1">−</button><input type="range" min="0" max="200" step="1" value="${v[k]}" data-k="${k}"><button class="s" data-d="1">+</button></div></div>`);el.append(r);const inp=$("input",r),set=n=>{v[k]=Math.max(0,Math.min(200,n));inp.value=v[k];$("b",r).textContent=v[k];draw()};inp.oninput=()=>set(+inp.value);$$("[data-d]",r).forEach(b=>b.onclick=()=>set(v[k]+ +b.dataset.d))}
   const box=h("<div style='margin-top:12px'></div>");el.append(box);
   const get=radios(box,[{q:"Банер друкуватимуть і розглядатимуть зблизька. Яку роздільну здатність задати?",o:["300 ppi (пікселів на дюйм)","30 ppi","72 ppi","5 ppi"]},
     {q:"Яка глибина кольору 8 біт на кожен канал RGB?",o:["24 біти, близько 16,7 млн кольорів","8 біт, 256 кольорів на все зображення","3 біти, 8 кольорів","1 біт, 2 кольори"]}],"q5_");
@@ -181,11 +197,22 @@ function t5(el){el.append(h(`<p class="m">Фото для банера вийш�
 /* ---------- 6. Інструменти ---------- */
 const BINS=["Виділення","Малювання","Заливання","Освітлення й затемнення"];
 const TOOLS=[["Lasso (Ласо)",0],["Magic Wand (Чарівна паличка)",0],["Rectangular Marquee (Прямокутна область)",0],["Brush (Пензель)",1],["Pencil (Олівець)",1],["Paint Bucket (Відро з фарбою)",2],["Gradient (Градієнт)",2],["Dodge (Освітлювач)",3],["Burn (Затемнювач)",3]];
-function t6(el){el.append(h(`<p class="m">Наведіть лад на панелі інструментів: перетягніть кожен інструмент у потрібну групу (або натисніть на інструмент, а потім на групу).</p>`));
+const ic=b=>`<svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const ICONS=[
+ ic('<path d="M17 5c7 0 12 3 12 8s-6 9-13 9S4 18 4 13s6-8 13-8z"/><circle cx="9" cy="21" r="2.5"/><path d="M9 24c1 3-1 4-3 5"/>'),
+ ic('<path d="M4 28L19 13" stroke-width="3.5"/><path d="M22 3v5M22 16v3M14 10h4M26 10h4M17 5l2 2M27 5l-2 2M27 16l-2-2"/>'),
+ ic('<rect x="5" y="7" width="22" height="18" stroke-dasharray="4 3" stroke-linecap="butt"/>'),
+ ic('<path d="M28 4L15 17" stroke-width="3.5"/><path d="M14 16l3 3c-1 6-6 9-13 8 4-2 2-9 10-11z" fill="#111"/>'),
+ ic('<path d="M5 27l2-8L22 4l6 6-15 15zM7 19l6 6M19 7l6 6"/><path d="M5 27l1-4 3 3z" fill="#111"/>'),
+ ic('<path d="M13 6l12 12-10 9L4 16z"/><path d="M6 16h17M13 12V3"/><path d="M27 20c2 3 3 5 3 6a3 3 0 0 1-6 0c0-1 1-3 3-6z" fill="#111" stroke="none"/>'),
+ ic('<defs><linearGradient id="tg"><stop offset="0" stop-color="#111"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><rect x="4" y="7" width="24" height="18" fill="url(#tg)"/>'),
+ ic('<circle cx="20" cy="11" r="8" fill="#111"/><path d="M14 17L5 27" stroke-width="3"/>'),
+ ic('<path d="M7 28c0-5-3-7-3-12 0-4 4-4 5-1l1 3V9c0-3 4-3 4 0v6c6-5 14-2 13 4s-6 6-10 5c-4 0-5 2-5 4"/><circle cx="21" cy="17" r="2"/>')];
+function t6(el){el.append(h(`<p class="m">Наведіть лад на панелі інструментів: перетягніть <b>значок</b> кожного інструмента в потрібну групу (або натисніть на значок, а потім на групу).</p>`));
   const pool=h(`<div class="pool" data-bin="-1"></div>`),bins=h(`<div class="two" style="margin-top:10px">${BINS.map((n,i)=>`<div class="bin" data-bin="${i}"><b>${n}</b></div>`).join("")}</div>`);el.append(pool,bins);
   let sel=null;const where=TOOLS.map(()=>-1);const pick=c=>{sel&&sel.classList.remove("on");sel=c;c&&c.classList.add("on")};
   const put=(c,b)=>{b.append(c);where[+c.dataset.i]=+b.dataset.bin;pick(null)};
-  shuf(TOOLS.map((_,i)=>i)).forEach(i=>{const c=h(`<span class="chip" data-i="${i}">${TOOLS[i][0]}</span>`);pool.append(c);
+  shuf(TOOLS.map((_,i)=>i)).forEach(i=>{const c=h(`<span class="chip tool" data-i="${i}">${ICONS[i]}</span>`);pool.append(c);
     c.onpointerdown=e=>{e.preventDefault();e.stopPropagation();const x=e.clientX,y=e.clientY;let g=null;
       const mv=ev=>{if(!g&&Math.hypot(ev.clientX-x,ev.clientY-y)>8){g=c.cloneNode(true);g.style.cssText="position:fixed;pointer-events:none;z-index:9;transform:translate(-50%,-50%)";document.body.append(g)}if(g){g.style.left=ev.clientX+"px";g.style.top=ev.clientY+"px"}};
       const up=ev=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);
@@ -276,27 +303,43 @@ function t9(el){el.append(h(`<p class="m">Free Transform (Вільна тран�
   return()=>{const items=[];for(const k in goal){const g=goal[k],t=cur[k],n=SHAPES[k][0];items.push([Math.hypot(g.x-t.x,g.y-t.y)<=14,n+": неправильне положення"],[Math.abs(g.s-t.s)<=10,n+": неправильний масштаб"],[Math.abs(((g.r-t.r)%360+540)%360-180)<=10&&g.f===t.f,n+": неправильний поворот або віддзеркалення"])}
     const q=get();items.push([q[0].ok,"клавіші трансформації: "+chosen(q[0].txt)],[q[1].ok,"прийом колажування: "+chosen(q[1].txt)]);return res(items)}}
 
-/* ---------- 10. Світло й тінь ---------- */
-function t10(el){el.append(h(`<p class="m">Яблуко для банера виглядає пласким. Світло падає <b>зліва зверху</b> ☀. Інструментами Dodge (Освітлювач) і Burn (Затемнювач) надайте йому об'єму: плавно, без різких плям, зберігши середні тони.</p>`));
-  const W=300,H=260,c=cnv(W,H);c.className="act";const w=h(`<div style="max-width:420px"></div>`);w.append(c);el.append(w);const x=c.getContext("2d");
-  const bg=()=>{x.fillStyle="#f3efe4";x.fillRect(0,0,W,H);x.font="34px serif";x.fillText("☀️",14,42);x.fillStyle="#d8402f";x.beginPath();x.arc(150,145,90,0,7);x.fill();x.strokeStyle="#6b4226";x.lineWidth=7;x.beginPath();x.moveTo(150,62);x.quadraticCurveTo(150,35,168,25);x.stroke()};bg();
-  const orig=x.getImageData(0,0,W,H),inA=(px,py)=>Math.hypot(px-150,py-145)<88;
-  const delta=new Float32Array(W*H);let tool=null,size=40,soft=true,exp=20,last=null,hardUsed=0,softUsed=0;
-  const ctl=h(`<div><div class="row"><button class="s" data-t="1">Dodge (Освітлювач)</button><button class="s" data-t="-1">Burn (Затемнювач)</button><button class="s on" data-s="1">М'який пензель</button><button class="s" data-s="0">Жорсткий пензель</button><button class="s" data-clr>Скинути малюнок</button></div><div>Size (розмір): <b>40</b><input type="range" min="10" max="90" value="40" data-p="size"></div><div>Exposure (експозиція): <b>20</b>%<input type="range" min="5" max="60" step="5" value="20" data-p="exp"></div></div>`);el.append(ctl);
-  $$("[data-t]",ctl).forEach(b=>b.onclick=()=>{tool=+b.dataset.t;$$("[data-t]",ctl).forEach(z=>z.classList.toggle("on",z===b))});
-  $$("[data-s]",ctl).forEach(b=>b.onclick=()=>{soft=b.dataset.s==="1";$$("[data-s]",ctl).forEach(z=>z.classList.toggle("on",z===b))});
-  $$("[data-p]",ctl).forEach(r=>r.oninput=()=>{r.dataset.p==="size"?size=+r.value:exp=+r.value;$("b",r.parentNode).textContent=r.value});
-  function render(){const d=new ImageData(new Uint8ClampedArray(orig.data),W,H),p=d.data;for(let i=0;i<delta.length;i++){const v=delta[i];if(!v)continue;for(let k=0;k<3;k++){const j=i*4+k;p[j]=v>0?p[j]+(255-p[j])*v:p[j]*(1+v)}}x.putImageData(d,0,0)}
-  function dab(cx,cy){const r=size/2;for(let py=Math.max(0,cy-r|0);py<Math.min(H,cy+r);py++)for(let px=Math.max(0,cx-r|0);px<Math.min(W,cx+r);px++){const q=Math.hypot(px-cx,py-cy)/r;if(q>=1||!inA(px,py))continue;const i=py*W+px,a=exp/100*.22*(soft?(1-q*q):1);delta[i]=Math.max(-.6,Math.min(.6,delta[i]+tool*a))}soft?softUsed++:hardUsed++}
-  const stroke=p=>{const n=Math.max(1,Math.hypot(p[0]-last[0],p[1]-last[1])/(size/6)|0);for(let i=1;i<=n;i++)dab(last[0]+(p[0]-last[0])*i/n,last[1]+(p[1]-last[1])*i/n);last=p;render()};
-  c.onpointerdown=e=>{if(!tool)return;e.preventDefault();c.setPointerCapture(e.pointerId);last=pos(c,e);dab(...last);render()};
-  c.onpointermove=e=>{if(last)stroke(pos(c,e))};c.onpointerup=c.onpointercancel=()=>last=null;
-  $("[data-clr]",ctl).onclick=()=>{delta.fill(0);hardUsed=softUsed=0;render()};
-  const box=h("<div style='margin-top:12px'></div>");el.append(box);
-  const get=radios(box,[{q:"Який параметр пензля відповідає за чіткість (м'якість) краю мазка?",o:["Hardness (жорсткість)","Size (розмір)","Mode (режим)","Spacing (інтервали)"]}],"q10_");
-  const zone=(cx,cy,r)=>{let s=0,n=0;for(let py=cy-r;py<cy+r;py++)for(let px=cx-r;px<cx+r;px++){if(Math.hypot(px-cx,py-cy)>r)continue;s+=delta[py*W+px];n++}return s/n};
-  return()=>{const light=zone(115,112,30),dark=zone(185,182,30),mid=zone(150,147,22),q=get()[0];
-    return res([[light>.08,"освітлення: ділянка з боку світла майже не висвітлена"],[dark<-.08,"тінь: протилежний від світла бік майже не затемнений"],[light>.08&&dark<-.08&&Math.abs(mid)<.2&&softUsed>hardUsed,"плавність об'єму: середні тони перекрито або перехід різкий"],[q.ok,"параметр пензля: "+chosen(q.txt)]])}}
+/* ---------- 10. Градієнтна заливка ---------- */
+const GW=240,GH=150;
+const GTYPES=[["linear","Linear (Лінійний)"],["radial","Radial (Радіальний)"],["angle","Angle (Кутовий)"],["reflected","Reflected (Дзеркальний)"],["diamond","Diamond (Ромбоподібний)"]];
+const COLORS=["#ffffff","#111111","#1b2a6b","#57b8ff","#ff8a1f","#ffe14d","#1f7a4d","#d8342f"];
+const CNAMES=["білий","чорний","темно-синій","блакитний","помаранчевий","жовтий","зелений","червоний"];
+const GOALS=[
+ {name:"Вечірнє небо для банера",type:"linear",a:2,b:4,v:[120,0,120,150]},
+ {name:"Сяйво сонця для наліпки",type:"radial",a:5,b:6,v:[120,75,215,75]},
+ {name:"Блискуча стрічка для цінника",type:"reflected",a:0,b:3,v:[120,75,120,150]}];
+function tfield(type,[x0,y0,x1,y1]){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,out=new Float32Array(GW*GH);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const px=x+.5-x0,py=y+.5-y0,al=(px*ux+py*uy)/L,ac=(-px*uy+py*ux)/L;
+    let t=type==="linear"?al:type==="radial"?Math.hypot(px,py)/L:type==="reflected"?Math.abs(al):type==="diamond"?Math.abs(al)+Math.abs(ac):((Math.atan2(ac,al)/6.2832)+1)%1;
+    out[y*GW+x]=Math.max(0,Math.min(1,t))}return out}
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+function gimg(type,a,b,v){const d=new ImageData(GW,GH),t=tfield(type,v),p=rgb(COLORS[a]),q=rgb(COLORS[b]);for(let i=0;i<t.length;i++){for(let k=0;k<3;k++)d.data[i*4+k]=p[k]+(q[k]-p[k])*t[i];d.data[i*4+3]=255}return d}
+const diff=(a,b,step=1)=>{let s=0,n=0;for(let i=0;i<a.length;i+=step){s+=Math.abs(a[i]-b[i]);n++}return s/n};
+function t10(el){el.append(h(`<p class="m">Замовнику потрібні три градієнтні заливки інструментом <b>Gradient Tool (Градієнт)</b>. Для кожного зразка оберіть тип градієнта, Foreground color (основний колір, з нього починається перехід) і Background color (фоновий колір), а потім <b>протягніть лінію по своєму полотну</b>, як у Photoshop: від початку переходу до його кінця.</p>`));
+  const parts=GOALS.map((g,n)=>{el.append(h(`<h3>${n+1}. ${g.name}</h3>`));const two=h(`<div class="two"><div><b>Зразок</b></div><div><b>Ваше полотно</b></div></div>`);el.append(two);
+    const a=cnv(GW,GH),c=cnv(GW,GH);c.className="act";two.children[0].append(a);two.children[1].append(c);a.getContext("2d").putImageData(gimg(g.type,g.a,g.b,g.v),0,0);
+    const s={type:"linear",a:1,b:0,v:null};let drag=null;
+    const sw=(k,label)=>`<div class="row"><span style="min-width:190px">${label}:</span>${COLORS.map((col,i)=>`<button type="button" class="sw" data-c="${k}" data-i="${i}" title="${CNAMES[i]}" aria-label="${CNAMES[i]}" style="background:${col}"></button>`).join("")}</div>`;
+    const ctl=h(`<div><div class="row"><span>Тип:</span><select>${GTYPES.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select></div>${sw("a","Foreground (основний)")}${sw("b","Background (фоновий)")}</div>`);el.append(ctl);
+    const x=c.getContext("2d");
+    function draw(line){if(s.v)x.putImageData(gimg(s.type,s.a,s.b,s.v),0,0);else{x.fillStyle="#e9e9e9";x.fillRect(0,0,GW,GH);x.fillStyle="#666";x.font="14px sans-serif";x.textAlign="center";x.fillText("Протягніть тут лінію",GW/2,GH/2)}
+      if(line&&s.v){const [x0,y0,x1,y1]=s.v;for(const [w,col] of [[3,"#000"],[1,"#fff"]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.beginPath();x.arc(x0,y0,3,0,7);x.stroke()}}}
+    const marks=()=>$$("[data-c]",ctl).forEach(b=>b.classList.toggle("on",s[b.dataset.c]===+b.dataset.i));
+    $("select",ctl).onchange=e=>{s.type=e.target.value;draw()};
+    $$("[data-c]",ctl).forEach(b=>b.onclick=()=>{s[b.dataset.c]=+b.dataset.i;marks();draw()});
+    c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);drag=pos(c,e)};
+    c.onpointermove=e=>{if(!drag)return;const p=pos(c,e);if(Math.hypot(p[0]-drag[0],p[1]-drag[1])>6){s.v=[...drag,...p];draw(true)}};
+    c.onpointerup=c.onpointercancel=()=>{if(drag){drag=null;draw()}};
+    marks();draw();return{g,s}});
+  return()=>{const items=[];parts.forEach(({g,s},n)=>{const name="градієнт «"+g.name+"»: ";
+      const same=!!s.v&&diff(gimg(s.type,s.a,s.b,s.v).data,gimg(g.type,g.a,g.b,g.v).data)<18;
+      items.push([same||s.type===g.type,name+"неправильний тип градієнта"],
+        [same||(s.a===g.a&&s.b===g.b),name+"неправильні кольори або їх порядок"],
+        [same||(!!s.v&&diff(tfield(g.type,s.v),tfield(g.type,g.v))<.12),name+(s.v?"неправильний напрямок, початок або довжина лінії":"лінію градієнта не проведено")])});return res(items)}}
 
 /* ---------- 11. Фільтри та стилі ---------- */
 function noise(seed){const g=(i,j,x,y)=>{const s=Math.sin(i*127.1+j*311.7+seed*74.7)*43758.5453,t=(s-Math.floor(s))*6.2832;return Math.cos(t)*x+Math.sin(t)*y},f=t=>t*t*t*(t*(t*6-15)+10);
@@ -336,7 +379,7 @@ function t11(el){el.append(h(`<p class="m">Відтворіть два зраз�
 
 /* ---------- 12. Арт-директор ---------- */
 const REASONS=["Низький контраст: текст майже зливається з фоном","Зображення розтягнуте з порушенням пропорцій","Замала роздільна здатність: видно «квадратики»-пікселі","Забагато різних шрифтів в одному блоці","Строкатий фон заважає читати текст"];
-function t12(el){el.append(h(`<p class="m">Стажер зверстав фінальну афішу. Ви арт-директор: натисніть на <b>всі невдалі елементи</b> й для кожного вкажіть причину. За позначений вдалий елемент знімається бал. Повторне натискання знімає позначку.</p>`));
+function t12(el){el.append(h(`<p class="m">Стажер зверстав фінальну афішу. Ви арт-директор: у макеті <b>5 невдалих елементів</b>. Натисніть на кожен із них і вкажіть причину. За позначений вдалий елемент знімається бал. Повторне натискання знімає позначку.</p>`));
   const tiny=cnv(22,16),tx=tiny.getContext("2d");scene(tx,22,16);const big=cnv(220,160),bx=big.getContext("2d");bx.imageSmoothingEnabled=false;bx.drawImage(tiny,0,0,220,160);
   const face=cnv(100,100),fx=face.getContext("2d");fx.fillStyle="#2f8f3a";fx.beginPath();fx.arc(50,50,46,0,7);fx.fill();fx.fillStyle="#fff";fx.font="bold 30px Arial";fx.textAlign="center";fx.fillText("ЕКО",50,61);
   const E=[ /* left,top,width,height,причина(-1 = вдалий),назва,html */
@@ -348,18 +391,19 @@ function t12(el){el.append(h(`<p class="m">Стажер зверстав фін�
    [5,55,90,15,3,"перелік розваг",`<span style="font-size:4.6cqw;color:#222"><b style="font-family:Lobster">Ярмарок</b> <b style="font-family:Pacifico;color:#b0306a">майстер-класи</b> <b style="font-family:Oswald;color:#1d4fa0">МУЗИКА</b><br><b style="font-family:Caveat;font-size:7cqw">обмін речами</b> <b style="font-family:'Playfair Display';color:#8a4b12">смаколики</b> <b style="font-family:monospace">ігри</b></span>`],
    [5,72,90,11,4,"блок «Що взяти з собою»",`<span style="display:block;width:100%;padding:2cqw 0;font:400 3.6cqw 'Open Sans';color:#222;background:repeating-conic-gradient(#e4572e 0 25%,#2563a8 0 50%) 0 0/5cqw 5cqw">Візьміть торбинку, пляшку для води та гарний настрій</span>`],
    [22,86,56,9,-1,"кнопка реєстрації",`<span style="display:block;width:100%;background:#1f7a4d;color:#fff;border-radius:8cqw;padding:2cqw;font:800 4.4cqw Montserrat">Зареєструватися</span>`]];
-  const marks=E.map(()=>false),why=E.map(()=>"");const ps=h(`<div class="ps"></div>`),list=h(`<div style="margin-top:8px"></div>`);el.append(ps,list);
+  const marks=E.map(()=>false),why=E.map(()=>"");const ps=h(`<div class="ps"></div>`),list=h(`<div style="margin-top:8px"></div>`);const count=h(`<div style="margin-top:8px;font-weight:700"></div>`);el.append(ps,count,list);
   E.forEach((e,i)=>{const d=h(`<div style="left:${e[0]}%;top:${e[1]}%;width:${e[2]}%;height:${e[3]}%">${e[6]}</div>`);ps.append(d);d.onclick=()=>{marks[i]=!marks[i];why[i]="";d.classList.toggle("on",marks[i]);draw()}});
   const order=shuf(REASONS.map((_,i)=>i));
-  function draw(){list.innerHTML="";marks.forEach((m,i)=>{if(!m)return;const r=h(`<div class="row"><b>Позначено: ${E[i][5]}</b><select><option value="">— оберіть причину —</option>${order.map(k=>`<option value="${k}">${REASONS[k]}</option>`).join("")}</select></div>`);$("select",r).value=why[i];$("select",r).onchange=ev=>why[i]=ev.target.value;list.append(r)})}
+  function draw(){count.textContent="Позначено елементів: "+marks.filter(Boolean).length+" (невдалих у макеті: 5)";list.innerHTML="";marks.forEach((m,i)=>{if(!m)return;const r=h(`<div class="row"><b>Позначено: ${E[i][5]}</b><select><option value="">— оберіть причину —</option>${order.map(k=>`<option value="${k}">${REASONS[k]}</option>`).join("")}</select></div>`);$("select",r).value=why[i];$("select",r).onchange=ev=>why[i]=ev.target.value;list.append(r)})}
+  draw();
   return()=>{const items=[];let bad=0;const errs=[];E.forEach((e,i)=>{if(e[4]<0){if(marks[i]){bad++;errs.push("вдалий елемент «"+e[5]+"» позначено як помилку")}return}
       items.push([marks[i],"не помічено помилку в макеті (елемент «"+e[5]+"»)"],[marks[i]&&why[i]!==""&&+why[i]===e[4],"елемент «"+e[5]+"»: "+(marks[i]?"неправильно вказано причину":"причину не вказано")])});
     const r=res(items);r.ok=Math.max(0,r.ok-bad);r.errs.push(...errs);return r}}
 
 /* ---------- каркас ---------- */
 const TASKS=[
-["Стрічка часу дизайну",5,"історія графічної культури, дизайну й типографіки",t1],
-["Визнач стиль",5,"стилі й тренди дизайну",t2],
+["Галерея графіки",5,"історія графічної культури, види графіки",t1],
+["Тренди фірмового стилю",5,"тренди створення фірмового стилю",t2],
 ["Порада замовнику",5,"психологія реклами, інфографіка, фірмовий стиль",t3],
 ["Шрифтова пара",4,"шрифти, поєднання, леттеринг",t4],
 ["Фотолабораторія",4,"яскравість, контраст, насиченість, роздільна здатність, глибина кольору",t5],
@@ -367,7 +411,7 @@ const TASKS=[
 ["Точне виділення",4,"інструменти виділення",t7],
 ["Афіша з шарів",5,"пошарова побудова зображення",t8],
 ["Майстер колажу",5,"трансформація об'єктів, колажування",t9],
-["Світло і тінь",4,"пензлі, освітлення й затемнення",t10],
+["Градієнтна заливка",4,"колір, інструменти зафарбовування",t10],
 ["Секрет ефекту",5,"фільтри, стилі шарів, режими накладання",t11],
 ["Арт-директор",6,"аналіз макета, якість дизайну",t12]];
 const N=TASKS.length,MAX=TASKS.reduce((a,t)=>a+t[1],0);
