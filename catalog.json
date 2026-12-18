@@ -1462,6 +1462,19 @@
        ]
       },
       {
+       "title": "Практична робота № 1. «Проєкт сайту»",
+       "desc": "Збір «паспорт проєкту» з усього, що зроблено на уроках 1–4. Робота оцінюється автоматично оцінкою за 12-бальною шкалою ",
+       "materials": [
+        {
+         "type": "practical",
+         "title": "",
+         "file": "10-11/web-design/praktychna-1.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
        "title": "Як браузер бачить сторінку",
        "desc": "Інтерактивна структура веб-сторінки.",
        "materials": [
@@ -1484,19 +1497,6 @@
          "file": "https://mihaluchv.github.io/text-tags-web-page/",
          "open": true,
          "new": false
-        }
-       ]
-      },
-      {
-       "title": "ПР № 1. «Проєкт сайту»",
-       "desc": "",
-       "materials": [
-        {
-         "type": "practical",
-         "title": "",
-         "file": "10-11/web-design/praktychna-1.html",
-         "open": true,
-         "new": true
         }
        ]
       }
