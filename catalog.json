@@ -1486,6 +1486,19 @@
          "new": false
         }
        ]
+      },
+      {
+       "title": "ПР № 1. «Проєкт сайту»",
+       "desc": "",
+       "materials": [
+        {
+         "type": "practical",
+         "title": "",
+         "file": "10-11/web-design/praktychna-1.html",
+         "open": true,
+         "new": true
+        }
+       ]
       }
      ]
     },
