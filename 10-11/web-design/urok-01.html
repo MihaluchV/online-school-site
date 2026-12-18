@@ -2122,7 +2122,7 @@ renderExercises();
   const miss=[];if(!t)miss.push('тему');if(goal.length<20)miss.push('мету (не менше 20 символів — одне речення)');if(!age)miss.push('вік аудиторії');if(!dev)miss.push('пристрій');if(need.length<8)miss.push('потребу аудиторії');if(!type)miss.push('тип сайту');if(!safe)miss.push('позначку про відсутність особистих даних');
   const fb=g('pfFb');
   if(miss.length){fb.className='fb show bad';fb.innerHTML='<h4>Ще не все заповнено</h4><p>Потрібно додати: '+miss.join('; ')+'.</p>';return}
-  P={topicSel:sel.value,own:g('pfOwn').value.trim(),topic:t,goal,age,dev,need,type,safe,saved:Date.now()};
+  P={...P,topicSel:sel.value,own:g('pfOwn').value.trim(),topic:t,goal,age,dev,need,type,safe,saved:Date.now()};
   try{localStorage.setItem(PROJ_KEY,JSON.stringify(P))}catch(e){}
   S.proj=true;save();card();fb.className='fb show good';fb.innerHTML='<h4>Картку збережено!</h4><p>Вона знадобиться на наступних уроках. Її можна змінювати й зберігати знову.</p>'});
  g('pfCopy').addEventListener('click',async()=>{if(!P.saved){toast('Спершу збережи картку');return}
