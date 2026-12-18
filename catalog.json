@@ -1397,6 +1397,19 @@
      "img": "",
      "topics": [
       {
+       "title": "Спільне середовище для коду",
+       "desc": "",
+       "materials": [
+        {
+         "type": "praktykum",
+         "title": "Демо-редактор",
+         "file": "10-11/web-design/demo-redaktor.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
        "title": "Як браузер бачить сторінку",
        "desc": "Інтерактивна структура веб-сторінки.",
        "materials": [
@@ -1423,13 +1436,13 @@
        ]
       },
       {
-       "title": "Спільне середовище для коду",
-       "desc": "",
+       "title": "Безпека. Види сайтів і цільова аудиторія",
+       "desc": "Вступ до модуля: безпека за комп’ютером і в мережі, види сайтів, мета й аудиторія, вибір теми власного проєкту",
        "materials": [
         {
-         "type": "praktykum",
-         "title": "Демо-редактор",
-         "file": "10-11/web-design/demo-redaktor.html",
+         "type": "lesson",
+         "title": "Інтерактивний урок 1",
+         "file": "10-11/web-design/urok-01.html",
          "open": true,
          "new": true
         }
