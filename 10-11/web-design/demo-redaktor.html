@@ -51,9 +51,18 @@ body.wd-lock{overflow:hidden}
 .wd-seg{display:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .wd-seg button{border:0;background:none;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
 .wd-seg button[aria-pressed=true]{background:var(--navy);color:#fff}
-.wd-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-block:1px solid var(--line)}
-.wd-code{border-right:1px solid var(--line);display:flex;flex-direction:column}
-.wd-view{display:flex;flex-direction:column}
+.wd-main{display:grid;grid-template-columns:minmax(240px,var(--lw,calc(50% - 5px))) 10px minmax(250px,1fr);border-block:1px solid var(--line)}
+.wd-code{display:flex;flex-direction:column;min-width:0}
+.wd-view{display:flex;flex-direction:column;min-width:0}
+.wd-split{position:relative;cursor:col-resize;touch-action:none;background:var(--soft);border-inline:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.wd-split i{width:4px;height:44px;border-radius:2px;background:var(--mute)}
+.wd-split:hover,.wd-split:focus-visible,.wd.dragging .wd-split{background:var(--acc)}
+.wd-split:hover i,.wd-split:focus-visible i,.wd.dragging .wd-split i{background:#fff}
+.wd.dragging{user-select:none}.wd.dragging iframe{pointer-events:none}
+.wd-vtabs{display:flex;padding:8px 8px 0;background:var(--soft)}
+.wd-nav{border:0;background:none;border-radius:50%;width:32px;height:32px;font-size:18px;color:var(--ink);flex:none}
+.wd-nav:hover{background:var(--line)}
+.wd-wlab{font:12px "JetBrains Mono",monospace;color:var(--mute);flex:none;padding-right:4px}
 .wd-tabs{display:flex;gap:5px;overflow-x:auto;padding:8px 8px 0;background:var(--soft);border-bottom:4px solid var(--acc)}
 .wd-tabs button{flex:none;display:flex;align-items:center;gap:7px;padding:8px 13px;min-height:42px;border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--panel);color:var(--mute);font:600 13.5px "JetBrains Mono",monospace}
 .wd-tabs button::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--mute)}
@@ -90,10 +99,14 @@ body.wd-lock{overflow:hidden}
 .wd-helper .wd-ok{color:var(--ok)}
 .wd-more{color:var(--mute);font-size:13px}
 .wd-h{font:600 14px Rubik,sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.wd-vbar{display:flex;gap:4px;align-items:center;padding:5px 8px;background:var(--soft);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.wd-addr{font:13px "JetBrains Mono",monospace;background:var(--panel);border-radius:8px;padding:5px 10px;border:1px solid var(--line)}
-.wd-w{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 9px;min-height:32px;font-size:13px}
-.wd-w[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wd-vbar{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line);border-top:2px solid var(--acc)}
+.wd-btab{display:flex;align-items:center;gap:7px;max-width:min(100%,240px);padding:6px 12px;border:2px solid var(--acc);border-radius:10px 10px 0 0;background:var(--panel);font:600 13.5px Inter,sans-serif;min-height:34px}
+.wd-btab .wd-fav{flex:none;width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.wd-ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-btab.empty{color:var(--mute);font-style:italic;border-color:var(--line)}
+.wd-addr{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font:13.5px "JetBrains Mono",monospace;background:var(--panel);border-radius:999px;padding:5px 12px;border:1px solid var(--line);overflow:hidden;white-space:nowrap}
+.wd-addr .wd-lock{color:var(--mute);flex:none}
+
 .wd-note{font-size:13px;padding:5px 10px;background:var(--bad-soft)}
 .wd-framebox{position:relative;overflow:hidden;background:#d9dbe3;height:420px;flex:1 0 420px}
 .wd-framebox iframe{position:absolute;top:0;border:0;background:#fff;transform-origin:0 0;color-scheme:light}
@@ -122,7 +135,7 @@ body.wd-lock{overflow:hidden}
 @media(max-width:860px){
   .wd-seg{display:flex}
   .wd-main{grid-template-columns:minmax(0,1fr)}
-  .wd-code{border-right:0}
+  .wd-split{display:none}
   .wd[data-pane=code] .wd-view,.wd[data-pane=view] .wd-code{display:none}
   .wd-host{height:min(52vh,420px);height:min(52dvh,420px);min-height:220px}
   .wd-framebox{height:min(62dvh,520px);flex-basis:auto;min-height:260px}
@@ -781,7 +794,9 @@ WD.mount = function (root, opt) {
   const msg = h('div', { class: 'wd-msg', role: 'status' });
   const frameBox = h('div', { class: 'wd-framebox' });
   let frame = null;
-  const addr = h('span', { class: 'wd-addr' }, 'index.html');
+  const addr = h('span', { class: 'wd-aname' }, 'index.html');
+  const ttl = h('span', { class: 'wd-ttl' });
+  const btab = h('div', { class: 'wd-btab', title: 'Так вкладка браузера показує вміст тегу <title>' }, h('i', { class: 'wd-fav' }), ttl);
   const note = h('div', { class: 'wd-note', hidden: true });
   const helper = h('div', { class: 'wd-helper' });
   const cons = h('div', { class: 'wd-console', hidden: true }, h('div', { class: 'wd-h' }, 'Консоль'), h('div', { class: 'wd-log' }));
@@ -792,8 +807,9 @@ WD.mount = function (root, opt) {
   const checksBox = opt.checks && h('ul', { class: 'wd-checks' });
   const score = h('div', { class: 'wd-score', role: 'status' });
 
-  const widths = [[360, 'Телефон 360'], [768, 'Планшет 768'], [1280, 'Ноутбук 1280'], [0, 'По вікну']];
-  const wbtns = widths.map(([w, t]) => h('button', { class: 'wd-w', type: 'button', 'aria-pressed': w === vw, title: t, onclick: () => { vw = w; wbtns.forEach((b, i) => b.setAttribute('aria-pressed', widths[i][0] === w)); run(); } }, w ? String(w) : 'авто'));
+  const wlab = h('span', { class: 'wd-wlab', title: 'Ширина вікна перегляду: так сторінка бачить екран' });
+  const rel = h('button', { class: 'wd-nav', type: 'button', title: 'Оновити сторінку', 'aria-label': 'Оновити сторінку', onclick: () => run() }, '⟳');
+  const split = h('div', { class: 'wd-split', role: 'separator', 'aria-orientation': 'vertical', tabindex: 0, title: 'Тягни, щоб змінити ширину вікон (двічі клацни — повернути навпіл)', 'aria-label': 'Межа між кодом і результатом' }, h('i'));
 
   const SYM = ['⇥', '<', '>', '/', '=', '"', '{', '}', ':', ';', '-', '.', '#', '(', ')', "'", '!'];
   const keys = h('div', { class: 'wd-keys' },
@@ -814,8 +830,10 @@ WD.mount = function (root, opt) {
     h('div', { class: 'wd-bar' }, seg, runBtn, checkBtn, h('span', { class: 'wd-sp' }), fullBtn),
     h('div', { class: 'wd-main' },
       h('section', { class: 'wd-code' }, tabs, keys, host, helper),
+      split,
       h('section', { class: 'wd-view' },
-        h('div', { class: 'wd-vbar' }, addr, h('span', { class: 'wd-sp' }), wbtns),
+        h('div', { class: 'wd-vtabs' }, btab),
+        h('div', { class: 'wd-vbar' }, rel, h('span', { class: 'wd-addr' }, h('span', { class: 'wd-lock' }, '▤'), addr), wlab),
         note, frameBox, cons)),
     opt.project && imgs,
     checksBox && h('div', { class: 'wd-req' }, h('div', { class: 'wd-h' }, 'Вимоги до завдання', score), checksBox),
@@ -848,6 +866,18 @@ WD.mount = function (root, opt) {
     } else if ((mode === 'css' || mode === 'javascript') && before.endsWith('{') && !after.trim()) { c.replaceRange('}', p, p, '+close'); c.setCursor(p); }
     else if (mode === 'xml' && before.endsWith('="') && !/^[\w#./]/.test(after)) { c.replaceRange('"', p, p, '+close'); c.setCursor(p); }
   }
+  /* Учень щойно набрав «}» на порожньому рядку, а редактор раніше вже поставив таку саму
+     на наступному рядку: прибираємо зайву й стаємо за наявною (лише коли дужок стало більше, ніж «{») */
+  function skipClose(c) {
+    const p = c.getCursor(), mode = c.getModeAt(p).name, line = c.getLine(p.line);
+    if ((mode !== 'css' && mode !== 'javascript') || p.line < 1 || p.line + 1 >= c.lineCount()) return;
+    if (!/^\s*\}$/.test(line.slice(0, p.ch)) || line.slice(p.ch).trim() || !/^\s*\}/.test(c.getLine(p.line + 1))) return;
+    const all = c.getValue(), o = (all.match(/\{/g) || []).length, k = (all.match(/\}/g) || []).length;
+    if (k !== o + 1) return;
+    const next = c.getLine(p.line + 1);
+    c.replaceRange('', { line: p.line - 1, ch: c.getLine(p.line - 1).length }, { line: p.line, ch: line.length }, '+input');
+    c.setCursor({ line: p.line, ch: next.indexOf('}') + 1 });
+  }
   function enterKey(c) {
     const p = c.getCursor(), l = c.getLine(p.line);
     if (!c.somethingSelected() && ((l[p.ch - 1] === '>' && l.slice(p.ch, p.ch + 2) === '</') || (l[p.ch - 1] === '{' && l[p.ch] === '}'))) {
@@ -863,7 +893,7 @@ WD.mount = function (root, opt) {
       if (cm) {
         const p = cm.getCursor();
         if ((s === '}' || s === '"') && !cm.somethingSelected() && cm.getLine(p.line)[p.ch] === s) cm.setCursor({ line: p.line, ch: p.ch + 1 });
-        else { cm.replaceSelection(s, 'end', '+input'); autoClose(cm); }
+        else { cm.replaceSelection(s, 'end', '+input'); autoClose(cm); if (s === '}') skipClose(cm); }
         cm.focus();
       } else { ta.focus(); ta.setRangeText(s, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
     },
@@ -882,7 +912,7 @@ WD.mount = function (root, opt) {
       cm = window.CodeMirror(host, { value: '', lineNumbers: true, tabSize: 2, indentUnit: 2, lineWrapping: true, spellcheck: false, autocorrect: false, autocapitalize: false,
         extraKeys: { Tab: c => c.somethingSelected() ? c.execCommand('indentMore') : c.execCommand('insertSoftTab'), 'Shift-Tab': 'indentLess', Enter: enterKey, 'Ctrl-Enter': () => run(), 'Cmd-Enter': () => run() } });
       cm.on('change', (_, c) => { if (c.origin !== 'setValue') changed(cm.getValue()); });
-      cm.on('inputRead', (c, ch) => { const t = ch.text.join(''); if (t.length === 1 && '>{"'.includes(t)) autoClose(c); });
+      cm.on('inputRead', (c, ch) => { const t = ch.text.join(''); if (t.length === 1 && '>{"'.includes(t)) autoClose(c); else if (t === '}') skipClose(c); });
       cm.on('beforeChange', (c, ch) => {
         if (ch.origin === '+input' && ch.text.length === 1 && (ch.text[0] === '}' || ch.text[0] === '"') && ch.from.line === ch.to.line && ch.from.ch === ch.to.ch && c.getLine(ch.from.line)[ch.from.ch] === ch.text[0]) { ch.cancel(); c.setCursor({ line: ch.from.line, ch: ch.from.ch + 1 }); }
       });
@@ -941,21 +971,43 @@ WD.mount = function (root, opt) {
     if (old) old.remove();
     frameBox.append(frame);
     addr.textContent = page;
+    const m = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(S.files[page] || ''), t = m ? m[1].replace(/\s+/g, ' ').trim() : '';
+    ttl.textContent = t || 'Без назви'; btab.classList.toggle('empty', !t);
     fit();
   }
   function fit() {
     if (!frame) return;
     const W = frameBox.clientWidth, H = frameBox.clientHeight;
     if (!W || !H) return;
-    let w = vw || W;
+    let w = W; wlab.textContent = Math.round(W) + ' px';
     const noVP = w < 700 && !/<meta\b[^>]*name\s*=\s*["']?viewport/i.test(S.files[page] || '');
     note.hidden = !noVP;
     if (noVP) { note.textContent = 'Немає meta viewport: телефон показує сторінку зменшеною, як великий екран.'; w = 980; }
-    const shown = noVP ? Math.min(W, vw || W) : Math.min(W, w), k = shown / w;
+    const shown = noVP ? W : Math.min(W, w), k = shown / w;
     frame.style.width = w + 'px'; frame.style.height = (H / k) + 'px'; frame.style.transform = 'scale(' + k + ')';
     frame.style.left = Math.max(0, (W - shown) / 2) + 'px';
   }
   if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(frameBox);
+
+  /* рухома межа між кодом і результатом */
+  const mainEl = box.querySelector('.wd-main');
+  function setSplit(px) {
+    const W = mainEl.clientWidth; if (!W) return;
+    const v = Math.max(240, Math.min(W - 250, px));
+    mainEl.style.setProperty('--lw', v + 'px'); split.setAttribute('aria-valuenow', Math.round(v / W * 100));
+    ed.refresh(); fit();
+  }
+  split.onpointerdown = e => {
+    e.preventDefault(); split.setPointerCapture(e.pointerId); box.classList.add('dragging');
+    const r = mainEl.getBoundingClientRect();
+    split.onpointermove = ev => setSplit(ev.clientX - r.left - 5);
+    split.onpointerup = split.onpointercancel = () => { split.onpointermove = split.onpointerup = split.onpointercancel = null; box.classList.remove('dragging'); };
+  };
+  split.ondblclick = () => { mainEl.style.removeProperty('--lw'); ed.refresh(); fit(); };
+  split.onkeydown = e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault(); setSplit(box.querySelector('.wd-code').getBoundingClientRect().width + (e.key === 'ArrowLeft' ? -40 : 40));
+  };
 
   addEventListener('message', e => {
     const d = e.data;
