@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-18",
+ "updated": "2026-12-20",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -26,6 +26,13 @@
    "url": "https://mihaluchv.github.io/online-group/",
    "art": "net",
    "color": "#14B8A6"
+  },
+  {
+   "title": "Онлайн тестування",
+   "desc": "Платформа для створення тестів та їх проведення в режимах реального і відкладеного часу",
+   "url": "https://mihaluchv.github.io/online-tests/",
+   "art": "smart",
+   "color": "#1c9504"
   }
  ],
  "classes": [
