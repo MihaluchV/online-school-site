@@ -267,7 +267,7 @@
   function gateScreen(kind, extra) {
     work.hidden = true; acts.hidden = true; gate.hidden = false;
     const H = {
-      login: `<div class="gbox"><h2>Вхід для вчителя</h2><p>Логін і пароль ті самі, що на платформах «Клас-код» і «Групова робота». Після входу ці платформи відкриватимуться вже без повторного входу.</p>
+      login: `<div class="gbox"><h2>Вхід для вчителя</h2><p>Логін і пароль ті самі, що на платформах «Клас-код», «Групова робота» й «Онлайн-тести». Після входу ці платформи відкриватимуться вже без повторного входу.</p>
         <label class="f">Логін або пошта<input class="i" id="gId" autocomplete="username"></label>
         <label class="f">Пароль<input class="i" id="gPw" type="password" autocomplete="current-password"></label>
         <div class="err" id="gErr"></div><button type="button" class="btn pri" data-act="gLogin">Увійти</button>
