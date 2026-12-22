@@ -1395,19 +1395,6 @@
        ]
       },
       {
-       "title": "Підсумковий тест з теми \"Комп'ютерна графіка\"",
-       "desc": "",
-       "materials": [
-        {
-         "type": "quiz",
-         "title": "",
-         "file": "10-11/graphics/pidsumkovyi-test.html",
-         "open": true,
-         "new": true
-        }
-       ]
-      },
-      {
        "title": "Підсумковий тест з теми \"Векторна комп'ютерна графіка\"",
        "desc": "",
        "materials": [
@@ -1415,6 +1402,19 @@
          "type": "quiz",
          "title": "",
          "file": "10-11/graphics/pidsumkovyi-test-vektorna.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
+       "title": "Підсумковий тест з теми \"Комп'ютерна графіка\"",
+       "desc": "",
+       "materials": [
+        {
+         "type": "quiz",
+         "title": "",
+         "file": "10-11/graphics/pidsumkovyi-test.html",
          "open": true,
          "new": true
         }
