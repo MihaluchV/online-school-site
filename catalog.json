@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-20",
+ "updated": "2026-12-22",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -1389,6 +1389,19 @@
          "type": "quiz",
          "title": "",
          "file": "10-11/graphics/teustuvannia-quiz.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
+       "title": "Підсумковий тест з теми \"Комп'ютерна графіка\"",
+       "desc": "",
+       "materials": [
+        {
+         "type": "quiz",
+         "title": "",
+         "file": "10-11/graphics/pidsumkovyi-test.html",
          "open": true,
          "new": true
         }
