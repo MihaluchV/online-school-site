@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photoshop. Векторна графіка — Студія «Контур»</title>
+<style>
+:root{--bg:#eef2f8;--p:#f6f8fc;--c:#ffffff;--c2:#edf1f7;--t:#1d2433;--m:#5d6679;--a:#1a8cf0;--a2:#e0388a;--y:#ffc83d;--ok:#17924f;--no:#d23b3b;--w:#c26f00;--b:#d5dbe7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);background-image:radial-gradient(circle at 1px 1px,#1d243318 1px,transparent 0);background-size:22px 22px;min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:14px}
+.top{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.top svg{width:36px;height:36px;flex:none}.top b{font-size:17px}.top span{display:block;color:var(--m);font-size:13px;line-height:1.2}
+.card{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 6px 24px #1d243314}
+h1{font-size:25px;line-height:1.2;margin:0 0 8px}h2{font-size:20px;margin:0}h4{margin:0 0 6px;font-size:15px}.m{color:var(--m);font-size:14px}
+.grad{background:linear-gradient(90deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+input,select{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--b);border-radius:10px;padding:9px 10px;max-width:100%}
+input[type=range]{padding:0;accent-color:var(--a)}input[type=radio],input[type=checkbox]{accent-color:var(--a);width:18px;height:18px;vertical-align:-3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row input{flex:1;min-width:130px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 16px;background:linear-gradient(135deg,#31a8ff,#2b6dff);color:#fff;font-weight:600}
+button.s{background:var(--c2);color:var(--t);border:1px solid var(--b);font-weight:500}button.w{background:transparent;color:var(--w);border:1px solid var(--w);font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%}td{padding:7px 6px;border-bottom:1px solid var(--b);vertical-align:top}
+.pg{display:flex;align-items:center;gap:10px;margin-bottom:10px}.bar{flex:1;height:8px;background:#dde3ee;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--a2));transition:width .4s}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.dot{width:36px;height:36px;border-radius:50%;padding:0;background:var(--c);border:2px solid var(--b);color:var(--t);font-weight:600}
+.dot.done{background:#17924f1a;border-color:var(--ok)}.dot.skip{border-color:var(--w);color:var(--w)}.dot.cur{outline:3px solid var(--a);outline-offset:2px}
+.strip .fin{margin-left:auto;padding:7px 14px}
+.th{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.mini{flex:none;text-align:center;font-size:12px;color:var(--m)}.mini svg{width:66px;height:66px;display:block}
+.f{margin-top:12px;font-size:15px}.g{color:var(--ok)}.r{color:var(--no)}.wn{color:var(--w)}
+.intro{border-left:3px solid var(--a2);padding:4px 12px;margin:10px 0;background:#e0388a0f;border-radius:0 10px 10px 0}
+.q{margin:0 0 14px}.o{display:block;padding:6px 9px;border-radius:9px;cursor:pointer;border:1px solid transparent}.o:hover{background:var(--c2)}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.zone{min-height:96px;border:2px dashed var(--b);border-radius:12px;padding:8px;transition:border-color .2s}
+.zone.hl{border-color:var(--a)}.zone h4{color:var(--a)}
+.pool{border-style:solid;background:var(--p);display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:58px;align-content:flex-start}
+.pool .chip{margin:0}
+.chip{background:var(--c2);border:1px solid var(--b);border-radius:10px;padding:7px 10px;margin:5px 0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:14px;line-height:1.35}
+.chip.on{border-color:var(--a);box-shadow:0 0 0 2px #1a8cf044}
+.ghost{position:fixed;pointer-events:none;z-index:99;transform:translate(-50%,-50%);max-width:260px;opacity:.95;box-shadow:0 8px 24px #1d243340;background:#fff}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.slots .zone{min-height:64px}
+.mt{position:relative;display:flex;justify-content:space-between;gap:70px;margin-top:12px}.col{display:flex;flex-direction:column;gap:10px;flex:1;z-index:1}
+.nd{border:2px solid var(--b);background:var(--p);border-radius:10px;padding:8px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;text-align:center;font-size:14px;line-height:1.3}
+.nd.on{border-color:var(--a)}.nd.lk{border-color:#31a8ff77}#sv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+@media(max-width:560px){.opt>span:first-child{min-width:100%}.mt{gap:34px}.nd{padding:6px 3px;font-size:12.5px}main{padding:10px}.card{padding:14px}}
+.vps{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:10px 0}.vpw{text-align:center;font-weight:600}
+.vp{width:150px;height:150px;overflow:hidden;position:relative;border-radius:12px;background:#fff;border:2px solid var(--b)}
+.zi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}.zi canvas,.zi svg{width:100%;height:100%;display:block}.zi canvas{image-rendering:pixelated}
+.fmts{display:flex;flex-wrap:wrap;gap:8px}.fmts label{background:var(--p);border:1px solid var(--b);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600}
+.bld{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prv{background:#fff;border:1px solid var(--b);border-radius:12px;text-align:center;padding:6px;color:#333;font-size:13px;font-weight:600}
+.prv svg{width:100%;max-width:170px;height:auto;display:block;margin:0 auto}
+.opts{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:10px 12px;margin-top:12px;display:grid;gap:10px}
+.opt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.opt>span:first-child{min-width:210px;font-size:14px}
+.sw{width:30px;height:30px;border-radius:7px;border:2px solid var(--b);padding:0;cursor:pointer}.sw.on{border-color:var(--a);box-shadow:0 0 0 2px #31a8ff88}
+.sw.none{background:#fff linear-gradient(45deg,transparent 45%,#e53935 45%,#e53935 55%,transparent 55%)}
+.ln{display:flex;align-items:center;gap:8px;background:var(--p);border:1px solid var(--b);border-radius:10px;padding:6px 8px;margin:6px 0;user-select:none;-webkit-user-select:none}
+.ln .hd{cursor:grab;touch-action:none;color:var(--m);font-size:20px;padding:0 6px}.ln .tx{flex:1;font-size:14.5px}.ln button{padding:3px 10px;background:var(--c2);color:var(--t);border:1px solid var(--b)}
+.ln.drag{border-color:var(--a);box-shadow:0 6px 18px #1d243333;background:#fff}
+.rp{display:flex;gap:10px;align-items:flex-start;background:var(--p);border:1px solid var(--b);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:14.5px}
+.rp .n{color:var(--m);min-width:18px}.rp.on{border-color:var(--no);background:#d23b3b12}.rp.on .n::after{content:" 🐞"}
+.tabs,.tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tb,.tl{background:var(--c2);color:var(--t);border:1px solid var(--b);font-weight:500;padding:7px 12px;font-size:14px}.tb.on,.tl.on{border-color:var(--a);background:#1a8cf01c}
+#pc{width:100%;max-width:560px;display:block;margin:0 auto;border-radius:10px;border:1px solid var(--b);touch-action:none;cursor:crosshair;background:#fff}
+.stat{font-size:14px;margin-top:6px;text-align:center}
+.big svg{width:min(300px,80vw);height:auto;display:block;margin:6px auto}
+.warn{border-color:var(--w)}
+.ps12{display:grid;grid-template-columns:1fr 270px;gap:12px;margin-top:10px;align-items:start}@media(max-width:640px){.ps12{grid-template-columns:1fr}}
+.cv12{background:#d4d7dd;border-radius:10px;padding:8px}.cv12 svg{width:100%;max-width:420px;display:block;margin:0 auto}
+.lp{background:#f2f2f2;border:1px solid #c6cad3;border-radius:8px;color:#222;font-size:14px;overflow:hidden}.lph{background:#e2e4e8;padding:6px 10px;font-weight:600;font-size:13px;border-bottom:1px solid #c6cad3}
+.lr{display:flex;align-items:center;gap:7px;padding:6px 8px;border-bottom:1px solid #dfe2e8;cursor:pointer;user-select:none;-webkit-user-select:none;background:#f7f7f8}
+.lr.on{background:#cfe4ff}.lr .hd{cursor:grab;touch-action:none;color:#888;font-size:18px;padding:0 4px}.lr .nm{flex:1}.lr .th svg{width:28px;height:28px;display:block;background:#fff;border:1px solid #bbb}
+.gch .lr{padding-left:30px}.lr.drag,.grp.drag{outline:2px solid var(--a);position:relative;z-index:2}.lr .rn{padding:2px 8px;background:#fff;color:#333;border:1px solid #c6cad3;font-weight:400}
+.lr input{padding:3px 6px;font-size:14px;width:100%}
+.alb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.alb button,.grb button{padding:6px 4px;font-size:12.5px;line-height:1.25;font-weight:500;background:var(--c2);border:1px solid var(--b);color:var(--t)}
+.grb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.brief{font-size:14px;margin:6px 0 0;padding-left:20px}
+
+</style></head><body><main id="m"></main>
+<script>
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycby5JuoBDhkyMaeFKb3bjrhbHsIZIhM4f741IKFEZzoxtfYlNnycEXdbmtxjUtl1QQYyRw/exec",KEY="змініть-на-свій-ключ",TASK="Photoshop. Векторна графіка";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pk=a=>a[Math.random()*a.length|0];
+const ME={sn:"",fn:"",cl:""};
+const TK=[
+{n:"Растр чи вектор?",k:"Тест",w:"основні поняття векторної графіки",r:t1,c:c1},
+{n:"Два світи графіки",k:"Групування",w:"відмінності растрової та векторної графіки",r:t2,c:c2},
+{n:"Лупа дизайнера",k:"Симуляція",w:"розпізнавання вектора під час збільшення, векторні формати файлів",r:t3,c:c3},
+{n:"Набір інструментів пера",k:"З'єднання лініями",w:"інструменти групи Pen (Перо) та виділення контурів",r:t4,c:c4},
+{n:"Анатомія кривої",k:"Перетягування",w:"елементи контуру: опорні точки, напрямні, сегменти",r:t5,c:c5},
+{n:"Три режими малювання",k:"Групування",w:"режими Shape (Фігура), Path (Контур), Pixels (Пікселі)",r:t6,c:c6},
+{n:"Конструктор зірки",k:"Симуляція",w:"налаштування фігури на панелі параметрів: заливка, обведення, кількість сторін",r:t7,c:c7},
+{n:"Текст по колу",k:"Порядок дій",w:"послідовність розміщення тексту вздовж контуру",r:t8,c:c8},
+{n:"Напис для білборда",k:"Симуляція",w:"інструменти Type (Текст): введення, панель Character (Символ), Warp Text (Деформувати текст), Convert to Shape",r:t11,c:c11},
+{n:"Звіт стажера",k:"Пошук помилок",w:"помилки в роботі з контурами, фігурами й текстом",r:t9,c:c9},
+{n:"Практика: Перо",k:"Практика",w:"побудова контурів пером: кутові й гладкі опорні точки",r:t10,c:c10},
+{n:"Збірка макета",k:"Шари",w:"порядок шарів на панелі Layers (Шари), вирівнювання, групування й перейменування групи",r:t12,c:c12}];
+const N=TK.length,S=TK.map(()=>({p:0,f:0,errs:[],att:0,st:"new"}));
+let cur=-1,LK=false,SCR="start";
+const sc=f=>f>=1-1e-9?1:f>=.5?.5:f>0?.25:0;
+
+/* ---------- ЛОГОТИП ---------- */
+function star(cx,cy,R,k,n){const p=[];for(let i=0;i<2*n;i++){const r=i%2?R*k:R,a=-Math.PI/2+i*Math.PI/n;p.push((cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1))}return p.join(" ")}
+const BOLT=[[190,20],[110,140],[165,140],[140,240],[240,105],[180,105]];
+const LOGO=[
+`<circle cx="150" cy="150" r="142" fill="url(#lg1)"/>`,
+`<circle cx="150" cy="150" r="128" fill="none" stroke="#31a8ff" stroke-width="4"/>`,
+Array.from({length:36},(_,i)=>{const a=i*Math.PI/18;return `<circle cx="${(150+137*Math.cos(a)).toFixed(1)}" cy="${(150+137*Math.sin(a)).toFixed(1)}" r="2" fill="#ffc83d"/>`}).join(""),
+`<path d="M90 196 C118 236 182 236 210 196" fill="none" stroke="#ff4fa3" stroke-width="5" stroke-linecap="round"/>`,
+`<g stroke="#fff" stroke-width="1.4"><line x1="90" y1="196" x2="72" y2="168"/><line x1="210" y1="196" x2="228" y2="168"/><circle cx="72" cy="168" r="3.5" fill="#fff"/><circle cx="228" cy="168" r="3.5" fill="#fff"/><rect x="85" y="191" width="10" height="10" fill="#1b1d3a"/><rect x="205" y="191" width="10" height="10" fill="#1b1d3a"/></g>`,
+`<circle cx="150" cy="148" r="72" fill="#1b1d3a" stroke="#ffffff40" stroke-width="2"/>`,
+`<polygon points="${star(150,152,60,.5,5)}" fill="#ffc83d" stroke="#ff4fa3" stroke-width="5" stroke-linejoin="round"/>`,
+`<path id="tp" d="M46 150 A104 104 0 0 1 254 150" fill="none"/><text font-family="Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="2" fill="#fff"><textPath href="#tp" startOffset="50%" text-anchor="middle">ФЕСТИВАЛЬ «КОНТУР»</textPath></text>`,
+`<path id="tb" d="M40 150 A110 110 0 0 0 260 150" fill="none"/><text font-family="Arial,sans-serif" font-weight="700" font-size="16" letter-spacing="3" fill="#ffc83d"><textPath href="#tb" startOffset="50%" text-anchor="middle">КОНТУР 2026</textPath></text>`,
+[[34,34],[266,34],[34,266],[266,266]].map(([x,y])=>`<path d="M${x} ${y-14} Q${x} ${y} ${x+14} ${y} Q${x} ${y} ${x} ${y+14} Q${x} ${y} ${x-14} ${y} Q${x} ${y} ${x} ${y-14}Z" fill="#ff4fa3"/>`).join(""),
+`<polygon points="${BOLT.map(p=>p.join(",")).join(" ")}" transform="translate(97.5 113) scale(.3)" fill="#1b1d3a" stroke="#1b1d3a" stroke-width="6" stroke-linejoin="round"/>`,
+`<path d="M52 104 A108 108 0 0 1 112 46" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/><circle cx="128" cy="40" r="3" fill="#fff" fill-opacity=".6"/>`];
+function logoSVG(sh,ghost){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1f7a"/><stop offset="1" stop-color="#0e3a66"/></linearGradient></defs>${ghost?`<circle cx="150" cy="150" r="142" fill="none" stroke="#1d243340" stroke-width="3" stroke-dasharray="8 8"/>`:""}${LOGO.map((l,i)=>sh[i]?l:"").join("")}</svg>`}
+const shown=()=>S.map(s=>s.st=="done");
+function mini(){const n=shown().filter(Boolean).length;return `<div class="mini" id="mini" title="Логотип фестивалю">${logoSVG(shown(),1)}логотип ${n}/${N}</div>`}
+
+/* ---------- ЕКРАНИ ---------- */
+const brand=`<div class="top"><svg viewBox="0 0 40 40"><defs><linearGradient id="bg0" x1="0" x2="1"><stop offset="0" stop-color="#31a8ff"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient></defs><path d="M6 32 C10 8 30 8 34 32" fill="none" stroke="url(#bg0)" stroke-width="3.5"/><rect x="2.5" y="29" width="7" height="7" fill="#fff" stroke="#1d2433" stroke-width="1.5"/><rect x="30.5" y="29" width="7" height="7" fill="#fff" stroke="#1d2433" stroke-width="1.5"/><circle cx="20" cy="14" r="3.5" fill="#ffc83d"/></svg><div><b>Студія «Контур»</b><span>Photoshop · Векторна графіка</span></div></div>`;
+function head(){const d=S.filter(s=>s.st=="done").length;return `<div id="hd"><div class="pg"><div class="bar"><i style="width:${d/N*100}%"></i></div><span class="m">Прогрес: ${d}/${N}</span></div><div class="strip">${S.map((s,i)=>`<button class="dot ${s.st} ${i==cur&&SCR=="task"?"cur":""}" title="${esc(TK[i].n)}" onclick="openTask(${i})">${i+1}</button>`).join("")}<button class="s fin" onclick="finish()">Завершити</button></div></div>`}
+function R(){window.scrollTo(0,0);SCR="start";const mx=N;
+$("#m").innerHTML=brand+`<div class="card"><h1>Векторна графіка в <span class="grad">Adobe Photoshop</span></h1>
+<div class="m">Комп'ютерна графіка · 10–11 клас · ${N} завдань · максимум ${mx} балів</div>
+<div class="intro">Вітаємо у студії «Контур»! Ви — дизайнер-стажер. Шкільний фестиваль замовив логотип, який друкуватимуть і на значках, і на величезному білборді. Тому — <b>лише вектор!</b> Кожне виконане завдання додає до логотипа новий елемент, а наприкінці ми перевіримо його на «білборді».</div>
+<p style="margin:10px 0 4px"><b>Що перевіряється:</b> знання про векторну графіку та її відмінності від растрової, інструменти Photoshop для роботи з контурами, опорними точками, фігурами й текстом, уміння будувати контур пером.</p>
+<table>${TK.map((t,i)=>`<tr><td><b>${i+1}. ${t.n}</b> <span class="m">· ${t.k}</span><br><span class="m">${t.w}</span></td><td style="white-space:nowrap;text-align:right">1 б.</td></tr>`).join("")}</table>
+<div class="m" style="margin:10px 0">За повністю правильне завдання — 1 бал, якщо правильно половина і більше — 0,5 бала, менше половини — 0,25 бала. Після «Перевірити» ви побачите лише кількість помилок. Завдання можна пропустити та повернутися до нього пізніше або почати спочатку (зараховується кращий результат, кількість спроб бачить учитель).</div>
+<div class="row"><input id="sn" placeholder="Прізвище" value="${esc(ME.sn)}"><input id="fn" placeholder="Ім'я" value="${esc(ME.fn)}"><input id="cl" placeholder="Клас" value="${esc(ME.cl)}" style="max-width:120px"></div>
+<button onclick="go()">Почати роботу ✒</button> <span id="e" class="r"></span></div>`}
+function go(){ME.sn=$("#sn").value.trim();ME.fn=$("#fn").value.trim();ME.cl=$("#cl").value.trim();
+if(!ME.sn||!ME.fn||!ME.cl){$("#e").textContent="Заповніть прізвище, ім'я та клас.";return}
+try{fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify({key:KEY,task:"Реєстрація",fields:{"ПІБ учня":ME.sn+" "+ME.fn,"Клас":ME.cl,"Назва проєкту":TASK}})}).catch(()=>{})}catch(x){}
+openTask(0)}
+function openTask(i,fresh){cur=i;SCR="task";LK=false;window.scrollTo(0,0);const s=S[i],t=TK[i];
+$("#m").innerHTML=brand+head()+`<div class="card"><div class="th"><div><div class="m">Завдання ${i+1} з ${N} · ${t.k}</div><h2>${t.n}</h2></div>${mini()}</div><div id="b"></div><div class="f" id="f"></div><div class="row" id="btns"></div></div>`;
+if(s.st=="done"&&!fresh){$("#b").innerHTML=`<p>Це завдання вже виконано ✔ <span class="m">(спроб: ${s.att})</span>.<br>Можна пройти його ще раз — зарахується кращий результат.</p>`;btns("after");return}
+t.r();btns("work")}
+function btns(m){const last=cur==N-1;$("#btns").innerHTML=(m=="work"?`<button id="ck" onclick="chk()">Перевірити</button>`:"")+`<button class="s" onclick="openTask(cur,true)">↺ Почати спочатку</button>`+(m=="work"?`<button class="w" onclick="skip()">Пропустити »</button>`:`<button onclick="nxt()">${last?"До підсумку →":"Далі →"}</button>`)}
+function chk(){if(LK)return;TK[cur].c()}
+function skip(){if(S[cur].st!="done")S[cur].st="skip";nxt()}
+function nxt(){cur<N-1?openTask(cur+1):finish()}
+const PRZ=["Бездоганно! Справжній векторний профі! 🎉","Жодної помилки — клієнт буде в захваті! 🌟","Відмінно! Так працюють досвідчені дизайнери! 👏"],MOT=["Помилки — частина роботи дизайнера. Можна почати завдання спочатку й покращити результат! 💪","Не засмучуйтесь — кожен контур спершу буває кривим. У вас вийде! 🚀","Ще трохи практики — і все буде ідеально! 🙂"];
+function rec(f,errs,nErr){const s=S[cur],p=sc(f);s.att++;
+if(s.st!="done"||p>s.p||(p==s.p&&errs.length<=s.errs.length)){s.p=p;s.f=f;s.errs=errs}
+s.st="done";LK=true;$$("#b input,#b select").forEach(x=>x.disabled=true);
+$("#f").innerHTML=`Кількість помилок: <b>${nErr}</b><div style="margin-top:6px" class="${nErr?"":"g"}"><b>${pk(nErr?MOT:PRZ)}</b></div>`;
+btns("after");$("#hd").outerHTML=head();$("#mini").outerHTML=mini()}
+function finish(){const left=S.map((s,i)=>s.st!="done"?i:-1).filter(i=>i>=0);if(!left.length){sum();return}
+SCR="warn";cur=-1;window.scrollTo(0,0);
+$("#m").innerHTML=brand+head()+`<div class="card warn"><h2>⚠ Залишилися невиконані завдання</h2><p>Ви ще не виконали ${left.length} ${left.length==1?"завдання":"завдань"}. За них буде 0 балів. Поверніться до них або завершіть роботу.</p>
+<div class="row">${left.map(i=>`<button class="s" onclick="openTask(${i})">${i+1}. ${TK[i].n}${S[i].st=="skip"?" (пропущено)":""}</button>`).join("")}</div>
+<div class="row"><button class="w" onclick="sum()">Завершити все одно</button></div></div>`}
+
+/* ---------- 1. ТЕСТ ---------- */
+const Q=[
+{q:"Що є основою векторного зображення?",o:["Сітка пікселів однакового розміру","Опорні точки й сегменти (лінії та криві) між ними, описані математично","Набір кольорових каналів RGB","Роздільна здатність у ppi"],a:1,e:"Векторне зображення описується математично: опорні точки, сегменти між ними, заливка й обведення."},
+{q:"Векторний логотип збільшили з 5 см до 5 м. Що станеться?",o:["Він стане розмитим і «зубчастим»","Розмір файлу збільшиться у 100 разів","Він залишиться чітким, бо контури перераховуються за формулами","Зміняться кольори"],a:2,e:"Вектор масштабується без втрати якості: програма перераховує контури, а розмір файлу майже не змінюється."},
+{q:"Для чого краще підходить растрова графіка?",o:["Для фотографій із плавними переходами кольорів і дрібними деталями","Для логотипа, який друкуватимуть на білборді","Для створення шрифтів","Для креслень і схем"],a:0,e:"Растр найкраще передає фотографії; логотипи, шрифти й схеми зручніше робити у векторі."},
+{q:"Що з'явиться на панелі Layers (Шари), якщо намалювати Rectangle Tool (Прямокутник) у режимі Shape (Фігура)?",o:["Звичайний растровий шар","Нічого — лише робочий контур","Новий шар-фігура (Shape layer) з векторним контуром","Коригувальний шар"],a:2,e:"У режимі Shape (Фігура) Photoshop створює окремий векторний шар-фігуру."},
+{q:"Що керує вигином кривої між двома опорними точками?",o:["Кількість пікселів між точками","Напрямні лінії (Direction Lines) та їхні маркери","Непрозорість шару","Режим накладання"],a:1,e:"Довжина й нахил напрямних ліній визначають форму кривої."},
+{q:"Що відбудеться після команди Rasterize Layer (Растеризувати шар) для шару-фігури або тексту?",o:["Шар стане векторним","Нічого не зміниться","Шар переміститься на панель Paths (Контури)","Шар перетвориться на пікселі — контури й текст більше не редагуються"],a:3,e:"Растеризація перетворює векторний шар на пікселі: редагувати контур чи текст уже не можна."}];
+function t1(){$("#b").innerHTML=`<div class="m" style="margin-bottom:12px">Перш ніж братися за логотип, перевіримо базу. Оберіть <b>одну правильну відповідь</b> у кожному питанні.</div>`+Q.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.o.map((o,j)=>`<label class="o"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join("")}</div>`).join("")}
+function c1(){let p=0;const er=[];Q.forEach((q,i)=>{const v=document.querySelector(`input[name=q${i}]:checked`);if(v&&+v.value==q.a)p++;else er.push(`питання ${i+1}: ${v?"обрано «"+q.o[v.value]+"»":"відповіді немає"}. ${q.e}`)});rec(p/Q.length,er,Q.length-p)}
+
+/* ---------- ДОШКА ПЕРЕТЯГУВАННЯ (2, 5, 6) ---------- */
+let BD=null,DG=null;
+function board(box,items,zones,cls,top){BD={items,zones,pos:{},sel:null,cls};items.forEach(it=>BD.pos[it.id]="pool");box.insertAdjacentHTML("beforeend",`<div id="bd">${top||""}<div class="${cls}" id="zs"></div><div class="zone pool" data-z="pool" id="pool"></div></div>`);
+const bd=$("#bd");bd.onpointerdown=e=>{if(LK)return;const c=e.target.closest(".chip");if(!c)return;e.preventDefault();DG={id:c.dataset.id,x:e.clientX,y:e.clientY,mv:false,el:c}};
+bd.onclick=e=>{if(LK||e.target.closest(".chip"))return;const z=e.target.closest(".zone");if(z&&BD.sel)mvB(BD.sel,z.dataset.z)};drawB()}
+function chipH(it){return `<div class="chip ${BD.sel==it.id?"on":""}" data-id="${it.id}">${it.t}</div>`}
+function drawB(){$("#zs").innerHTML=BD.zones.map(z=>`<div class="zone" data-z="${z.id}"><h4>${z.t}</h4>${BD.items.filter(it=>BD.pos[it.id]==z.id).map(chipH).join("")}</div>`).join("");
+const pl=BD.items.filter(it=>BD.pos[it.id]=="pool");$("#pool").innerHTML=pl.length?pl.map(chipH).join(""):`<span class="m">Усі картки розміщено. Картку можна перетягнути назад сюди.</span>`}
+function mvB(id,z){if(LK)return;const zo=BD.zones.find(q=>q.id==z);if(zo&&zo.cap){const ex=BD.items.filter(it=>BD.pos[it.id]==z&&it.id!=id);if(ex.length>=zo.cap)BD.pos[ex[0].id]=BD.pos[id]}BD.pos[id]=z;BD.sel=null;drawB()}
+addEventListener("pointermove",e=>{if(!DG)return;if(!DG.mv&&Math.hypot(e.clientX-DG.x,e.clientY-DG.y)>6){DG.mv=true;DG.g=DG.el.cloneNode(true);DG.g.className="chip ghost";document.body.appendChild(DG.g);DG.el.style.opacity=.35}
+if(DG.mv){DG.g.style.left=e.clientX+"px";DG.g.style.top=e.clientY+"px";$$(".zone.hl").forEach(z=>z.classList.remove("hl"));const t=document.elementFromPoint(e.clientX,e.clientY),z=t&&t.closest(".zone");if(z)z.classList.add("hl")}});
+addEventListener("pointerup",e=>{if(!DG)return;const g=DG;DG=null;if(g.g)g.g.remove();g.el.style.opacity="";$$(".zone.hl").forEach(z=>z.classList.remove("hl"));
+if(g.mv){const t=document.elementFromPoint(e.clientX,e.clientY),z=t&&t.closest(".zone");if(z)mvB(g.id,z.dataset.z)}else{BD.sel=BD.sel==g.id?null:g.id;drawB()}});
+addEventListener("pointercancel",()=>{if(DG){if(DG.g)DG.g.remove();DG.el.style.opacity="";DG=null}});
+function chkB(nameOf){let p=0;const er=[];BD.items.forEach(it=>{if(!it.z)return;const z=BD.pos[it.id];if(z==it.z)p++;else er.push(`«${it.s||it.t}» — ${z=="pool"?"не розміщено":"віднесено до «"+nameOf(z)+"»"}, а це ${it.why}`)});
+const extra=BD.items.filter(it=>!it.z&&BD.pos[it.id]!="pool");extra.forEach(it=>er.push(`«${it.s||it.t}» розміщено в «${nameOf(BD.pos[it.id])}», але ця картка зайва`));
+const tot=BD.items.filter(it=>it.z).length;return{p,er,tot,n:tot-p+extra.length}}
+const zn=z=>(BD.zones.find(q=>q.id==z)||{}).t.replace(/<[^>]+>/g,"");
+
+/* ---------- 2. ГРУПУВАННЯ ---------- */
+const G2=[["складається з пікселів","r"],["при збільшенні з'являються «сходинки» — пікселізація","r"],["якість залежить від роздільної здатності","r"],["добре передає фотографії з плавними переходами кольорів","r"],["розмір файлу залежить від кількості пікселів","r"],
+["описується математично: точками, лініями й кривими","v"],["масштабується без втрати якості","v"],["розмір файлу залежить від кількості об'єктів і точок","v"],["кожен об'єкт можна редагувати окремо","v"],["ідеально підходить для логотипів, іконок і шрифтів","v"]];
+function t2(){$("#b").innerHTML=`<div class="m" style="margin-bottom:10px">Клієнт сумнівається, чим вектор кращий за растр. Розкладіть картки-властивості у дві групи: перетягніть картку у потрібну колонку або торкніться картки, а потім колонки.</div>`;
+board($("#b"),shuf(G2.map((g,i)=>({id:"g"+i,t:g[0],z:g[1],why:g[1]=="r"?"ознака растрової графіки":"ознака векторної графіки"}))),[{id:"r",t:"🟦 Растрова графіка"},{id:"v",t:"✒ Векторна графіка"}],"zones")}
+function c2(){const r=chkB(zn);rec(r.p/r.tot,r.er,r.n)}
+
+/* ---------- 3. ЛУПА ---------- */
+let VS="A",ZM=1;const FM=[["SVG",1],["JPG",0],["AI",1],["PNG",0],["EPS",1],["BMP",0],["CDR",1],["GIF",0],["TIFF",0]];
+const emb=()=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#31a8ff"/><polygon points="${star(24,25.5,15,.45,5)}" fill="#ffc83d" stroke="#ff4fa3" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+function rastC(){const c=document.createElement("canvas"),n=Math.round(150*Math.max(1,window.devicePixelRatio||1));c.width=c.height=n;const x=c.getContext("2d");x.scale(n/48,n/48);x.fillStyle="#fff";x.fillRect(0,0,48,48);x.fillStyle="#31a8ff";x.beginPath();x.arc(24,24,21,0,7);x.fill();
+const p=star(24,25.5,15,.45,5).split(" ").map(s=>s.split(",").map(Number));x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle="#ffc83d";x.fill();x.lineWidth=1.5;x.strokeStyle="#ff4fa3";x.lineJoin="round";x.stroke();return c}
+function t3(){VS=Math.random()<.5?"A":"B";ZM=1;const box=$("#b");
+box.innerHTML=`<div class="m">Фестиваль надіслав дві версії емблеми — <b>A</b> і <b>B</b>. На вигляд вони однакові. Збільште їх лупою і визначте, яка з них векторна. Потім позначте всі <b>векторні формати</b> файлів.</div>
+<div class="vps"><div class="vpw">A<div class="vp"><div class="zi" id="zA"></div></div></div><div class="vpw">B<div class="vp"><div class="zi" id="zB"></div></div></div></div>
+<div class="m" style="text-align:center">Лупа наведена на край зірки — пересуньте повзунок.</div><div class="row" style="justify-content:center">🔍 <input type="range" id="zr" min="1" max="16" step="1" value="1" style="width:220px"> <span id="zv">100%</span></div>
+<div class="q"><b>1. Яка емблема векторна?</b><label class="o"><input type="radio" name="vs" value="A"> Емблема A</label><label class="o"><input type="radio" name="vs" value="B"> Емблема B</label></div>
+<div class="q"><b>2. Позначте всі векторні формати файлів:</b><div class="fmts" style="margin-top:6px">${FM.map((f,i)=>`<label><input type="checkbox" id="fm${i}"> .${f[0].toLowerCase()}</label>`).join("")}</div></div>`;
+const vz=$("#z"+VS),rz=$("#z"+(VS=="A"?"B":"A"));vz.innerHTML=emb();rz.appendChild(rastC());zoom3();$("#zr").oninput=e=>{ZM=+e.target.value;zoom3()}}
+function zoom3(){const fx=26/48*150,fy=15.3/48*150;["#zA","#zB"].forEach(s=>{const e=$(s);e.style.width=e.style.height=150*ZM+"px";e.style.transform="none";e.style.left=fx-fx*ZM+"px";e.style.top=fy-fy*ZM+"px"});$("#zv").textContent=Math.round(ZM*100)+"%"}
+function c3(){let p=0;const er=[];const v=document.querySelector("input[name=vs]:checked");if(v&&v.value==VS)p++;else er.push(`векторна емблема: ${v?"обрано "+v.value:"не обрано"} — це растрова версія; при збільшенні в ній видно пікселі, а векторна лишається чіткою`);
+FM.forEach((f,i)=>{const c=$("#fm"+i).checked;if(c==!!f[1])p++;else er.push(f[1]?`.${f[0].toLowerCase()} не позначено, а це векторний формат`:`.${f[0].toLowerCase()} позначено як векторний, а це растровий формат`)});rec(p/10,er,10-p)}
+
+/* ---------- 4. З'ЄДНАННЯ ЛІНІЯМИ ---------- */
+const PR=[["Pen Tool<br>(Перо)",0],["Freeform Pen Tool<br>(Довільне перо)",1],["Curvature Pen Tool<br>(Перо кривизни)",2],["Add Anchor Point Tool<br>(Додати опорну точку)",3],["Delete Anchor Point Tool<br>(Видалити опорну точку)",4],["Convert Point Tool<br>(Перетворити точку)",5],["Path Selection Tool<br>(Виділення контуру)",6],["Direct Selection Tool<br>(Пряме виділення)",7]];
+const PO=["ставить опорні точки клацанням, а протягуванням створює криві","малює контур довільно, як олівцем, — точки додаються автоматично","будує плавні криві, коли просто ставиш точки, без витягування напрямних","додає нову точку на наявний сегмент","прибирає зайву точку, контур перебудовується","перетворює гладку точку на кутову і навпаки","виділяє й переміщує весь контур цілком","виділяє окремі точки, сегменти й напрямні, щоб змінити форму","замальовує пікселі обраним кольором, як пензель"];
+let RO=[],cn={},sel=null,dg=null;
+const ln=(a,b,c)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="${c}"/><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="${c}"/>`;
+function con(l,r){for(const k in cn)if(cn[k]==r)delete cn[k];cn[l]=r}
+function cl4(s,i){if(sel&&sel.s!=s){con(s=="l"?i:sel.i,s=="r"?i:sel.i);sel=null}else if(sel&&sel.s==s&&sel.i==i)sel=null;else if(!sel&&(s=="l"?cn[i]!==undefined:Object.values(cn).includes(i))){if(s=="l")delete cn[i];else for(const k in cn)if(cn[k]==i)delete cn[k]}else sel={s,i}}
+function dr4(){const mt=$("#mt");if(!mt)return;const R=mt.getBoundingClientRect();let h="";
+const nd=(s,i)=>mt.querySelector(`.nd[data-s="${s}"][data-i="${i}"]`),pt=(n,sd)=>{const b=n.getBoundingClientRect();return[(sd=="r"?b.right:b.left)-R.left,b.top+b.height/2-R.top]};
+mt.querySelectorAll(".nd").forEach(n=>{n.classList.toggle("on",!!sel&&sel.s==n.dataset.s&&sel.i==+n.dataset.i);n.classList.toggle("lk",n.dataset.s=="l"?cn[n.dataset.i]!==undefined:Object.values(cn).includes(+n.dataset.i))});
+for(const k in cn)h+=ln(pt(nd("l",k),"r"),pt(nd("r",cn[k]),"l"),"var(--a)");
+if(dg)h+=ln(pt(nd(dg.s,dg.i),dg.s=="l"?"r":"l"),[dg.px-R.left,dg.py-R.top],"var(--a2)");$("#sv").innerHTML=h}
+function t4(){RO=shuf(PO.map((_,i)=>i));cn={};sel=null;dg=null;
+$("#b").innerHTML=`<div class="m">Новенький стажер переплутав інструменти. З'єднайте кожен інструмент з його призначенням: потягніть лінію від інструмента до опису або натисніть на інструмент, а потім на опис. Натисніть на з'єднаний елемент, щоб прибрати лінію. Один опис — зайвий.</div><div id="mt" class="mt"><svg id="sv"></svg><div class="col">${PR.map((x,i)=>`<div class="nd" data-s="l" data-i="${i}"><b>${x[0]}</b></div>`).join("")}</div><div class="col">${RO.map(j=>`<div class="nd" data-s="r" data-i="${j}">${PO[j]}</div>`).join("")}</div></div>`;
+const mt=$("#mt");
+mt.onpointerdown=e=>{const n=e.target.closest(".nd");if(!n||LK)return;e.preventDefault();dg={s:n.dataset.s,i:+n.dataset.i,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,mv:false}};
+mt.onpointermove=e=>{if(!dg)return;if(Math.abs(e.clientX-dg.x)+Math.abs(e.clientY-dg.y)>8)dg.mv=true;dg.px=e.clientX;dg.py=e.clientY;dr4()};
+mt.onpointerup=e=>{if(!dg)return;const g=dg;dg=null;const n=document.elementFromPoint(e.clientX,e.clientY),t=n&&n.closest(".nd");
+if(g.mv&&t&&t.dataset.s!=g.s){con(g.s=="l"?g.i:+t.dataset.i,g.s=="r"?g.i:+t.dataset.i);sel=null}else if(!g.mv||(t&&t.dataset.s==g.s&&+t.dataset.i==g.i))cl4(g.s,g.i);dr4()};
+mt.onpointercancel=()=>{if(dg){dg=null;dr4()}};setTimeout(dr4,30)}
+addEventListener("resize",()=>{if(SCR=="task"&&cur==3)dr4()});
+const pl=s=>s.replace("<br>"," ");
+function c4(){let p=0;const er=[];PR.forEach((x,i)=>{if(cn[i]===x[1])p++;else er.push(`${pl(x[0])}: ${cn[i]===undefined?"не з'єднано":"з'єднано з «"+PO[cn[i]]+"»"}, а цей інструмент ${PO[x[1]]}`)});sel=null;dr4();rec(p/PR.length,er,PR.length-p)}
+
+/* ---------- 5. АНАТОМІЯ КРИВОЇ ---------- */
+const AN=[["a","Smooth Point<br>(Гладка опорна точка)","1"],["b","Direction Line<br>(Напрямна лінія)","2"],["c","Direction Point<br>(Маркер напрямної)","3"],["d","Segment<br>(Сегмент)","4"],["e","Corner Point<br>(Кутова опорна точка)","5"],["x","Pixel<br>(Піксель)",""],["y","Layer Mask<br>(Маска шару)",""]];
+const ANW={"1":"гладка опорна точка: напрямні по обидва боки лежать на одній прямій","2":"напрямна лінія, що виходить з опорної точки","3":"маркер на кінці напрямної — його тягнуть, щоб змінити вигин","4":"сегмент — ділянка контуру між двома опорними точками","5":"кутова опорна точка: у ній контур різко змінює напрямок"};
+function figA(){const bd=(n,x,y,tx,ty)=>`<line x1="${tx}" y1="${ty}" x2="${x}" y2="${y}" stroke="#ff4fa3" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x}" cy="${y}" r="12" fill="#ff4fa3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${n}</text>`;
+return `<svg viewBox="0 0 380 230" style="width:100%;max-width:520px;display:block;margin:6px auto;background:#fff;border-radius:12px;border:1px solid var(--b)"><path d="M40 170 C55 90 100 82 180 70 C260 58 310 110 320 180 L350 70" fill="none" stroke="#1473e6" stroke-width="2.5"/>
+<g stroke="#1473e6" stroke-width="1.3"><line x1="100" y1="82" x2="260" y2="58"/><circle cx="100" cy="82" r="4" fill="#1473e6"/><circle cx="260" cy="58" r="4" fill="#1473e6"/></g>
+<g stroke="#1473e6" stroke-width="1.6" fill="#fff"><rect x="36" y="166" width="8" height="8"/><rect x="316" y="176" width="8" height="8"/><rect x="346" y="66" width="8" height="8"/></g><rect x="176" y="66" width="8" height="8" fill="#1473e6"/>
+${bd(1,180,32,180,64)}${bd(2,222,28,222,63)}${bd(3,292,36,264,56)}${bd(4,250,135,274,96)}${bd(5,280,205,316,182)}</svg>`}
+function t5(){$("#b").innerHTML=`<div class="m">Для «вусиків» логотипа треба знати, з чого складається контур. Перетягніть назву до кожного номера на малюнку (або торкніться назви, а потім комірки). Дві назви — зайві.</div>`;
+board($("#b"),shuf(AN.map(a=>({id:a[0],t:a[1],s:pl(a[1]),z:a[2],why:a[2]?"назва для комірки №"+a[2]+" ("+ANW[a[2]]+")":""}))),["1","2","3","4","5"].map(n=>({id:n,t:"№"+n,cap:1})),"slots",figA())}
+function c5(){const r=chkB(z=>z.replace(/^(\d)$/,"комірки №$1"));rec(r.p/r.tot,r.er,r.n)}
+
+/* ---------- 6. ТРИ РЕЖИМИ ---------- */
+const G6=[["автоматично створює новий шар-фігуру на панелі Layers (Шари)","sh"],["має налаштування Fill (Заливка) і Stroke (Обведення) на панелі параметрів","sh"],["результат лишається векторним — масштабується без втрати якості","sh"],
+["створює лише робочий контур на панелі Paths (Контури) — без заливки й без нового шару","pa"],["потрібен для точного виділення: контур → Make Selection (Створити виділення)","pa"],
+["одразу малює фігуру пікселями на активному шарі","px"],["результат втрачає якість при збільшенні","px"],["недоступний для інструмента Pen Tool (Перо) — лише для інструментів фігур","px"]];
+const Z6={sh:"Shape (Фігура)",pa:"Path (Контур)",px:"Pixels (Пікселі)"};
+function t6(){$("#b").innerHTML=`<div class="m" style="margin-bottom:10px">У панелі параметрів пера й інструментів фігур є перемикач режиму. Розподіліть описи за режимами.</div>`;
+board($("#b"),shuf(G6.map((g,i)=>({id:"m"+i,t:g[0],z:g[1],why:"особливість режиму "+Z6[g[1]]}))),Object.keys(Z6).map(k=>({id:k,t:Z6[k]})),"zones")}
+function c6(){const r=chkB(zn);rec(r.p/r.tot,r.er,r.n)}
+
+/* ---------- 7. КОНСТРУКТОР ЗІРКИ ---------- */
+const SHT={tool:"polygon",sides:5,ratio:50,fill:"#ffc83d",stroke:"#ff4fa3",sw:6},SWC=["none","#ffc83d","#ff4fa3","#31a8ff","#3ccf8e","#ffffff","#222222"];
+const CN={"none":"без кольору","#ffc83d":"жовтий","#ff4fa3":"рожевий","#31a8ff":"блакитний","#3ccf8e":"зелений","#ffffff":"білий","#222222":"чорний"},TN={rect:"Rectangle Tool (Прямокутник)",ellipse:"Ellipse Tool (Еліпс)",polygon:"Polygon Tool (Багатокутник)",line:"Line Tool (Лінія)"};
+let SH;
+function shp(o){const f=o.fill=="none"?"none":o.fill,s=o.stroke=="none"?"none":o.stroke,sw=o.stroke=="none"?0:o.sw,a=`fill="${f}" stroke="${s}" stroke-width="${sw}" stroke-linejoin="round"`;let g;
+if(o.tool=="rect")g=`<rect x="25" y="35" width="110" height="90" ${a}/>`;else if(o.tool=="ellipse")g=`<ellipse cx="80" cy="80" rx="62" ry="50" ${a}/>`;else if(o.tool=="line")g=`<line x1="20" y1="130" x2="140" y2="30" stroke="${o.stroke=="none"?(o.fill=="none"?"#999":o.fill):o.stroke}" stroke-width="${Math.max(2,o.sw)}"/>`;
+else g=`<polygon points="${star(80,84,68,o.ratio/100,o.sides)}" ${a}/>`;return `<svg viewBox="0 0 160 160">${g}</svg>`}
+function t7(){SH={tool:"rect",sides:6,ratio:100,fill:"#31a8ff",stroke:"none",sw:2};
+const sw=(k)=>SWC.map(c=>`<button type="button" class="sw ${c=="none"?"none":""}" data-k="${k}" data-c="${c}" title="${CN[c]}" style="${c=="none"?"":"background:"+c}"></button>`).join("");
+$("#b").innerHTML=`<div class="m">Центральна частина логотипа — зірка. Налаштуйте інструмент на <b>панелі параметрів (Options bar)</b> так, щоб ваша фігура точно збігалася зі зразком від арт-директора.</div>
+<div class="bld" style="margin-top:10px"><div class="prv">Зразок<div id="pt"></div></div><div class="prv">Ваша фігура<div id="pm"></div></div></div>
+<div class="opts"><div class="opt"><span>Інструмент:</span><select id="o_tool">${Object.keys(TN).map(k=>`<option value="${k}">${TN[k]}</option>`).join("")}</select></div>
+<div class="opt"><span>Number of Sides (Кількість сторін):</span><button type="button" class="s" onclick="sd7(-1)">−</button><b id="v_sides" style="min-width:24px;text-align:center"></b><button type="button" class="s" onclick="sd7(1)">+</button></div>
+<div class="opt"><span>Star Ratio (Співвідношення зірки):</span><input type="range" id="o_ratio" min="10" max="100" step="5"><b id="v_ratio"></b></div>
+<div class="opt"><span>Fill (Заливка):</span>${sw("fill")}</div><div class="opt"><span>Stroke (Обведення):</span>${sw("stroke")}</div>
+<div class="opt"><span>Stroke Width (Товщина обведення):</span><input type="range" id="o_sw" min="0" max="12" step="1"><b id="v_sw"></b></div></div>`;
+$("#pt").innerHTML=shp(SHT);$("#o_tool").value=SH.tool;$("#o_ratio").value=SH.ratio;$("#o_sw").value=SH.sw;
+$("#o_tool").onchange=e=>{SH.tool=e.target.value;up7()};$("#o_ratio").oninput=e=>{SH.ratio=+e.target.value;up7()};$("#o_sw").oninput=e=>{SH.sw=+e.target.value;up7()};
+$$(".sw").forEach(b=>b.onclick=()=>{if(LK)return;SH[b.dataset.k]=b.dataset.c;up7()});up7()}
+function sd7(d){if(LK)return;SH.sides=Math.min(12,Math.max(3,SH.sides+d));up7()}
+function up7(){$("#pm").innerHTML=shp(SH);$("#v_sides").textContent=SH.sides;$("#v_ratio").textContent=SH.ratio+"%";$("#v_sw").textContent=SH.sw+" px";$$(".sw").forEach(b=>b.classList.toggle("on",SH[b.dataset.k]==b.dataset.c))}
+function c7(){const er=[];let p=0;const ck=(ok,m)=>{ok?p++:er.push(m)};
+ck(SH.tool=="polygon",`інструмент: обрано ${TN[SH.tool]}, а зірку створюють інструментом ${TN.polygon}`);
+ck(SH.sides==5,`Number of Sides (Кількість сторін): встановлено ${SH.sides}, а в зразка ${SHT.sides} променів`);
+ck(SH.ratio==50,`Star Ratio (Співвідношення зірки): ${SH.ratio}%, а в зразка внутрішні вершини вдвічі ближче до центру — 50%`);
+ck(SH.fill==SHT.fill,`Fill (Заливка): ${CN[SH.fill]}, а в зразка — ${CN[SHT.fill]}`);
+ck(SH.stroke==SHT.stroke,`Stroke (Обведення): ${CN[SH.stroke]}, а в зразка — ${CN[SHT.stroke]}`);
+ck(SH.sw==6,`Stroke Width (Товщина обведення): ${SH.sw} px, а в зразка — 6 px`);
+$$(".sw,.opts button").forEach(b=>b.disabled=true);rec(p/6,er,6-p)}
+
+/* ---------- 8. ПОРЯДОК ---------- */
+const ST8=["Обрати Ellipse Tool (Еліпс) і на панелі параметрів встановити режим Path (Контур)","Утримуючи Shift, намалювати рівне коло-контур","Обрати Horizontal Type Tool (Горизонтальний текст)","Навести курсор на контур (він зміниться на I з хвилястою лінією) і клацнути","Ввести текст «ФЕСТИВАЛЬ «КОНТУР»»","Налаштувати шрифт і розмір на панелі Character (Символ)","Підтвердити введення кнопкою Commit (Підтвердити) ✓ на панелі параметрів"];
+let O8=[],D8=null;
+function t8(){do{O8=shuf(ST8.map((_,i)=>i))}while(O8.every((x,i)=>x==i));$("#b").innerHTML=`<div class="m">Назва фестивалю має йти по колу вгорі логотипа. Розставте кроки в правильному порядку: перетягуйте рядки за ☰ або користуйтеся кнопками ▲▼.</div><div id="L8"></div>`;dr8()}
+function dr8(){$("#L8").innerHTML=O8.map((k,i)=>`<div class="ln" data-k="${k}"><span class="hd">☰</span><span class="tx">${ST8[k]}</span><button onclick="mv8(${i},-1)">▲</button><button onclick="mv8(${i},1)">▼</button></div>`).join("");
+$$("#L8 .hd").forEach(h=>h.onpointerdown=e=>{if(LK)return;e.preventDefault();D8=h.parentElement;D8.classList.add("drag")})}
+addEventListener("pointermove",ev=>{if(!D8)return;const rows=$$("#L8 .ln").filter(r=>r!==D8),af=rows.find(r=>{const b=r.getBoundingClientRect();return ev.clientY<b.top+b.height/2});$("#L8").insertBefore(D8,af||null)});
+addEventListener("pointerup",()=>{if(!D8)return;D8.classList.remove("drag");D8=null;O8=$$("#L8 .ln").map(r=>+r.dataset.k);dr8()});
+function mv8(i,d){if(LK)return;const j=i+d;if(j<0||j>=O8.length)return;[O8[i],O8[j]]=[O8[j],O8[i]];dr8()}
+function c8(){const n=O8.filter((k,i)=>k==i).length,bad=O8.map((k,i)=>k!=i?i+1:0).filter(Boolean);$$("#L8 button").forEach(b=>b.disabled=true);
+rec(n/ST8.length,bad.length?[`кроки не на своїх місцях (позиції ${bad.join(", ")}): спочатку створюють контур-коло інструментом Ellipse Tool (Еліпс) у режимі Path (Контур), потім інструментом тексту клацають на контурі, вводять і налаштовують текст і лише тоді підтверджують`]:[],ST8.length-n)}
+
+
+/* ---------- 9. НАПИС ДЛЯ БІЛБОРДА (ТЕКСТ) ---------- */
+const TXT={tool:"h",txt:"КОНТУР 2026",size:36,tr:200,st:"bold",col:"#ffc83d",warp:"arc",bend:30};
+const TT={h:"Horizontal Type Tool (Горизонтальний текст)",v:"Vertical Type Tool (Вертикальний текст)",m:"Horizontal Type Mask Tool (Горизонтальна текстова маска)"};
+const WS={none:"None (Немає)",arc:"Arc (Дуга)",flag:"Flag (Прапор)"},FS={regular:"Regular (Звичайний)",bold:"Bold (Жирний)",italic:"Italic (Курсив)"};
+const Q11=[{q:"Як правильно створити короткий напис-заголовок?",o:["Клацнути інструментом на полотні — Point Text (Точковий текст)","Протягнути рамку інструментом — Paragraph Text (Абзацний текст)","Намалювати контур пером і клацнути на ньому"],a:0,e:"короткі заголовки створюють як Point Text (Точковий текст) — клацанням; рамку (Paragraph Text) протягують для довгого тексту, що переноситься в межах рамки"},
+{q:"Дизайнер хоче пером змінити форму окремих літер напису і зберегти якість для білборда. Яку команду виконати?",o:["Type → Rasterize Type Layer (Текст → Растеризувати текстовий шар)","Type → Convert to Shape (Текст → Перетворити на фігуру)","Edit → Free Transform (Редагування → Вільне трансформування)"],a:1,e:"Convert to Shape (Перетворити на фігуру) перетворює літери на векторні контури, які можна редагувати пером; растеризація перетворить напис на пікселі"}];
+let TX;
+function txtSVG(o,id){const fs=o.size*.84,ls=(o.tr/1000*fs).toFixed(1),fw=o.st=="bold"?700:400,fi=o.st=="italic"?"italic":"normal",
+pt=o.tool=="m"?`fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 2"`:`fill="${o.col}"`;let g;
+if(o.tool=="v"){const ch=[...(o.txt||"")].filter(c=>c!=" ");const f=Math.min(fs,150/Math.max(ch.length,1));g=`<text font-family="Arial,sans-serif" font-size="${f.toFixed(1)}" font-weight="${fw}" font-style="${fi}" ${pt} text-anchor="middle">${ch.map((c,i)=>`<tspan x="160" y="${(8+f*(i+1)*.95).toFixed(1)}">${esc(c)}</tspan>`).join("")}</text>`}
+else{const y=o.warp=="arc"?112:90,d=o.warp=="arc"?`M10 ${y} Q160 ${y-o.bend*1.6} 310 ${y}`:o.warp=="flag"?`M10 ${y} C85 ${y-o.bend} 235 ${y+o.bend} 310 ${y}`:`M10 ${y} L310 ${y}`;
+g=`<path id="${id}" d="${d}" fill="none"/><text font-family="Arial,sans-serif" font-size="${fs.toFixed(1)}" font-weight="${fw}" font-style="${fi}" letter-spacing="${ls}" ${pt}><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(o.txt||"")}</textPath></text>`}
+return `<svg viewBox="0 0 320 160" style="background:#1b1d3a;border-radius:8px">${g}</svg>`}
+function t11(){TX={tool:"v",txt:"",size:24,tr:0,st:"regular",col:"#ffffff",warp:"none",bend:0};
+const sel=(id,obj)=>`<select id="${id}">${Object.keys(obj).map(k=>`<option value="${k}">${obj[k]}</option>`).join("")}</select>`,lst=(id,a,u)=>`<select id="${id}">${a.map(v=>`<option value="${v}">${v}${u}</option>`).join("")}</select>`;
+$("#b").innerHTML=`<div class="m">Під зіркою на логотипі має бути вигнутий напис. Створіть його інструментом <b>Type (Текст)</b>: введіть такий самий текст, як у зразку, налаштуйте його на панелі <b>Character (Символ)</b> і застосуйте <b>Warp Text (Деформувати текст)</b>. Потім дайте відповідь на два питання.</div>
+<div class="bld" style="margin-top:10px"><div class="prv">Зразок<div>${txtSVG(TXT,"wt")}</div></div><div class="prv">Ваш напис<div id="tm"></div></div></div>
+<div class="opts"><div class="opt"><span>Інструмент:</span>${sel("x_tool",TT)}</div>
+<div class="opt"><span>Текст напису:</span><input id="x_txt" placeholder="клацніть і введіть текст" style="flex:1;min-width:160px" autocomplete="off"></div>
+<div class="opt"><span>Font Style (Накреслення):</span>${sel("x_st",FS)}</div>
+<div class="opt"><span>Font Size (Розмір шрифту):</span>${lst("x_size",[24,30,36,48,60]," pt")}</div>
+<div class="opt"><span>Tracking (Трекінг — відстань між літерами):</span>${lst("x_tr",[0,50,100,200,400],"")}</div>
+<div class="opt"><span>Color (Колір):</span>${SWC.filter(c=>c!="none").map(c=>`<button type="button" class="sw" data-k="col" data-c="${c}" title="${CN[c]}" style="background:${c}"></button>`).join("")}</div>
+<div class="opt"><span>Warp Text → Style (Деформувати текст → Стиль):</span>${sel("x_warp",WS)}</div>
+<div class="opt"><span>Bend (Вигин):</span><input type="range" id="x_bend" min="-100" max="100" step="10"><b id="v_bend"></b></div></div>
+${Q11.map((q,i)=>`<div class="q" style="margin-top:14px"><b>${i+1}. ${q.q}</b>${q.o.map((o,j)=>`<label class="o"><input type="radio" name="x${i}" value="${j}"> ${o}</label>`).join("")}</div>`).join("")}`;
+["tool","st","size","tr","warp"].forEach(k=>{const e=$("#x_"+k);e.value=TX[k];e.onchange=()=>{TX[k]=isNaN(+e.value)?e.value:+e.value;up11()}});
+$("#x_txt").oninput=e=>{TX.txt=e.target.value;up11()};$("#x_bend").value=0;$("#x_bend").oninput=e=>{TX.bend=+e.target.value;up11()};
+$$(".sw").forEach(b=>b.onclick=()=>{if(LK)return;TX.col=b.dataset.c;up11()});up11()}
+function up11(){$("#tm").innerHTML=txtSVG(TX,"wm");$("#v_bend").textContent=(TX.bend>0?"+":"")+TX.bend+"%";$$(".sw").forEach(b=>b.classList.toggle("on",TX.col==b.dataset.c))}
+function c11(){const er=[];let p=0;const ck=(ok,m)=>{ok?p++:er.push(m)},nt=s=>s.trim().replace(/\s+/g," ").toUpperCase();
+ck(TX.tool=="h",`інструмент: обрано ${TT[TX.tool]}, а напис у зразку горизонтальний і залитий кольором — це ${TT.h}`);
+ck(nt(TX.txt)==TXT.txt,TX.txt.trim()?`текст напису «${TX.txt.trim()}» не збігається із зразком`:"текст напису не введено");
+ck(TX.st==TXT.st,`Font Style (Накреслення): ${FS[TX.st]}, а в зразку — ${FS[TXT.st]}`);
+ck(TX.size==TXT.size,`Font Size (Розмір шрифту): ${TX.size} pt, а в зразку — ${TXT.size} pt`);
+ck(TX.tr==TXT.tr,`Tracking (Трекінг): ${TX.tr}, а в зразку — ${TXT.tr}`);
+ck(TX.col==TXT.col,`Color (Колір): ${CN[TX.col]}, а в зразку — ${CN[TXT.col]}`);
+ck(TX.warp==TXT.warp,`Warp Text (Деформувати текст): стиль ${WS[TX.warp]}, а в зразку — ${WS[TXT.warp]}`);
+ck(TX.bend==TXT.bend,`Bend (Вигин): ${TX.bend}%, а в зразку — +${TXT.bend}%`);
+Q11.forEach((q,i)=>{const v=document.querySelector(`input[name=x${i}]:checked`);ck(v&&+v.value==q.a,`питання ${i+1}: ${v?"обрано «"+q.o[v.value].replace(/<[^>]+>/g,"")+"»":"відповіді немає"} — ${q.e}`)});
+$$(".sw").forEach(b=>b.disabled=true);rec(p/10,er,10-p)}
+
+/* ---------- 10. ПОШУК ПОМИЛОК ---------- */
+const RP=[["Створив документ і інструментом Ellipse Tool (Еліпс) у режимі Shape (Фігура) намалював коло-основу.",""],
+["Щоб логотип не втратив якість під час збільшення, одразу виконав Rasterize Layer (Растеризувати шар) для шару-фігури.","растеризація перетворює вектор на пікселі — саме після неї логотип втрачатиме якість при збільшенні"],
+["Колір кола змінив у полі Fill (Заливка) на панелі параметрів.",""],
+["Щоб додати точку на сегмент «вусика», скористався інструментом Delete Anchor Point Tool (Видалити опорну точку).","точку на сегмент додає Add Anchor Point Tool (Додати опорну точку), а Delete Anchor Point Tool — видаляє"],
+["Гладку точку на кінчику «вусика» перетворив на кутову інструментом Convert Point Tool (Перетворити точку).",""],
+["Щоб змінити вигин однієї кривої, тягнув маркер напрямної інструментом Path Selection Tool (Виділення контуру).","Path Selection Tool рухає весь контур; окремі точки й напрямні змінює Direct Selection Tool (Пряме виділення)"],
+["Замкнув контур, клацнувши пером на першу опорну точку, коли біля курсора з'явився маленький кружечок.",""],
+["Назву фестивалю розмістив по колу, клацнувши інструментом Horizontal Type Tool (Горизонтальний текст) на контурі-колі.",""],
+["Збільшив логотип у 4 рази — і розмір файлу зріс у 16 разів, як у будь-якого векторного зображення.","розмір векторного файлу залежить від кількості об'єктів і точок, а не від розмірів зображення"]];
+let M9=[];
+function t9(){M9=RP.map(()=>false);$("#b").innerHTML=`<div class="m">Стажер написав звіт про роботу над логотипом. У ньому <b>4 помилкові дії</b> 🐞. Позначте рядки з помилками (натисніть ще раз, щоб зняти позначку) і натисніть «Перевірити».</div><div id="L9"></div>`;dr9()}
+function dr9(){$("#L9").innerHTML=RP.map((r,i)=>`<div class="rp ${M9[i]?"on":""}" onclick="tg9(${i})"><span class="n">${i+1}</span><span>${r[0]}</span></div>`).join("")}
+function tg9(i){if(LK)return;M9[i]=!M9[i];dr9()}
+function c9(){const er=[];let hit=0,fp=0;RP.forEach((r,i)=>{if(r[1]&&M9[i])hit++;else if(r[1])er.push(`рядок ${i+1}: помилку не знайдено — ${r[1]}`);else if(M9[i]){fp++;er.push(`рядок ${i+1} позначено як помилковий, хоча дію виконано правильно`)}});
+rec(Math.max(0,hit-fp)/4,er,er.length)}
+
+/* ---------- 11. ПРАКТИКА: ПЕРО ---------- */
+const W=340,H=260,TPL=[{pts:BOLT.map(([x,y])=>({x,y,hx:0,hy:0})),closed:true},{pts:[{x:170,y:25,hx:0,hy:0},{x:235,y:165,hx:0,hy:40},{x:170,y:235,hx:-36,hy:0},{x:105,y:165,hx:0,hy:-40}],closed:true}];
+let PS,stg=0,PM="pen",PD=null;
+function segs(P){const p=P.pts,n=p.length,o=[];for(let i=0;i<n-1+(P.closed?1:0);i++){const a=p[i],b=p[(i+1)%n];o.push([a.x,a.y,a.x+a.hx,a.y+a.hy,b.x-b.hx,b.y-b.hy,b.x,b.y])}return o}
+function samp(P,k){const o=[];segs(P).forEach(s=>{for(let j=0;j<k;j++){const t=j/k,u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;o.push([a*s[0]+b*s[2]+c*s[4]+d*s[6],a*s[1]+b*s[3]+c*s[5]+d*s[7]])}});return o}
+function pd(P){if(!P.pts.length)return"";let d=`M${P.pts[0].x.toFixed(1)} ${P.pts[0].y.toFixed(1)}`;segs(P).forEach(s=>d+=` C${s.slice(2).map(v=>v.toFixed(1)).join(" ")}`);return P.closed?d+"Z":d}
+function dev(A,B){const a=samp(A,30),b=samp(B,30),md=(p,q)=>p.reduce((s,x)=>s+Math.min(...q.map(y=>Math.hypot(x[0]-y[0],x[1]-y[1]))),0)/p.length;return Math.max(md(a,b),md(b,a))}
+function t10(){PS=[{pts:[],closed:false},{pts:[],closed:false}];stg=0;PM="pen";PD=null;
+$("#b").innerHTML=`<div class="m">Головне випробування! Обведіть пером пунктирні шаблони для логотипа:<br>• <b>Блискавка</b> — лише <b>кутовими</b> точками (просто клацайте у вершинах);<br>• <b>Крапля</b> — з <b>гладкими</b> точками: клацніть і, не відпускаючи, протягніть, щоб витягнути напрямні.<br>Щоб замкнути контур, клацніть на першу точку. Інструментом Direct Selection Tool (Пряме виділення) можна підправити точки й маркери напрямних. Перевіряються обидві фігури.</div>
+<div class="tabs"><button class="tb" data-s="0">1. Блискавка</button><button class="tb" data-s="1">2. Крапля</button></div>
+<div class="tools"><button class="tl" data-m="pen">✒ Pen Tool (Перо)</button><button class="tl" data-m="dir">➤ Direct Selection Tool (Пряме виділення)</button><button class="s" onclick="undoP()">↶ Прибрати точку</button><button class="s" onclick="clrP()">✕ Очистити</button></div>
+<svg id="pc" viewBox="0 0 ${W} ${H}"></svg><div class="stat" id="ps"></div>`;
+$$(".tb").forEach(b=>b.onclick=()=>{stg=+b.dataset.s;drP()});$$(".tl").forEach(b=>b.onclick=()=>{PM=b.dataset.m;drP()});
+const sv=$("#pc");const xy=e=>{const r=sv.getBoundingClientRect();return{x:Math.max(0,Math.min(W,(e.clientX-r.left)*W/r.width)),y:Math.max(0,Math.min(H,(e.clientY-r.top)*H/r.height))}};
+sv.onpointerdown=e=>{if(LK)return;e.preventDefault();const q=xy(e),P=PS[stg],near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<r;sv.setPointerCapture(e.pointerId);
+if(PM=="pen"){if(P.closed){$("#ps").innerHTML=`<span class="wn">Контур уже замкнуто. Щоб підправити його, оберіть Direct Selection Tool (Пряме виділення) або очистіть полотно.</span>`;return}
+if(P.pts.length>=3&&near(q,P.pts[0],12)){P.closed=true;drP();return}P.pts.push({x:q.x,y:q.y,hx:0,hy:0});PD={k:"n",i:P.pts.length-1};drP();return}
+for(let i=P.pts.length-1;i>=0;i--){const p=P.pts[i];if(p.hx||p.hy){if(near(q,{x:p.x+p.hx,y:p.y+p.hy},11)){PD={k:"o",i};return}if(near(q,{x:p.x-p.hx,y:p.y-p.hy},11)){PD={k:"i",i};return}}}
+for(let i=P.pts.length-1;i>=0;i--)if(near(q,P.pts[i],12)){PD={k:"a",i};return}};
+sv.onpointermove=e=>{if(!PD)return;const q=xy(e),p=PS[stg].pts[PD.i];if(PD.k=="a"){p.x=q.x;p.y=q.y}else if(PD.k=="i"){p.hx=p.x-q.x;p.hy=p.y-q.y}else{p.hx=q.x-p.x;p.hy=q.y-p.y;if(PD.k=="n"&&Math.hypot(p.hx,p.hy)<5){p.hx=0;p.hy=0}}drP()};
+sv.onpointerup=sv.onpointercancel=()=>{PD=null};drP()}
+function undoP(){if(LK)return;const P=PS[stg];if(P.closed)P.closed=false;else P.pts.pop();drP()}
+function clrP(){if(LK)return;PS[stg]={pts:[],closed:false};drP()}
+function drP(){const P=PS[stg],T=TPL[stg];$$(".tb").forEach(b=>b.classList.toggle("on",+b.dataset.s==stg));$$(".tl").forEach(b=>b.classList.toggle("on",b.dataset.m==PM));
+let h=`<defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#eef1f6"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gr)"/><path d="${pd(T)}" fill="none" stroke="#a9b3c8" stroke-width="3" stroke-dasharray="7 6"/>`;
+h+=`<path d="${pd(P)}" fill="${P.closed?"rgba(49,168,255,.18)":"none"}" stroke="#1473e6" stroke-width="2.2" stroke-linejoin="round"/>`;
+P.pts.forEach((p,i)=>{if((PM=="dir"||i==P.pts.length-1)&&(p.hx||p.hy))h+=`<g stroke="#1473e6" stroke-width="1.2"><line x1="${p.x-p.hx}" y1="${p.y-p.hy}" x2="${p.x+p.hx}" y2="${p.y+p.hy}"/><circle cx="${p.x-p.hx}" cy="${p.y-p.hy}" r="4.5" fill="#1473e6"/><circle cx="${p.x+p.hx}" cy="${p.y+p.hy}" r="4.5" fill="#1473e6"/></g>`});
+P.pts.forEach((p,i)=>{h+=`<rect x="${p.x-4.5}" y="${p.y-4.5}" width="9" height="9" fill="${i==P.pts.length-1&&!P.closed?"#1473e6":"#fff"}" stroke="#1473e6" stroke-width="1.6"/>`});
+if(PM=="pen"&&!P.closed&&P.pts.length>=3)h+=`<circle cx="${P.pts[0].x}" cy="${P.pts[0].y}" r="11" fill="none" stroke="#ff4fa3" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+$("#pc").innerHTML=h;$("#ps").innerHTML=PS.map((Q,i)=>`${i?"Крапля":"Блискавка"}: точок ${Q.pts.length} · ${Q.closed?"<span class=g>контур замкнуто ✔</span>":"контур не замкнуто"}`).join(" &nbsp;|&nbsp; ")}
+function c10(){const er=[];let tot=0;["Блискавка","Крапля"].forEach((nm,i)=>{const P=PS[i];let s=0;
+if(P.pts.length<3)er.push(`${nm}: контур не побудовано`);else if(!P.closed)er.push(`${nm}: контур не замкнуто — треба клацнути пером на першу опорну точку`);
+else{const d=dev(P,TPL[i]);s=d<=7?1:d<=14?.5:0;if(s<1)er.push(`${nm}: контур ${s?"помітно":"значно"} відхиляється від шаблону — точніше ставте опорні точки${i?" і налаштовуйте напрямні":" у вершинах"}`);
+if(i==1&&!P.pts.some(p=>Math.hypot(p.hx,p.hy)>8)){s=Math.min(s,.5);er.push(`${nm}: немає жодної гладкої точки — для кривих точку ставлять клацанням із протягуванням, щоб витягнути напрямні`)}}tot+=s});
+rec(tot/2,er,er.length)}
+
+
+/* ---------- 12. ЗБІРКА МАКЕТА (ШАРИ) ---------- */
+const box12=pts=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);return{p:pts,w:b-a,h:d-c,cx:(a+b)/2,cy:(c+d)/2}};
+const SP12=box12(star(0,0,56,.5,5).split(" ").map(q=>q.split(",").map(Number))),BP12=box12(BOLT.map(([x,y])=>[x*.3,y*.3]));
+const LY={bg:{n:"Фон",w:300,h:300},ci:{n:"Коло",w:150,h:150},st:{n:"Зірка",w:SP12.w,h:SP12.h},bo:{n:"Блискавка",w:BP12.w,h:BP12.h},tx:{n:"Напис",w:176,h:26}};
+const pp=(P,x,y)=>P.p.map(([a,b])=>(a-P.cx+x).toFixed(1)+","+(b-P.cy+y).toFixed(1)).join(" ");
+const SH12={bg:()=>`<rect width="300" height="300" fill="url(#g12)"/>`,ci:(x,y)=>`<circle cx="${x}" cy="${y}" r="75" fill="#1b1d3a" stroke="#31a8ff" stroke-width="4"/>`,
+st:(x,y)=>`<polygon points="${pp(SP12,x,y)}" fill="#ffc83d" stroke="#ff4fa3" stroke-width="4" stroke-linejoin="round"/>`,bo:(x,y)=>`<polygon points="${pp(BP12,x,y)}" fill="#1b1d3a"/>`,
+tx:(x,y)=>`<text x="${x}" y="${y+8}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="22" letter-spacing="2" fill="#fff">КОНТУР 2026</text>`};
+const DEF12=`<defs><linearGradient id="g12" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1f7a"/><stop offset="1" stop-color="#0e3a66"/></linearGradient></defs>`;
+let L12,TOP,SEL,D12=null,GN=0,RN=null;
+const flat=()=>TOP.flatMap(e=>e.g?e.ch:[e.id]),ent=id=>TOP.find(e=>e.id==id);
+function th12(id){const w=LY[id].w+16,h=Math.max(LY[id].h+16,w*.4),v=id=="bg"?"0 0 300 300":`${150-w/2} ${150-h/2} ${w} ${h}`;return `<svg viewBox="${v}">${DEF12}${id=="bg"?SH12.bg():`<rect width="300" height="300" fill="#ddd"/>`+SH12[id](150,150).replace('fill="#fff">','fill="#222">')}</svg>`}
+function meas12(){const ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg");sv.setAttribute("viewBox","0 0 300 300");sv.setAttribute("width","300");sv.setAttribute("height","300");sv.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden";document.body.appendChild(sv);
+Object.keys(LY).forEach(id=>{if(id=="bg"){Object.assign(LY.bg,{w:300,h:300,ox:0,oy:0});return}sv.innerHTML=SH12[id](150,150);const b=sv.lastElementChild.getBBox();Object.assign(LY[id],{w:b.width,h:b.height,ox:b.x+b.width/2-150,oy:b.y+b.height/2-150})});sv.remove()}
+const cx12=id=>L12[id].x+(LY[id].ox||0),cy12=id=>L12[id].y+(LY[id].oy||0);
+function t12(){meas12();L12={bg:{x:150,y:150},ci:{x:116,y:128},st:{x:180,y:104},bo:{x:94,y:170},tx:{x:196,y:262}};TOP=["st","ci","bo","bg","tx"].map(id=>({id}));SEL=new Set();GN=0;RN=null;
+const tgt={bg:{x:150,y:150},ci:{x:150,y:130},st:{x:150,y:130},bo:{x:150,y:130},tx:{x:150,y:258}};
+$("#b").innerHTML=`<div class="m">Фінал! Усі елементи макета лежать на окремих шарах, але стажер їх переплутав. Зберіть макет за брифом арт-директора:</div>
+<ol class="brief"><li>Порядок шарів на панелі Layers (Шари) — знизу вгору: <b>Фон → Коло → Зірка → Блискавка</b>, а <b>Напис</b> — найвищий. Перетягуйте шари за ☰.</li>
+<li>Вирівняйте <b>Коло, Зірку й Блискавку</b> центрами по горизонталі та по вертикалі.</li><li>Вирівняйте <b>Напис</b> по центру <b>під</b> емблемою (лише по горизонталі).</li>
+<li>Згрупуйте Коло, Зірку й Блискавку (Group Layers (Згрупувати шари)) і перейменуйте групу на <b>«Емблема»</b> (кнопка ✎).</li></ol>
+<div class="m" style="margin-top:6px">Щоб виділити кілька шарів, клацайте по них по черзі (як із Ctrl) — повторне клацання знімає виділення. Вирівнювання діє на виділені шари.</div>
+<div class="ps12"><div class="cv12"><svg id="c12" viewBox="0 0 300 300"></svg><div class="m" style="text-align:center;margin-top:4px">Макет-зразок: <span style="display:inline-block;width:70px;vertical-align:middle"><svg viewBox="0 0 300 300" style="width:70px;border-radius:4px">${DEF12}${["bg","ci","st","bo","tx"].map(id=>SH12[id](tgt[id].x,tgt[id].y)).join("")}</svg></span></div></div>
+<div><div class="lp"><div class="lph">Layers (Шари)</div><div id="lp"></div></div>
+<div class="m" style="margin-top:8px">Вирівнювання — Move Tool (Переміщення), панель параметрів:</div>
+<div class="alb"><button onclick="al12('l')">⇤ Align Left Edges<br>(Ліві краї)</button><button onclick="al12('hc')">↔ Align Horizontal Centers<br>(Центри по горизонталі)</button><button onclick="al12('r')">⇥ Align Right Edges<br>(Праві краї)</button>
+<button onclick="al12('t')">⤒ Align Top Edges<br>(Верхні краї)</button><button onclick="al12('vc')">↕ Align Vertical Centers<br>(Центри по вертикалі)</button><button onclick="al12('b')">⤓ Align Bottom Edges<br>(Нижні краї)</button></div>
+<div class="grb"><button onclick="grp12()">📁 Group Layers<br>(Згрупувати шари)</button><button onclick="ugrp12()">Ungroup Layers<br>(Розгрупувати шари)</button></div><div class="m wn" id="msg12" style="margin-top:6px"></div></div></div>`;dr12()}
+const msg12=t=>{$("#msg12").textContent=t||""};
+function bb12(u){const ids=u.startsWith("g")?ent(u).ch:[u];const B=ids.map(id=>({x1:cx12(id)-LY[id].w/2,x2:cx12(id)+LY[id].w/2,y1:cy12(id)-LY[id].h/2,y2:cy12(id)+LY[id].h/2}));
+return{x1:Math.min(...B.map(b=>b.x1)),x2:Math.max(...B.map(b=>b.x2)),y1:Math.min(...B.map(b=>b.y1)),y2:Math.max(...B.map(b=>b.y2))}}
+function dr12(){const sv=$("#c12");if(!sv)return;sv.innerHTML=DEF12+`<rect width="300" height="300" fill="#fff"/>`+flat().slice().reverse().map(id=>SH12[id](L12[id].x,L12[id].y)).join("")+
+[...SEL].map(u=>{const b=bb12(u),x1=Math.max(1,b.x1),y1=Math.max(1,b.y1),x2=Math.min(299,b.x2),y2=Math.min(299,b.y2);return `<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" fill="none" stroke="#31a8ff" stroke-width="2" stroke-dasharray="5 4"/>`}).join("");
+const row=(id,nm,g)=>`<div class="lr ${g?"gh":""} ${SEL.has(id)?"on":""}" data-id="${id}"><span class="hd">☰</span>${g?"<span>▾ 📁</span>":`<span class="th">${th12(id)}</span>`}<span class="nm">${RN==id?`<input id="rn12" value="${esc(nm)}">`:esc(nm)}</span>${g&&RN!=id?`<button class="rn" title="Перейменувати">✎</button>`:""}</div>`;
+$("#lp").innerHTML=TOP.map(e=>e.g?`<div class="grp" data-id="${e.id}">${row(e.id,e.name,1)}<div class="gch">${e.ch.map(id=>row(id,LY[id].n)).join("")}</div></div>`:row(e.id,LY[e.id].n)).join("");
+const ri=$("#rn12");if(ri){ri.focus();ri.select();const ok=()=>{if(RN){ent(RN).name=ri.value.trim()||ent(RN).name;RN=null;dr12()}};ri.onkeydown=e=>{if(e.key=="Enter")ok()};ri.onblur=ok}
+$$("#lp .lr").forEach(r=>{r.onclick=e=>{if(LK||e.target.closest(".hd,input"))return;const id=r.dataset.id;if(e.target.closest(".rn")){RN=id;dr12();return}SEL.has(id)?SEL.delete(id):SEL.add(id);msg12();dr12()};
+r.querySelector(".hd").onpointerdown=e=>{if(LK)return;e.preventDefault();D12=r.classList.contains("gh")?r.parentElement:r;D12.classList.add("drag")}})}
+addEventListener("pointermove",ev=>{if(!D12)return;const par=D12.parentElement,sib=[...par.children].filter(c=>c!==D12),af=sib.find(c=>{const b=c.getBoundingClientRect();return ev.clientY<b.top+b.height/2});par.insertBefore(D12,af||null)});
+addEventListener("pointerup",()=>{if(!D12)return;D12.classList.remove("drag");D12=null;
+TOP=[...$("#lp").children].map(el=>el.classList.contains("grp")?Object.assign(ent(el.dataset.id),{ch:[...el.querySelector(".gch").children].map(c=>c.dataset.id)}):{id:el.dataset.id});dr12()});
+function al12(m){if(LK)return;const U=[...SEL];if(U.length<2){msg12("Для вирівнювання виділіть щонайменше два шари (або групу й шар).");return}msg12();
+const B=U.map(bb12),S={x1:Math.min(...B.map(b=>b.x1)),x2:Math.max(...B.map(b=>b.x2)),y1:Math.min(...B.map(b=>b.y1)),y2:Math.max(...B.map(b=>b.y2))};
+U.forEach((u,i)=>{const b=B[i];let dx=0,dy=0;if(m=="l")dx=S.x1-b.x1;if(m=="r")dx=S.x2-b.x2;if(m=="hc")dx=(S.x1+S.x2-b.x1-b.x2)/2;if(m=="t")dy=S.y1-b.y1;if(m=="b")dy=S.y2-b.y2;if(m=="vc")dy=(S.y1+S.y2-b.y1-b.y2)/2;
+(u.startsWith("g")?ent(u).ch:[u]).forEach(id=>{L12[id].x+=dx;L12[id].y+=dy})});dr12()}
+function grp12(){if(LK)return;const U=[...SEL];if(U.length<2){msg12("Щоб згрупувати, виділіть щонайменше два шари.");return}
+if(U.some(u=>!TOP.some(e=>!e.g&&e.id==u))){msg12("Групувати можна лише окремі шари, що не входять до іншої групи.");return}
+const idx=Math.min(...U.map(u=>TOP.findIndex(e=>e.id==u))),ch=flat().filter(id=>U.includes(id)),g={g:true,id:"g"+(++GN),name:"Group "+GN,ch};
+TOP=TOP.filter(e=>!U.includes(e.id));TOP.splice(Math.min(idx,TOP.length),0,g);SEL=new Set([g.id]);msg12();dr12()}
+function ugrp12(){if(LK)return;const gs=[...SEL].filter(u=>u.startsWith("g"));if(!gs.length){msg12("Виділіть групу, яку треба розгрупувати.");return}
+gs.forEach(gid=>{const i=TOP.findIndex(e=>e.id==gid),g=TOP[i];TOP.splice(i,1,...g.ch.map(id=>({id})));SEL.delete(gid);g.ch.forEach(id=>SEL.add(id))});msg12();dr12()}
+function c12(){const er=[];let p=0;const ck=(ok,m)=>{ok?p++:er.push(m)},f=flat(),ix=id=>f.indexOf(id),E=["ci","st","bo"];
+ck(ix("bg")==4,"Фон не є найнижчим шаром — він перекриває інші елементи");
+ck(ix("ci")>ix("st"),"шар «Коло» лежить вище за «Зірку» — коло закриває зірку");
+ck(ix("st")>ix("bo"),"шар «Зірка» лежить вище за «Блискавку» — блискавку не видно");
+ck(ix("tx")==0,"«Напис» не є найвищим шаром");
+const C={x:cx12,y:cy12},sp=k=>Math.max(...E.map(id=>C[k](id)))-Math.min(...E.map(id=>C[k](id)));
+ck(sp("x")<=1,"Коло, Зірку й Блискавку не вирівняно центрами по горизонталі — Align Horizontal Centers (Центри по горизонталі)");
+ck(sp("y")<=1,"Коло, Зірку й Блискавку не вирівняно центрами по вертикалі — Align Vertical Centers (Центри по вертикалі)");
+ck(Math.abs(cx12("tx")-cx12("ci"))<=1&&cy12("tx")>cy12("ci")+60,Math.abs(cx12("tx")-cx12("ci"))>1?"Напис не вирівняно по центру емблеми по горизонталі":"Напис має бути під емблемою, а його зсунуто на емблему (зайве вирівнювання по вертикалі)");
+const G=TOP.filter(e=>e.g),g=G.find(e=>e.ch.length==3&&E.every(id=>e.ch.includes(id)));
+ck(!!g,G.length?"до групи потрібно об'єднати саме Коло, Зірку й Блискавку — без Фону й Напису":"Коло, Зірку й Блискавку не згруповано — Group Layers (Згрупувати шари)");
+ck(g&&g.name.trim().toLowerCase()=="емблема",g?`групу названо «${g.name}», а потрібно «Емблема»`:"групу «Емблема» не створено");
+SEL=new Set();dr12();$$(".alb button,.grb button").forEach(b=>b.disabled=true);rec(p/9,er,9-p)}
+
+/* ---------- ПІДСУМОК ---------- */
+const THR=[[95,12],[88,11],[81,10],[74,9],[67,8],[60,7],[50,6],[40,5],[30,4],[20,3],[10,2],[0,1]];
+function gd(T){const x=T/N*100;return{pc:Math.round(x),g:THR.find(t=>x>=t[0]-1e-9)[1]}}
+const fx=v=>String(v).replace(".",",");
+function allErr(){const o=[];S.forEach((s,i)=>s.st=="done"&&s.errs.forEach(e=>o.push(`${i+1}. ${TK[i].n}: ${e}`)));return o}
+function lines(){const T=S.reduce((a,s)=>a+s.p,0),G=gd(T),E=allErr();return{T,G,E,L:["Підсумок: "+TASK,"Учень: "+ME.sn+" "+ME.fn+", клас "+ME.cl,"Дата: "+new Date().toLocaleDateString("uk-UA")+", "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"}),"Загальний результат: "+fx(T)+" з "+N+" балів","Орієнтовна оцінка: "+G.g+" з 12 ("+G.pc+"%)","Остаточна оцінка вчителя враховуватиме також кількість допущених помилок і виконаних спроб.","",...TK.map((t,i)=>`${i+1}. ${t.n}: `+(S[i].st=="done"?fx(S[i].p)+" б., спроб: "+S[i].att:"не виконано (0 б.)")),"","Кількість помилок: "+E.length,...E.map(e=>"• "+e)]}}
+let ZB=1,RC=null;
+function sum(){SCR="sum";cur=-1;window.scrollTo(0,0);const{T,G,E}=lines(),n=shown().filter(Boolean).length;
+$("#m").innerHTML=brand+head()+`<div class="card"><h2>Підсумок роботи стажера</h2><p>👤 <b>${esc(ME.sn)} ${esc(ME.fn)}</b>, ${esc(ME.cl)}</p>
+<div class="big">${logoSVG(shown(),1)}</div><p class="m" style="text-align:center;margin-top:0">Зібрано елементів логотипа: ${n} з ${N}</p>
+<h4>🔍 Тест на білборді: збільште логотип</h4><div class="vps"><div class="vpw">Вектор (ваш логотип)<div class="vp"><div class="zi" id="bv">${logoSVG(shown())}</div></div></div><div class="vpw">Якби це був растр<div class="vp"><div class="zi" id="br"></div></div></div></div>
+<div class="row" style="justify-content:center"><input type="range" id="bz" min="1" max="8" step=".5" value="1" style="width:220px"> <span id="bzv">100%</span></div>
+<p style="font-size:20px;margin:14px 0 4px"><b>${fx(T)} з ${N}</b> балів</p><p style="margin:0">Орієнтовна оцінка: <b style="font-size:24px" class="grad">${G.g}</b> з 12 <span class="m">(${G.pc}%)</span></p>
+<p class="m">Остаточна оцінка вчителя враховуватиме також кількість допущених помилок і виконаних спроб.</p>
+<table>${TK.map((t,i)=>`<tr><td>${i+1}. ${t.n}</td><td style="white-space:nowrap;text-align:right">${S[i].st=="done"?fx(S[i].p)+" / 1 <span class=m>(спроб: "+S[i].att+")</span>":"<span class=wn>не виконано</span>"}</td></tr>`).join("")}</table>
+<p><b>Помилок: ${E.length}</b></p>${E.length?`<ul>${E.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:"<p class=g>Без помилок! 🎉</p>"}
+<div class="row"><button id="sd" onclick="send(this)">Надіслати результат учителю</button><button class="s" onclick="sv()">Зберегти результат</button></div><div class="f" id="sm"></div></div>`;
+RC=document.createElement("canvas");RC.width=RC.height=56;$("#br").appendChild(RC);const im=new Image();im.onload=()=>{const x=RC.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,56,56);x.drawImage(im,0,0,56,56)};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(logoSVG(shown()));
+ZB=1;zb();$("#bz").oninput=e=>{ZB=+e.target.value;zb()}}
+function zb(){["#bv","#br"].forEach(s=>{const e=$(s);e.style.width=e.style.height=150*ZB+"px"});$("#bzv").textContent=Math.round(ZB*100)+"%"}
+const wr=(t,n)=>{const o=[];let c="";t.split(" ").forEach(w=>{if((c+" "+w).trim().length>n){o.push(c);c=w}else c=(c+" "+w).trim()});o.push(c);return o};
+function cv(){const L=lines().L.flatMap(l=>wr(l,80)),c=document.createElement("canvas");c.width=960;c.height=70+L.length*30;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#3a1f7a";x.fillRect(0,0,c.width,8);x.fillStyle="#1d2433";L.forEach((l,i)=>{x.font=(i==0?"bold 24px":"18px")+" Arial";x.fillText(l,30,50+i*30)});return c}
+async function send(b){const{T,G,E}=lines(),F={"Прізвище":ME.sn,"Ім'я":ME.fn,"Клас":ME.cl,"Бали":T,"Макс. балів":N,"Відсоток":G.pc,"Орієнтовна оцінка (12-бальна)":G.g};
+TK.forEach((t,i)=>F[`${i+1}. ${t.n}`]=S[i].st=="done"?fx(S[i].p)+" (спроб: "+S[i].att+")":"не виконано");
+F["Усього спроб"]=S.reduce((a,s)=>a+s.att,0);F["Кількість помилок"]=E.length;F["Допущені помилки"]=E.join("\n")||"немає";
+b.disabled=true;$("#sm").textContent="Надсилання…";
+try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({key:KEY,task:TASK,fields:F,image:{name:"vector_ps_"+ME.sn+"_"+ME.fn+".png",data:cv().toDataURL("image/png").split(",")[1]}})});$("#sm").innerHTML="<span class=g>Результат надіслано вчителю ✔</span>"}
+catch(e){b.disabled=false;$("#sm").innerHTML="<span class=r>Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз.</span>"}}
+function sv(){cv().toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="vector_ps_"+(ME.sn+"_"+ME.fn).replace(/[^\p{L}\p{N}_-]+/gu,"_")+".png";document.body.appendChild(a);a.click();a.remove();$("#sm").innerHTML="<span class=g>Зображення збережено ✔</span>"})}
+R();
+</script></body></html>
