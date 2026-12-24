@@ -1327,16 +1327,33 @@ function renderResult(){show('s-res');const R=calc();
  $('#rStat').innerHTML=`<div><b>${f(R.raw)} / ${MAX}</b>балів</div><div><b>${R.full} з ${A.tasks.length}</b>завдань повністю правильно</div><div><b>${R.hints} з ${HINTS_MAX}</b>підказок використано</div><div><b>${R.mins} хв</b>час виконання</div>
 `;$('#rPen').innerHTML=`Оцінка за бали: <b>${f(R.base)}</b>${R.hp?` · підказки: <b>−${f(R.hp)}</b>`:''}${R.ap?` · спроба ${A.n}: <b>−${f(R.ap)}</b>`:''} → точна оцінка <b>${f(R.exact)}</b> → округлено на твою користь: <b>${R.grade}</b>`;
  $('#rTable').innerHTML=`<tr><th>№</th><th>Тема</th><th>Результат</th><th>Бали</th><th>Підказка</th></tr>`+A.tasks.map((t,k)=>`<tr class="${t.st!=='done'?'none':t.frac===1?'good':t.frac>0?'part':'wrong'}"><td>${k+1}</td><td>Б${BANK[t.i].block}. ${esc(BANK[t.i].topic)}</td><td>${status(t)}${t.detail?` (${esc(t.detail)})`:''}</td><td>${t.st==='done'?t.score:0} / ${BANK[t.i].pts}</td><td>${t.hints?'так':'—'}</td></tr>`).join('');
- $('#rImg').src=buildCanvas().toDataURL('image/png');$('#sendMsg').textContent=A.sent?'Результат надіслано вчителю ✔':''}
+ $('#rImg').src=buildCanvas().toDataURL('image/png');sentView()}
 function fields(){const R=calc();const f=x=>String(x).replace('.',',');return {'Прізвище':A.me.sn,"Ім'я":A.me.fn,'Клас':A.me.cl,'Спроба':A.n,'Оцінка (12 б.)':R.grade,'Оцінка точна':f(R.exact),'Бали':f(R.raw),'Макс. балів':MAX,
  'Оцінка за бали':f(R.base),'Використано підказок':R.hints,'Штраф за підказки':f(R.hp),'Штраф за спробу':R.ap,'Здано':A.auto?'автоматично (час вийшов)':'учнем','Час виконання, хв':R.mins,
  'Виконано повністю правильно':`${R.full} з ${A.tasks.length}`,'Без відповіді':R.open,
  'Результати завдань':A.tasks.map((t,k)=>`${k+1}. Б${BANK[t.i].block} ${BANK[t.i].topic}: ${status(t)}${t.detail?' ('+t.detail+')':''}, ${t.st==='done'?f(t.score):0}/${BANK[t.i].pts}${t.hints?', підказка':''}`).join('\n'),
  'Варіанти завдань':A.tasks.map((t,k)=>`${k+1}${t.q.vid}`).join(' ')}}
-async function send(){const m=$('#sendMsg');m.textContent='Надсилання результату вчителю…';$('#resend').style.display='none';
- try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({key:KEY,task:TASK,fields:fields(),image:{name:'KR_9_python_'+(A.me.sn+'_'+A.me.fn).replace(/[^\p{L}\p{N}_-]+/gu,'_')+'_sproba'+A.n+'.png',data:buildCanvas().toDataURL('image/png').split(',')[1]}})});
-  A.sent=true;saveA();m.textContent='Результат надіслано вчителю ✔'}
- catch(e){m.textContent='Не вдалося надіслати. Перевір інтернет і натисни «Надіслати ще раз».';$('#resend').style.display='inline-block'}}
+/* Надсилання з підтвердженням: успіх — лише коли скрипт відповів {ok:true}, тобто рядок уже в таблиці.
+   id — номер здачі: той самий для повторів однієї спроби, новий для кожної нової спроби чи виправлення.
+   deliver повертає true, якщо вчитель отримав роботу; say показує учневі стан. */
+const SM={go:"Надсилання… Не закривай сторінку.",slow:"Ще надсилаємо, це може тривати до хвилини. Не закривай сторінку.",ok:"Учитель отримав твою роботу ✔",no:"Не вдалося підтвердити, що вчитель отримав роботу. Перевір інтернет і надішли ще раз: роботу не буде записано двічі.",no2:" Якщо знову не вийде, збережи зображення результату й надішли його вчителю."};
+const newSendId=()=>"z"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);
+let sendFails=0;
+async function postWork(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+ try{const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:c.signal}),j=await r.json();
+  if(!j||j.ok!==true)throw new Error(j&&j.error||"немає підтвердження")}finally{clearTimeout(t)}}
+async function deliver(make,say){const t=setTimeout(()=>say(SM.slow),8000);say(SM.go);
+ try{await postWork(make());sendFails=0;clearTimeout(t);say(SM.ok);return true}
+ catch(e){console.warn(e);sendFails++;clearTimeout(t);say(SM.no+(sendFails>1?SM.no2:""));return false}}
+function sentView(){$('#sendMsg').textContent=A.sent?(A.sid?SM.ok:'Результат уже надсилали з цього пристрою.'):'Учитель ще не отримав цю роботу. Натисни «Надіслати ще раз».';$('#resend').style.display=A.sent?'none':'inline-block'}
+async function send(){const a=A,here=()=>A===a&&a.finished;if(a.sending)return;
+ if(!a.sid||a.sidN!==a.n){a.sid=newSendId();a.sidN=a.n;saveA()}
+ $('#resend').style.display='none';Object.defineProperty(a,'sending',{value:true,configurable:true});
+ const ok=await deliver(()=>({key:KEY,task:TASK,id:a.sid,fields:fields(),image:{name:'KR_9_python_'+(a.me.sn+'_'+a.me.fn).replace(/[^\p{L}\p{N}_-]+/gu,'_')+'_sproba'+a.n+'.png',data:buildCanvas().toDataURL('image/png').split(',')[1]}}),t=>{if(here())$('#sendMsg').textContent=t});
+ delete a.sending;if(ok){a.sent=true;if(A===a)saveA()}
+ if(here())$('#resend').style.display=ok?'none':'inline-block'}
+/* нова спроба чи новий учень, поки цю роботу не підтверджено: попередити */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#again,#toStart')&&A&&A.finished&&!A.sent&&!confirm('Учитель ще не отримав цю роботу. Якщо продовжити, надіслати її вже не вийде. Продовжити?')){e.stopPropagation();e.preventDefault()}},true);
 $('#resend').addEventListener('click',send);
 $('#again').addEventListener('click',()=>{$('#agN').textContent=A.n+1;$('#agP').textContent=A.n;$('#agDlg').classList.add('show')});
 $('#agNo').addEventListener('click',()=>$('#agDlg').classList.remove('show'));
