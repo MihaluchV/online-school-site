@@ -1517,6 +1517,13 @@
          "file": "10-11/web-design/urok-5.html",
          "open": true,
          "new": true
+        },
+        {
+         "type": "trainer",
+         "title": "Інтерактивна структура веб-сторінки.",
+         "file": "10-11/web-design/struktura-html-storinky-trainer.html",
+         "open": true,
+         "new": true
         }
        ]
       },
