@@ -1520,8 +1520,8 @@
         },
         {
          "type": "trainer",
-         "title": "Інтерактивна структура веб-сторінки.",
-         "file": "10-11/web-design/struktura-html-storinky-trainer.html",
+         "title": "Інтерактивна структура веб-сторінки (інтерв'ю з браузером)",
+         "file": "https://mihaluchv.github.io/intrviy-brauzer-stryctura-web-page/",
          "open": true,
          "new": true
         }
@@ -1535,6 +1535,13 @@
          "type": "lesson",
          "title": "Інтерактивний урок 6",
          "file": "10-11/web-design/urok-6.html",
+         "open": true,
+         "new": true
+        },
+        {
+         "type": "trainer",
+         "title": "Текстові теги HTML",
+         "file": "https://mihaluchv.github.io/text-tags-web-page/",
          "open": true,
          "new": true
         }
