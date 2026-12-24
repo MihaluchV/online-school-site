@@ -1508,6 +1508,19 @@
        ]
       },
       {
+       "title": "Структура HTML-сторінки",
+       "desc": "Теги, атрибути й вкладеність, каркас HTML-документа, title, lang, charset і viewport; перша сторінка власного сайту",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 5",
+         "file": "10-11/web-design/urok-5.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
        "title": "Як браузер бачить сторінку",
        "desc": "Інтерактивна структура веб-сторінки.",
        "materials": [
@@ -1530,19 +1543,6 @@
          "file": "https://mihaluchv.github.io/text-tags-web-page/",
          "open": true,
          "new": false
-        }
-       ]
-      },
-      {
-       "title": "Структура HTML-сторінки",
-       "desc": "Теги, атрибути й вкладеність, каркас HTML-документа, title, lang, charset і viewport; перша сторінка власного сайту",
-       "materials": [
-        {
-         "type": "lesson",
-         "title": "Інтерактивний урок 5",
-         "file": "10-11/web-design/urok-5.html",
-         "open": true,
-         "new": true
         }
        ]
       }
