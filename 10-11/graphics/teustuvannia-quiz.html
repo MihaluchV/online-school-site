@@ -471,18 +471,30 @@ function summary(){S.finished=true;save();const{T,pc,g,errs}=totals(),att=S.att.
   $("#m").innerHTML=`<div class="hero"><h1>Кампанію «Еко-ярмарок» здано!</h1><div>${esc(S.me.sn)} ${esc(S.me.fn)}, ${esc(S.me.cl)}</div></div><div class="card"><p style="font-size:20px;margin:0"><b>${num(T)} з ${MAX}</b> балів (${pc}%)</p><p style="margin:4px 0">Орієнтовна оцінка: <b style="font-size:30px">${g}</b> з 12</p><p class="m">${NOTE}</p>
   <table>${TASKS.map((t,i)=>`<tr><td>${i+1}. ${t[0]}</td><td style="text-align:right;white-space:nowrap">${taskLine(i)}</td></tr>`).join("")}</table>
   <p><b>Помилок: ${errs.length}. Перевірок (спроб): ${att}.</b></p>${errs.length?`<ul>${errs.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:"<p>Без жодної помилки! 🎉</p>"}
-  <div class="row"><button id="sd">Надіслати результат учителю</button><button class="s" id="sv">Зберегти результат</button><button class="s" id="nw">Новий учень</button></div><div class="fb" id="sm">${S.sent?"Результат уже надіслано ✔":""}</div></div>`;
+  <div class="row"><button id="sd">Надіслати результат учителю</button><button class="s" id="sv">Зберегти результат</button><button class="s" id="nw">Новий учень</button></div><div class="fb" id="sm">${S.sent?(S.sid?SM.ok:"Результат уже надсилали з цього пристрою."):""}</div></div>`;
   $("#sd").disabled=S.sent;$("#sd").onclick=send;$("#sv").onclick=saveImg;
   $("#nw").onclick=()=>{if(confirm(S.sent?"Почати заново?":"Результат ще не надіслано. Усе одно почати заново?")){S=blank();save();start()}};scrollTo(0,0)}
 function summaryCanvas(){const{T,pc,g,errs}=totals();const L=["Підсумок: "+TASK+" (еко-ярмарок)","Учень: "+S.me.sn+" "+S.me.fn+", клас "+S.me.cl,"Дата: "+S.date,"Результат: "+num(T)+" з "+MAX+" балів ("+pc+"%)","Орієнтовна оцінка: "+g+" з 12",NOTE,"",...TASKS.map((t,i)=>(i+1)+". "+t[0]+": "+taskLine(i)),"","Кількість помилок: "+errs.length,...errs.map(e=>"• "+e)];
   const c=cnv(900,10),x=c.getContext("2d");x.font="18px Arial";const out=[];L.forEach(l=>{let cur="";l.split(" ").forEach(w=>{const n=cur?cur+" "+w:w;if(x.measureText(n).width>830&&cur){out.push(cur);cur=w}else cur=n});out.push(cur)});
   c.height=60+out.length*28;x.fillStyle="#fff";x.fillRect(0,0,900,c.height);x.fillStyle="#1f7a4d";x.fillRect(0,0,900,10);x.fillStyle="#16261d";out.forEach((l,i)=>{x.font=i?"18px Arial":"bold 23px Arial";x.fillText(l,30,48+i*28)});return c}
 const fileName=()=>("photoshop_raster_"+S.me.sn+"_"+S.me.fn).replace(/[^\p{L}\p{N}_-]+/gu,"_")+".png";
-async function send(){const b=$("#sd"),{T,pc,g,errs}=totals();b.disabled=true;$("#sm").textContent="Надсилання…";
+/* Надсилання з підтвердженням: успіх — лише коли скрипт відповів {ok:true}, тобто рядок уже в таблиці.
+   id — номер здачі: той самий для повторів однієї спроби, новий для кожної нової спроби чи виправлення.
+   deliver повертає true, якщо вчитель отримав роботу; say показує учневі стан. */
+const SM={go:"Надсилання… Не закривайте сторінку.",slow:"Ще надсилаємо, це може тривати до хвилини. Не закривайте сторінку.",ok:"Учитель отримав вашу роботу ✔",no:"Не вдалося підтвердити, що вчитель отримав роботу. Перевірте інтернет і надішліть ще раз: роботу не буде записано двічі.",no2:" Якщо знову не вийде, збережіть зображення результату й надішліть його вчителю."};
+const newSendId=()=>"z"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);
+let sendFails=0;
+async function postWork(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+ try{const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:c.signal}),j=await r.json();
+  if(!j||j.ok!==true)throw new Error(j&&j.error||"немає підтвердження")}finally{clearTimeout(t)}}
+async function deliver(make,say){const t=setTimeout(()=>say(SM.slow),8000);say(SM.go);
+ try{await postWork(make());sendFails=0;clearTimeout(t);say(SM.ok);return true}
+ catch(e){console.warn(e);sendFails++;clearTimeout(t);say(SM.no+(sendFails>1?SM.no2:""));return false}}
+async function send(){const b=$("#sd"),{T,pc,g,errs}=totals(),s=S;b.disabled=true;if(!s.sid){s.sid=newSendId();save()}
   const F={"Прізвище":S.me.sn,"Ім'я":S.me.fn,"Клас":S.me.cl,"Бали":T,"Макс. балів":MAX,"Відсоток":pc,"Орієнтовна оцінка (12-бальна)":g};
   TASKS.forEach((t,i)=>F[(i+1)+". "+t[0]]=taskLine(i));F["Кількість спроб"]=S.att.reduce((a,c)=>a+c,0);F["Кількість помилок"]=errs.length;F["Допущені помилки"]=errs.join("\n")||"немає";
-  try{await post({key:KEY,task:TASK,fields:F,image:{name:fileName(),data:summaryCanvas().toDataURL("image/png").split(",")[1]}});S.sent=true;save();$("#sm").textContent="Результат надіслано вчителю ✔"}
-  catch(e){b.disabled=false;$("#sm").textContent="Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз."}}
+  const ok=await deliver(()=>({key:KEY,task:TASK,id:s.sid,fields:F,image:{name:fileName(),data:summaryCanvas().toDataURL("image/png").split(",")[1]}}),t=>{if(S===s)$("#sm").textContent=t});
+  if(ok)s.sent=true;if(S!==s)return;if(ok)save();else b.disabled=false}
 function saveImg(){summaryCanvas().toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fileName();document.body.append(a);a.click();a.remove();$("#sm").textContent="Зображення збережено ✔"})}
 addEventListener("resize",()=>{const p=panes[S.cur];if(p){const b=$(".b",p);b.redraw&&b.redraw()}});
 if(S.finished){summary()}else if(S.started){shell();open(S.cur)}else start();
