@@ -1374,13 +1374,31 @@ function renderResult(){show('s-res');const R=calc(),mins=Math.max(1,Math.round(
  $('#rWho').textContent=`${A.me.sn} ${A.me.fn}, ${A.me.cl} · спроба ${A.n}`;$('#rGrade').textContent=R.grade;
  $('#rStat').innerHTML=`<div><b>${R.raw} / ${MAX}</b>балів</div><div><b>${R.err}</b>невиконаних вимог</div><div><b>${hints}</b>підказок використано</div><div><b>${mins} хв</b>час виконання</div>`;
  $('#rTable').innerHTML='<tr><th>Завдання</th><th>Бали</th><th>Не виконано</th></tr>'+R.rows.map(r=>`<tr><td>${esc(r.t)}</td><td>${r.p} / ${r.m}</td><td>${r.c.filter(x=>!x[1]).map(x=>esc(x[0])).join('<br>')||'—'}</td></tr>`).join('');
- $('#rSum').textContent=summary();$('#sendMsg').textContent=A.sent?'Результат надіслано вчителю ✔':''}
+ $('#rSum').textContent=summary();sentView()}
 function fields(){const R=calc(),mins=Math.max(1,Math.round(((A.end||Date.now())-A.start)/60000)),hints=Object.values(A.h||{}).reduce((s,x)=>s+x,0);
  return {'Прізвище':A.me.sn,"Ім'я":A.me.fn,'Клас':A.me.cl,'Спроба':A.n,'Орієнтовна оцінка (12-бальна)':R.grade,'Бали':R.raw,'Макс. балів':MAX,'Кількість помилок':R.err,'Використано підказок':hints,'Час виконання, хв':mins,
   'Результати завдань':R.rows.map((r,k)=>`${k+1}. ${r.t}: ${r.p}/${r.m}`+(r.p<r.m?' (не виконано: '+r.c.filter(x=>!x[1]).map(x=>x[0]).join('; ')+')':'')).join('\n'),'Підсумок проєкту':summary().slice(0,3500)}}
-async function send(){const m=$('#sendMsg');m.textContent='Надсилання результату вчителю…';$('#resend').style.display='none';
- try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({key:KEY,task:TASK,fields:fields()})});A.sent=true;saveA();m.textContent='Результат надіслано вчителю ✔'}
- catch(e){m.textContent='Не вдалося надіслати. Перевір інтернет і натисни «Надіслати ще раз».';$('#resend').style.display='inline-block'}}
+/* Надсилання з підтвердженням: успіх — лише коли скрипт відповів {ok:true}, тобто рядок уже в таблиці.
+   id — номер здачі: той самий для повторів однієї спроби, новий для кожної нової спроби чи виправлення.
+   deliver повертає true, якщо вчитель отримав роботу; say показує учневі стан. */
+const SM={go:"Надсилання… Не закривай сторінку.",slow:"Ще надсилаємо, це може тривати до хвилини. Не закривай сторінку.",ok:"Учитель отримав твою роботу ✔",no:"Не вдалося підтвердити, що вчитель отримав роботу. Перевір інтернет і надішли ще раз: роботу не буде записано двічі.",no2:" Якщо знову не вийде, збережи зображення результату й надішли його вчителю."};
+const newSendId=()=>"z"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);
+let sendFails=0;
+async function postWork(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+ try{const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:c.signal}),j=await r.json();
+  if(!j||j.ok!==true)throw new Error(j&&j.error||"немає підтвердження")}finally{clearTimeout(t)}}
+async function deliver(make,say){const t=setTimeout(()=>say(SM.slow),8000);say(SM.go);
+ try{await postWork(make());sendFails=0;clearTimeout(t);say(SM.ok);return true}
+ catch(e){console.warn(e);sendFails++;clearTimeout(t);say(SM.no+(sendFails>1?SM.no2:""));return false}}
+function sentView(){$('#sendMsg').textContent=A.sent?(A.sid?SM.ok:'Результат уже надсилали з цього пристрою.'):'Учитель ще не отримав цю роботу. Натисни «Надіслати ще раз».';$('#resend').style.display=A.sent?'none':'inline-block'}
+let sendingId='';
+/* «Виправити й надіслати знову» збільшує A.n, тому виправлена робота отримує новий номер здачі */
+async function send(){const a=A,n=a.n,here=()=>A===a&&a.n===n&&a.finished;
+ if(!a.sid||a.sidN!==n){a.sid=newSendId();a.sidN=n;saveA()}
+ const id=a.sid;if(sendingId===id)return;sendingId=id;$('#resend').style.display='none';
+ const ok=await deliver(()=>({key:KEY,task:TASK,id,fields:fields()}),t=>{if(here())$('#sendMsg').textContent=t});
+ if(sendingId===id)sendingId='';if(ok&&A===a&&a.n===n){a.sent=true;saveA()}
+ if(here())$('#resend').style.display=ok?'none':'inline-block'}
 $('#resend').addEventListener('click',send);
 $('#fix').addEventListener('click',()=>{A.finished=false;A.n++;saveA();renderWork()});
 $('#copySum').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());toast('Скопійовано')}catch(e){toast('Не вдалося скопіювати')}});
