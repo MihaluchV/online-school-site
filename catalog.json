@@ -1585,6 +1585,19 @@
          "new": false
         }
        ]
+      },
+      {
+       "title": "Таблиці та семантична структура",
+       "desc": "Таблиці із заголовками й назвою, семантичні теги header, nav, main, section, article і footer; каркас і таблиця на власному сайті",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 8",
+         "file": "10-11/web-design/urok-8.html",
+         "open": true,
+         "new": true
+        }
+       ]
       }
      ]
     },
