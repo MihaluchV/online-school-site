@@ -60,7 +60,7 @@ const num=v=>v===undefined||String(v).trim()===""?NaN:Number(String(v).replace("
 const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
 
 /* ---------- стан ---------- */
-const fresh=()=>({me:{sn:"",fn:"",cl:""},view:"start",cur:0,ans:[{},{},{},{},{},{},{},{}],att:[0,0,0,0,0,0,0,0],best:[0,0,0,0,0,0,0,0],log:[[],[],[],[],[],[],[],[]],msg:["","","","","","","",""],skip:[],code:"",manual:false,date:"",sent:false});
+const fresh=()=>({me:{sn:"",fn:"",cl:""},view:"start",cur:0,ans:[{},{},{},{},{},{},{},{}],att:[0,0,0,0,0,0,0,0],best:[0,0,0,0,0,0,0,0],log:[[],[],[],[],[],[],[],[]],msg:["","","","","","","",""],skip:[],code:"",manual:false,date:"",sent:false,sid:""});
 let D=fresh();
 try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.me&&Array.isArray(s.ans))D=Object.assign(fresh(),s)}catch(e){}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(D))}catch(e){}};
@@ -440,13 +440,15 @@ function totals(){const s=Math.round(D.best.reduce((a,b)=>a+b,0)*100)/100;return
 const allErr=()=>T.flatMap((t,i)=>D.att[i]?D.log[i].map(e=>`Завдання ${i+1}, ${e}`):[`Завдання ${i+1}: не виконано.`]);
 const errCount=()=>D.log.reduce((s,l,i)=>s+(i===7&&D.manual?0:l.length),0);
 const NOTE="Остаточна оцінка вчителя враховуватиме також кількість допущених помилок і виконаних спроб.";
+const SENT='<b class="g">Учитель отримав твою роботу ✔</b>';
 function summary(m){const{s,pc,g}=totals(),er=allErr();
 m.innerHTML=`<div class="hero"><h1>🏁 Підсумок</h1><p>${esc(D.me.sn)} ${esc(D.me.fn)}, ${esc(D.me.cl)} · ${esc(D.date)}</p></div>
+<div class="card"><p style="margin:0 0 8px"><b>Не забудь надіслати результат!</b> Без цього вчитель його не побачить. Дочекайся напису «Учитель отримав твою роботу».</p>
+<div class="row"><button type="button" id="sd">Відправити результат вчителю</button><button type="button" class="s" id="sv">Зберегти результат</button></div><div class="f" id="sm" role="status">${D.sent?(D.sid?SENT:"Результат уже надсилали з цього пристрою."):""}</div></div>
 <div class="card"><p style="font-size:20px;margin:0"><b>${fmt(s)} з ${MAX}</b> балів</p><p style="margin:6px 0">Орієнтовна оцінка: <b style="font-size:26px">${g}</b> з 12 <span class="m">(${pc}%)</span></p>
 <p class="m">${NOTE}${D.manual?" Бали за код учитель додасть після ручної перевірки.":""}</p>
 <table>${T.map((t,i)=>`<tr><td>${i+1}. ${t.name}<br><span class="m">спроб: ${D.att[i]} з ${tries(i)}</span></td><td>${i===7&&D.manual?"перевірить учитель":fmt(D.best[i])+" / "+t.pts}</td></tr>`).join("")}</table>
 <h3>Помилки в усіх спробах: ${errCount()}</h3>${er.length?`<ul>${er.map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`:'<p class="g">Без помилок! 🎉</p>'}
-<div class="row"><button type="button" id="sd">Надіслати результат учителю</button><button type="button" class="s" id="sv">Зберегти результат</button></div><div class="f" id="sm">${D.sent?"Результат уже надіслано вчителю ✔":""}</div>
 <div class="row"><button type="button" class="s" id="new">Новий учень на цьому пристрої</button></div></div>`;
 $("#sd").disabled=D.sent;$("#sd").onclick=send;$("#sv").onclick=saveImg;
 $("#new").onclick=()=>{if(confirm(D.sent?"Очистити результати й почати заново?":"Результат ще не надіслано вчителю. Все одно очистити?")){D=fresh();save();render()}}}
@@ -461,13 +463,25 @@ if(D.code.trim()){add("");add("Код учня:","bold 18px Arial");add(D.code,"
 c.width=900;c.height=60+L.length*26;x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
 L.forEach(([t,f,col],i)=>{x.font=f;x.fillStyle=col;x.fillText(t,30,45+i*26)});return c}
 const fileName=()=>"python_dict_"+(D.me.sn+"_"+D.me.fn).replace(/[^\p{L}\p{N}_-]+/gu,"_")+".png";
-async function send(){const{s,pc,g}=totals(),b=$("#sd");
+/* Надсилання з підтвердженням: успіх — лише коли скрипт відповів {ok:true}, тобто рядок уже в таблиці.
+   Номер здачі D.sid той самий для всіх повторів, тож скрипт не запише роботу двічі. */
+async function postWork(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+try{const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:c.signal}),j=await r.json();
+if(!j||j.ok!==true)throw new Error(j&&j.error||"немає підтвердження")}finally{clearTimeout(t)}}
+let fails=0;
+async function send(){const{s,pc,g}=totals(),b=$("#sd"),me=D;
 const F={"Прізвище":D.me.sn,"Ім'я":D.me.fn,"Клас":D.me.cl,"Бали":s,"Макс. балів":MAX,"Відсоток":pc,"Орієнтовна оцінка (12-бальна)":g};
 T.forEach((t,i)=>F[(i+1)+". "+t.name]=(i===7&&D.manual?"на ручну перевірку":fmt(D.best[i])+" з "+t.pts)+" (спроб: "+D.att[i]+")");
 F["Кількість помилок"]=errCount();F["Кількість спроб"]=D.att.reduce((a,b)=>a+b,0);F["Допущені помилки"]=allErr().join("\n")||"немає";F["Код учня"]=D.code||"—";
-b.disabled=true;$("#sm").textContent="Надсилання…";
-try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({key:KEY,task:TASK,fields:F,image:{name:fileName(),data:makeImage().toDataURL("image/png").split(",")[1]}})});D.sent=true;save();$("#sm").textContent="Результат надіслано вчителю ✔"}
-catch(e){b.disabled=false;$("#sm").textContent="Не вдалося надіслати. Перевір інтернет і спробуй ще раз."}}
-function saveImg(){makeImage().toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fileName();document.body.appendChild(a);a.click();a.remove();$("#sm").textContent="Зображення збережено ✔"})}
+if(!D.sid){D.sid="z"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);save()}
+const say=h=>{const e=$("#sm");if(e&&D===me)e.innerHTML=h};
+b.disabled=true;$("#new").disabled=true;say("Надсилання… Не закривай сторінку.");
+const slow=setTimeout(()=>say("Ще надсилаємо, це може тривати до хвилини. Не закривай сторінку."),8000);
+try{await postWork({key:KEY,task:TASK,id:D.sid,fields:F,image:{name:fileName(),data:makeImage().toDataURL("image/png").split(",")[1]}});
+D.sent=true;fails=0;save();b.textContent="Відправлено";say(SENT)}
+catch(e){fails++;b.disabled=false;b.textContent="Повторити надсилання";
+say('<b class="r">Не вдалося підтвердити, що вчитель отримав роботу.</b> Перевір інтернет і натисни «Повторити надсилання». Роботу не буде записано двічі.'+(fails>1?" Якщо знову не вийде, натисни «Зберегти результат» і надішли зображення вчителю.":""))}
+finally{clearTimeout(slow);$("#new").disabled=false}}
+function saveImg(){makeImage().toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fileName();document.body.appendChild(a);a.click();a.remove();$("#sm").innerHTML=(D.sent?SENT+"<br>":"")+"Зображення збережено ✔"+(D.sent?"":" Але вчителю роботу ще не надіслано.")})}
 render();
 </script></body></html>
