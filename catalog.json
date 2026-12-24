@@ -1561,32 +1561,6 @@
        ]
       },
       {
-       "title": "Як браузер бачить сторінку",
-       "desc": "Інтерактивна структура веб-сторінки.",
-       "materials": [
-        {
-         "type": "trainer",
-         "title": "",
-         "file": "https://mihaluchv.github.io/intrviy-brauzer-stryctura-web-page/",
-         "open": true,
-         "new": false
-        }
-       ]
-      },
-      {
-       "title": "Текстові теги HTML",
-       "desc": "",
-       "materials": [
-        {
-         "type": "trainer",
-         "title": "",
-         "file": "https://mihaluchv.github.io/text-tags-web-page/",
-         "open": true,
-         "new": false
-        }
-       ]
-      },
-      {
        "title": "Таблиці та семантична структура",
        "desc": "Таблиці із заголовками й назвою, семантичні теги header, nav, main, section, article і footer; каркас і таблиця на власному сайті",
        "materials": [
