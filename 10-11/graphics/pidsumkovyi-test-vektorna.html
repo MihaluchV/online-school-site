@@ -475,12 +475,27 @@ ZB=1;zb();$("#bz").oninput=e=>{ZB=+e.target.value;zb()}}
 function zb(){["#bv","#br"].forEach(s=>{const e=$(s);e.style.width=e.style.height=150*ZB+"px"});$("#bzv").textContent=Math.round(ZB*100)+"%"}
 const wr=(t,n)=>{const o=[];let c="";t.split(" ").forEach(w=>{if((c+" "+w).trim().length>n){o.push(c);c=w}else c=(c+" "+w).trim()});o.push(c);return o};
 function cv(){const L=lines().L.flatMap(l=>wr(l,80)),c=document.createElement("canvas");c.width=960;c.height=70+L.length*30;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#3a1f7a";x.fillRect(0,0,c.width,8);x.fillStyle="#1d2433";L.forEach((l,i)=>{x.font=(i==0?"bold 24px":"18px")+" Arial";x.fillText(l,30,50+i*30)});return c}
+/* Надсилання з підтвердженням: успіх — лише коли скрипт відповів {ok:true}, тобто рядок уже в таблиці.
+   id — номер здачі: той самий для повторів однієї спроби, новий для кожної нової спроби чи виправлення.
+   deliver повертає true, якщо вчитель отримав роботу; say показує учневі стан. */
+const SM={go:"Надсилання… Не закривайте сторінку.",slow:"Ще надсилаємо, це може тривати до хвилини. Не закривайте сторінку.",ok:"Учитель отримав вашу роботу ✔",no:"Не вдалося підтвердити, що вчитель отримав роботу. Перевірте інтернет і надішліть ще раз: роботу не буде записано двічі.",no2:" Якщо знову не вийде, збережіть зображення результату й надішліть його вчителю."};
+const newSendId=()=>"z"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);
+let sendFails=0;
+async function postWork(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+ try{const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:c.signal}),j=await r.json();
+  if(!j||j.ok!==true)throw new Error(j&&j.error||"немає підтвердження")}finally{clearTimeout(t)}}
+async function deliver(make,say){const t=setTimeout(()=>say(SM.slow),8000);say(SM.go);
+ try{await postWork(make());sendFails=0;clearTimeout(t);say(SM.ok);return true}
+ catch(e){console.warn(e);sendFails++;clearTimeout(t);say(SM.no+(sendFails>1?SM.no2:""));return false}}
+/* До завдань можна повернутися й після здачі: інший результат — інша здача, тож і новий номер */
+let sendId="",sendSig="";
 async function send(b){const{T,G,E}=lines(),F={"Прізвище":ME.sn,"Ім'я":ME.fn,"Клас":ME.cl,"Бали":T,"Макс. балів":N,"Відсоток":G.pc,"Орієнтовна оцінка (12-бальна)":G.g};
 TK.forEach((t,i)=>F[`${i+1}. ${t.n}`]=S[i].st=="done"?fx(S[i].p)+" (спроб: "+S[i].att+")":"не виконано");
 F["Усього спроб"]=S.reduce((a,s)=>a+s.att,0);F["Кількість помилок"]=E.length;F["Допущені помилки"]=E.join("\n")||"немає";
-b.disabled=true;$("#sm").textContent="Надсилання…";
-try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({key:KEY,task:TASK,fields:F,image:{name:"vector_ps_"+ME.sn+"_"+ME.fn+".png",data:cv().toDataURL("image/png").split(",")[1]}})});$("#sm").innerHTML="<span class=g>Результат надіслано вчителю ✔</span>"}
-catch(e){b.disabled=false;$("#sm").innerHTML="<span class=r>Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз.</span>"}}
+const sig=JSON.stringify(F);if(sig!==sendSig){sendSig=sig;sendId=newSendId()}
+const id=sendId,say=t=>{if(b.isConnected)$("#sm").innerHTML=`<span class="${t===SM.ok?"g":t.startsWith(SM.no)?"r":"m"}">${t}</span>`};b.disabled=true;
+const ok=await deliver(()=>({key:KEY,task:TASK,id,fields:F,image:{name:"vector_ps_"+ME.sn+"_"+ME.fn+".png",data:cv().toDataURL("image/png").split(",")[1]}}),say);
+if(!ok)b.disabled=false}
 function sv(){cv().toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="vector_ps_"+(ME.sn+"_"+ME.fn).replace(/[^\p{L}\p{N}_-]+/gu,"_")+".png";document.body.appendChild(a);a.click();a.remove();$("#sm").innerHTML="<span class=g>Зображення збережено ✔</span>"})}
 R();
 </script></body></html>
