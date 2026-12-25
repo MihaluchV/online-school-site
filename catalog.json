@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -1568,6 +1568,19 @@
          "type": "lesson",
          "title": "Інтерактивний урок 8",
          "file": "10-11/web-design/urok-8.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
+       "title": "Підключення CSS і селектори",
+       "desc": "Правила CSS, файл style.css, селектори тегу, класу, id та вкладені, каскад і успадкування; перші кольори власного сайту",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 9",
+         "file": "10-11/web-design/urok-9.html",
          "open": true,
          "new": true
         }
