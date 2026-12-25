@@ -1539,9 +1539,16 @@
          "new": true
         },
         {
-         "type": "trainer",
+         "type": "praktykum",
          "title": "Текстові теги HTML",
          "file": "https://mihaluchv.github.io/text-tags-web-page/",
+         "open": true,
+         "new": true
+        },
+        {
+         "type": "praktykum",
+         "title": "Списки мовою HTML",
+         "file": "https://mihaluchv.github.io/list-tages-webpages/",
          "open": true,
          "new": true
         }
@@ -1555,6 +1562,13 @@
          "type": "lesson",
          "title": "Інтерактивний урок 7",
          "file": "10-11/web-design/urok-7.html",
+         "open": true,
+         "new": true
+        },
+        {
+         "type": "praktykum",
+         "title": "Dеб-студії «Гіперлінк»!",
+         "file": "https://mihaluchv.github.io/html-link-test/",
          "open": true,
          "new": true
         }
