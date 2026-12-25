@@ -1599,6 +1599,19 @@
          "new": true
         }
        ]
+      },
+      {
+       "title": "Блокова модель",
+       "desc": "Відступи padding і margin, рамки, ширина блока, box-sizing, одинарні лінії таблиці; перша картка на власному сайті",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 10",
+         "file": "10-11/web-design/urok-10.html",
+         "open": true,
+         "new": true
+        }
+       ]
       }
      ]
     },
