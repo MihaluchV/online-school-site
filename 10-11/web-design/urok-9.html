@@ -3998,7 +3998,11 @@ hwInfo();
 checkList($('#rzErr'),['Частина вмісту лишилася поза header, nav, main і footer','На сторінці два main: другий додано замість section','Розділ section починається одразу з абзацу, без заголовка','Каркас є на головній, а на інших сторінках забутий','header переплутано з head, і назва сайту опинилася у службовій частині'],S.rz||(S.rz=[]),n=>`<p class="soft" style="margin-top:10px">${n?`Позначено: ${n}. Виправ це у своєму сайті зараз або вдома.`:'Познач пункти, які впізнаєш у своїй роботі.'}</p>`);
 
 /* ================== ПРАВИЛА CSS ================== */
-const rulesOf=css=>{const o=[];try{const sh=new CSSStyleSheet();sh.replaceSync(css||'');for(const r of sh.cssRules)if(r.selectorText)o.push({s:r.selectorText,st:r.style,parts:r.selectorText.split(',').map(x=>x.trim())})}catch(e){}return o};
+const rawRules=css=>{const o=[];try{const sh=new CSSStyleSheet();sh.replaceSync(css||'');for(const r of sh.cssRules)if(r.selectorText)o.push({s:r.selectorText,st:r.style,parts:r.selectorText.split(',').map(x=>x.trim())})}catch(e){}return o};
+/* змінні з :root (html, body): назва → значення */
+const varsOf=css=>{const o={};for(const r of rawRules(css))if(r.parts.some(p=>/^(:root|html|body)$/.test(p)))for(const n of r.st)if(n.startsWith('--'))o[n]=r.st.getPropertyValue(n).trim();return o};
+const expand=(css,V)=>{V=V||varsOf(css);for(let i=0;i<6&&/var\(/.test(css);i++)css=css.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g,(m,n,f)=>V[n]!=null?V[n]:f!=null?f:'nevidomo');return css};
+const rulesOf=(css,V)=>{const o=[];try{const sh=new CSSStyleSheet();sh.replaceSync(expand(css||'',V));for(const r of sh.cssRules)if(r.selectorText)o.push({s:r.selectorText,st:r.style,parts:r.selectorText.split(',').map(x=>x.trim())})}catch(e){}return o};
 const pick=(d,s)=>{try{return [...d.querySelectorAll(s.replace(/::?(hover|focus|active|visited|focus-visible|before|after)\b/g,''))]}catch(e){return []}};
 const cssOf=(F,n)=>qa(doc(F[n]),'head link[href]').filter(l=>/\bstylesheet\b/i.test(l.rel)).map(l=>WD.join(n,l.getAttribute('href'))).filter(x=>x&&F[x]!=null);
 const linkAll=(F,css)=>{for(const n of pages(F)){if(cssOf(F,n).includes(css))continue;const l=qa(doc(F[n]),'link');if(!l.length)return `${n}: немає тегу link`;if(qa(doc(F[n]),'body link').length)return `${n}: link має стояти в head`;return `${n}: перевір rel і href у тегу link`}return true};
@@ -4147,7 +4151,7 @@ const hitAny=(F,s)=>pages(F).some(n=>pick(doc(F[n]),s).length);
 const isNavA=s=>/^(?=.*\bnav\b)(?:.*[\s>])a(:[\w-]+)?$/.test(s);
 const readable=(d,s,F)=>{const R=pageRules(F,'index.html'),b=d.body,bg=rgb(own(d,R,b,'background-color')),c=rgb(own(d,R,b,'color'));if(!bg||!c)return 'спершу задай для body обидва кольори';
  const k=contr(bg,c);if(k<4.5)return `контраст тексту й тла ${num(k)}, а потрібно від 4,5`;
- const a=qa(d,'nav a')[0];if(a){const ac=rgb(own(d,R,a,'color'));let ab=null;for(let q=a;q&&!ab;q=q.parentElement)ab=rgb(own(d,R,q,'background-color'));if(ac&&ab){const z=contr(ac,ab);if(z<4.5)return `контраст меню ${num(z)}, а потрібно від 4,5`}}return true};
+ const a=qa(d,'nav a')[0];if(a){const ac=rgb(own(d,R,a,'color'));let ab=null;for(let q=a;q&&!ab;q=q.parentElement){if(/gradient|url/.test(own(d,R,q,'background-image')||''))break;ab=rgb(own(d,R,q,'background-color'))}if(ac&&ab){const z=contr(ac,ab);if(z<4.5)return `контраст меню ${num(z)}, а потрібно від 4,5`}}return true};
 const HASCSS={k:'dom',l:'Файл style.css підключено до кожної сторінки',t:(d,s,F)=>F['style.css']==null?'файлу style.css ще немає':linkAll(F,'style.css')};
 const PC=[HASCSS,
  {k:'dom',l:'Для body задано колір тексту й колір тла',t:(d,s,F)=>{const R=pageRules(F,'index.html');if(!R.some(r=>r.parts.includes('body')))return 'правила для body ще немає';const c=own(d,R,d.body,'color'),b=own(d,R,d.body,'background-color');return !!c&&!!b||(c?'додай background-color':'додай color')}},
