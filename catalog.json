@@ -1625,6 +1625,19 @@
          "new": true
         }
        ]
+      },
+      {
+       "title": "Властивість display і позиціонування",
+       "desc": "Властивість display, меню в рядок, приховування елементів; position relative, absolute і sticky; липке меню та позначка на картці власного сайту",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 12",
+         "file": "10-11/web-design/urok-12.html",
+         "open": true,
+         "new": true
+        }
+       ]
       }
      ]
     },
