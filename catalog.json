@@ -1651,6 +1651,19 @@
          "new": true
         }
        ]
+      },
+      {
+       "title": "CSS Grid",
+       "desc": "Сітка зі стовпців і рядів, частки fr, repeat, auto-fit і minmax, широка картка; вибір між Grid і Flexbox і каталог на власному сайті",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 14",
+         "file": "10-11/web-design/urok-14.html",
+         "open": true,
+         "new": true
+        }
+       ]
       }
      ]
     },
