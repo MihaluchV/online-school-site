@@ -99,3 +99,6 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywher
 .icb svg{width:22px;height:22px}
 .icb:hover{border-color:var(--t)}
 .icb.on{background:var(--t);border-color:var(--t);color:#fff}
+.nw{display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.nw.on{background:var(--amber);color:#2a1700}
+.nw.off{background:light-dark(#F1F5F9,#1A2540);color:var(--mut)}

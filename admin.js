@@ -12,6 +12,16 @@
   const isLock = k => TD(k).lockable;
   const usage = k => { let n = 0; cat.classes.forEach(C => C.sections.forEach(S => S.topics.forEach(T => T.materials.forEach(m => { if (m.type === k) n++; })))); return n; };
   const defType = pref => { const v = cat.typeDefs.filter(t => !t.hidden); return (v.find(t => t.id === pref) || v[0] || cat.typeDefs[0] || { id: pref }).id; };
+  /* «Нові матеріали»: позначка тримається newDays днів від додавання (для контрольних і тестів — від відкриття) */
+  const DAY = 864e5;
+  const nowIso = () => new Date().toISOString();
+  const newDays = () => Math.max(0, +((cat.settings || {}).newDays ?? 7) || 0);
+  function newLeft(m) {
+    if (!m.file || m.noNew || !newDays() || (isLock(m.type) && !m.open)) return 0;
+    const t = Date.parse(isLock(m.type) ? (m.opened || m.added) : m.added);
+    return isNaN(t) ? 0 : Math.max(0, Math.ceil((t + newDays() * DAY - Date.now()) / DAY));
+  }
+  const markNew = m => { m.added = m.added || nowIso(); if (isLock(m.type) && m.open) m.opened = nowIso(); else m.added = nowIso(); m.noNew = false; };
   const syncTypes = () => { cat.types = {}; cat.typeDefs.forEach(t => { cat.types[t.id] = t.name; }); };
 
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -28,7 +38,7 @@
   let tt;
   function toast(t, isErr) {
     const e = $('#toast'); e.innerHTML = t; e.className = 'toast show' + (isErr ? ' err' : '');
-    clearTimeout(tt); tt = setTimeout(() => e.classList.remove('show'), isErr ? 6000 : 3500);
+    clearTimeout(tt); tt = setTimeout(() => e.classList.remove('show'), Math.max(isErr ? 6000 : 3500, String(t).length * 55));
   }
   function status() {
     st.textContent = busy ? 'Зачекайте…' : !user ? 'Вхід не виконано' : !cat ? 'Не підключено' : dirty ? 'Є незбережені зміни' : connected ? 'Збережено на GitHub' : 'Без GitHub';
@@ -106,14 +116,28 @@
   }
 
   /* ---------- завантаження й збереження каталогу ---------- */
+  let migrated = false, migMsg = '';
   function normalize(c) {
+    const NOW = nowIso();
+    c.settings = Object.assign({ newDays: 7 }, c.settings || {});
     // Старий каталог без typeDefs отримує типи за замовчуванням; ключі (theory, test…) не змінюються
     c.typeDefs = TYPEKIT.resolve(c);
     c.types = {}; c.typeDefs.forEach(t => { c.types[t.id] = t.name; });
+    const lk = k => !!(c.typeDefs.find(t => t.id === k) || {}).lockable;
     c.platforms = c.platforms || [];
     c.classes.forEach(C => C.sections.forEach(S => {
       S.topics = S.topics || []; S.img = S.img || '';
-      S.topics.forEach(T => { T.materials = T.materials || []; T.materials.forEach(m => { if (m.open == null) m.open = true; m.new = !!m.new; }); });
+      S.topics.forEach(T => { T.materials = T.materials || []; T.materials.forEach(m => {
+        if (m.open == null) m.open = true;
+        // перехід зі старої ручної позначки NEW на автоматичну (за датою): позначені отримують сьогоднішню дату
+        if (m.added === undefined) {
+          const was = !!(m.new && m.file);
+          m.added = was ? NOW : ''; m.opened = was && lk(m.type) && m.open ? NOW : '';
+          migrated = true;
+        }
+        if (m.opened === undefined) m.opened = '';
+        m.noNew = !!m.noNew; delete m.new;
+      }); });
     }));
     return c;
   }
@@ -134,6 +158,10 @@
       else keep('hubDraft', null);
     }
     render();
+    if (migrated && isConnected && !dirty) {
+      migrated = false;
+      if (await saveGH(true)) migMsg = `Позначка «нове» тепер знімається автоматично через ${newDays()} днів; матеріали, позначені NEW, будуть новими ще ${newDays()} днів.`;
+    }
   }
   async function connect(fromForm) {
     let saveAcc = false;
@@ -153,7 +181,8 @@
         keep('hubTok', null);
       }
       await start(data, true);
-      toast('Підключено до ' + esc(cfg.owner + '/' + cfg.repo) + (saveAcc ? '. Налаштування збережено у вашому обліковому записі.' : ''));
+      toast('Підключено до ' + esc(cfg.owner + '/' + cfg.repo) + (saveAcc ? '. Налаштування збережено у вашому обліковому записі.' : '') + (migMsg ? '<br>' + migMsg : ''));
+      migMsg = '';
     });
   }
   function validate() {
@@ -230,6 +259,7 @@
     const def = m.file && !isUrl(m.file) ? m.file : `${C.id}/${S.id}/${slug(T.title) || 'material'}-${m.type}.html`;
     const path = await uploadTo(def, '.html,.htm,.pdf,.pptx,.ppt,.docx,.png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.zip', 'матеріалу');
     if (!path) return;
+    if (!m.file) { m.added = nowIso(); m.noNew = false; } // повторне завантаження (оновлення) не робить матеріал новим
     m.file = path; setDirty(); render();
     if (!(await saveGH(true))) return;
     toast('Файл завантажено і додано на сайт. Оновлення з’явиться за 1–2 хвилини.');
@@ -402,7 +432,9 @@
       <input class="i file" data-k="m.file" ${a} value="${esc(m.file)}" placeholder="Шлях у репозиторії або https://…">
       <div class="mb">
         ${isLock(m.type) ? `<label class="tog ${m.open ? 'open' : 'shut'}"><input type="checkbox" data-k="m.open" ${a} ${m.open ? 'checked' : ''}>${m.open ? 'Відкрито' : 'Закрито'}</label>` : ''}
-        <label class="tog" title="Показати на головній у «Нових матеріалах»"><input type="checkbox" data-k="m.new" ${a} ${m.new ? 'checked' : ''}>NEW</label>
+        ${!m.file ? '' : isLock(m.type) && !m.open ? '<span class="nw off" title="Стане новим із дня відкриття">нове після відкриття</span>'
+          : newLeft(m) ? `<span class="nw on" title="На головній у «Нових матеріалах»">нове ще ${newLeft(m)} дн.</span><button type="button" class="btn sm" data-act="unNew" ${a}>Прибрати з нових</button>`
+          : `<span class="nw off">не нове</span><button type="button" class="btn sm" data-act="reNew" ${a} title="Показати на головній у «Нових матеріалах» ще ${newDays()} днів">Знову позначити як нове</button>`}
         <button type="button" class="btn sm" data-act="upM" ${a} title="Вибрати файл на комп’ютері й завантажити в репозиторій">Завантажити файл</button>
         ${m.file ? `<a class="btn sm" href="${esc(m.file)}" target="_blank" rel="noopener">Відкрити ↗</a>` : ''}
         <span style="flex:1"></span>
@@ -454,6 +486,8 @@
         <label class="f">Назва<input class="i" data-k="c.title" data-ci="${ci}" value="${esc(C.title)}"></label>
         <label class="f">Колір<input class="i" type="color" data-k="c.color" data-ci="${ci}" value="${esc(C.color)}" style="height:44px;padding:4px"></label>
         <label class="f">Папка<input class="i" value="${esc(C.id)}/" disabled></label></div>`).join('')}</div>
+      <div class="panel"><h2>Нові матеріали</h2><p class="hint">Скільки днів матеріал показується як новий: позначка NEW біля нього та блок «Нові матеріали» на головній (там видно 8 найновіших, решта — за кнопкою «Показати всі нові»). Відлік іде від дня додавання файлу чи посилання, а для контрольних і тестів — від дня відкриття. 0 — вимкнути.</p>
+        <div class="fields" style="max-width:420px"><label class="f">Днів<input class="i" type="number" min="0" max="60" data-k="g.newDays" value="${esc(cat.settings.newDays)}"></label></div></div>
       <div class="panel"><h2>Платформи для роботи на уроці</h2><p class="hint">Показуються на головній сторінці.</p>
       ${cat.platforms.map((P, pi) => `<div class="topic"><div class="fields"><label class="f">Назва<input class="i" data-k="p.title" data-pi="${pi}" value="${esc(P.title)}"></label>
         <label class="f">Посилання<input class="i" data-k="p.url" data-pi="${pi}" value="${esc(P.url)}"></label>
@@ -468,13 +502,13 @@
   function targetOf(el) {
     const [o, f] = el.dataset.k.split('.'), d = el.dataset;
     const T = curS && d.ti != null ? curS.topics[+d.ti] : null;
-    const obj = { s: curS, t: T, m: T && d.mi != null ? T.materials[+d.mi] : null, p: cat.platforms[+d.pi], c: cat.classes[+d.ci], y: cat.typeDefs[+d.yi] }[o];
+    const obj = { s: curS, t: T, m: T && d.mi != null ? T.materials[+d.mi] : null, p: cat.platforms[+d.pi], c: cat.classes[+d.ci], y: cat.typeDefs[+d.yi], g: cat.settings }[o];
     return [obj, f, o];
   }
   view.addEventListener('input', e => {
     const el = e.target.closest('[data-k]'); if (!el || el.type === 'checkbox' || el.tagName === 'SELECT') return;
     const [obj, f, o] = targetOf(el); if (!obj) return;
-    if ((o === 's' || o === 'y') && f === 'id') return; // ключі застосовуються після виходу з поля
+    if ((o === 's' || o === 'y') && f === 'id' || o === 'g' || (o === 'm' && f === 'file')) return; // застосовуються після виходу з поля // ключі застосовуються після виходу з поля
     if (o === 'y') { obj[f] = el.value; setDirty(); const box = el.closest('.typ'); if (box) { box.style.setProperty('--t', obj.color); box.querySelector('.tprev b').textContent = obj.name || 'Без назви'; box.querySelector('.ysee').innerHTML = seeTip(obj); } return; }
     obj[f] = el.value; setDirty();
     if (o === 's' && f === 'title') { const b = view.querySelector('.si.on b'); if (b) b.textContent = el.value || 'Без назви'; }
@@ -484,10 +518,11 @@
     if (el.id === 'autoSave') { autoSave = el.checked; keep('hubAuto', autoSave); return; }
     if (!el.dataset || !el.dataset.k) return;
     const [obj, f, o] = targetOf(el); if (!obj) return;
-    if (el.type === 'checkbox') obj[f] = el.checked;
+    if (el.type === 'checkbox') { obj[f] = el.checked; if (o === 'm' && f === 'open' && obj.open) { obj.opened = nowIso(); obj.noNew = false; } }
     else if (o === 's' && f === 'id') obj.id = uniqueId(cls(), slug(el.value), obj);
     else if (o === 'y' && f === 'id') obj.id = uniqueType(slug(el.value), obj);
-    else if (o === 'm' && f === 'file') obj.file = isUrl(el.value.trim()) ? el.value.trim() : cleanPath(el.value);
+    else if (o === 'm' && f === 'file') { const had = !!obj.file; obj.file = isUrl(el.value.trim()) ? el.value.trim() : cleanPath(el.value); if (!had && obj.file) { obj.added = nowIso(); obj.noNew = false; } }
+    else if (o === 'g') obj[f] = Math.max(0, Math.min(60, parseInt(el.value, 10) || 0));
     else if (o === 's' && f === 'img') obj.img = isUrl(el.value.trim()) ? el.value.trim() : cleanPath(el.value);
     else obj[f] = el.value;
     if (o === 's' && f === 'title' && !obj.id) obj.id = uniqueId(cls(), slug(obj.title), obj);
@@ -537,14 +572,16 @@
       case 'art': S.art = d.v; S.img = ''; break;
       case 'upImg': return uploadImg();
       case 'clrImg': S.img = ''; break;
-      case 'addT': S.topics.push({ title: '', desc: '', materials: [{ type: defType('theory'), title: '', file: '', open: !isLock(defType('theory')), new: false }] }); setDirty(); render();
+      case 'addT': S.topics.push({ title: '', desc: '', materials: [{ type: defType('theory'), title: '', file: '', open: !isLock(defType('theory')), added: '', opened: '', noNew: false }] }); setDirty(); render();
         { const ins = view.querySelectorAll('[data-k="t.title"]'); const last = ins[ins.length - 1]; if (last) { last.focus(); last.scrollIntoView({ block: 'center' }); } }
         return;
       case 'mvT': swap(S.topics, +d.ti, +d.d); break;
       case 'delT':
         if (T.materials.some(m => m.file) && !(await ask('Видалити тему?', `Тема «${esc(T.title || 'без назви')}» і посилання на її матеріали зникнуть із сайту.`))) return;
         S.topics.splice(+d.ti, 1); break;
-      case 'addM': { const k = defType('trainer'); T.materials.push({ type: k, title: '', file: '', open: !isLock(k), new: true }); break; }
+      case 'addM': { const k = defType('trainer'); T.materials.push({ type: k, title: '', file: '', open: !isLock(k), added: '', opened: '', noNew: false }); break; }
+      case 'reNew': markNew(T.materials[+d.mi]); break;
+      case 'unNew': T.materials[+d.mi].noNew = true; break;
       case 'mvM': swap(T.materials, +d.mi, +d.d); break;
       case 'delM': {
         const m = T.materials[+d.mi];
@@ -558,8 +595,8 @@
       }
       case 'upM': return uploadMat(+d.ti, +d.mi);
       case 'tog': case 'allT': {
-        if (a === 'tog') { const [ci, si, ti, mi] = d.p.split('.').map(Number); const m = cat.classes[ci].sections[si].topics[ti].materials[mi]; m.open = !m.open; }
-        else cat.classes[+d.ci].sections.forEach(x => x.topics.forEach(t => t.materials.forEach(m => { if (isLock(m.type)) m.open = d.v === '1'; })));
+        if (a === 'tog') { const [ci, si, ti, mi] = d.p.split('.').map(Number); const m = cat.classes[ci].sections[si].topics[ti].materials[mi]; m.open = !m.open; if (m.open) { m.opened = nowIso(); m.noNew = false; } }
+        else cat.classes[+d.ci].sections.forEach(x => x.topics.forEach(t => t.materials.forEach(m => { if (isLock(m.type)) { const was = m.open; m.open = d.v === '1'; if (m.open && !was) { m.opened = nowIso(); m.noNew = false; } } })));
         setDirty(); render();
         if (connected && autoSave) saveGH(true);
         return;
