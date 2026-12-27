@@ -170,7 +170,9 @@
          "title": "Інтерактивний урок 1",
          "file": "7/python/urok-1.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -183,7 +185,9 @@
          "title": "Інтерактивний урок 2",
          "file": "7/python/urok-2.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -196,14 +200,18 @@
          "title": "Інтерактивний урок 3",
          "file": "7/python/urok-3.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "theory",
          "title": "",
          "file": "https://drive.google.com/file/d/1vd24fSSS7Bsv63BfvhbsGYpZM0QgSCUn/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -216,28 +224,36 @@
          "title": "Інтерактивний урок 4",
          "file": "7/python/urok-4.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "theory",
          "title": "",
          "file": "https://drive.google.com/file/d/1WnySfytvX-pG3JhCWog0ABO33HmcuGTr/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "trainer",
          "title": "",
          "file": "7/python/typy-danykh-peretvorennia-matematychni-o-trainer.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "praktykum",
          "title": "",
          "file": "7/python/typy-danykh-peretvorennia-matematychni-o-praktykum.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -250,28 +266,36 @@
          "title": "Інтерактивний урок 5",
          "file": "7/python/urok-5.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "theory",
          "title": "",
          "file": "https://drive.google.com/file/d/1Bv5R3lazTHrw8KNdqagbAJX1I2yQIC62/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "trainer",
          "title": "",
          "file": "7/python/rozhaluzhennia-trainer.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "praktykum",
          "title": "",
          "file": "7/python/rozhaluzhennia-praktykum.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -284,7 +308,9 @@
          "title": "Інтерактивний урок 6",
          "file": "7/python/urok-6.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -297,14 +323,18 @@
          "title": "",
          "file": "7/python/praktychna.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "quiz",
          "title": "",
          "file": "7/python/quiz.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "2026-12-27T12:46:57.884Z",
+         "noNew": false
         }
        ]
       },
@@ -317,7 +347,9 @@
          "title": "Інтерактивний урок 7",
          "file": "7/python/urok-7.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -330,7 +362,9 @@
          "title": "Інтерактивний урок 8",
          "file": "7/python/urok-8.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -343,7 +377,9 @@
          "title": "",
          "file": "7/python/praktychna-2.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -356,7 +392,9 @@
          "title": "Інтерактивний урок 9",
          "file": "7/python/urok-9.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -369,7 +407,9 @@
          "title": "Інтерактивний урок 10",
          "file": "7/python/urok-10.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -382,7 +422,9 @@
          "title": "",
          "file": "7/python/praktychna-3.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -395,7 +437,9 @@
          "title": "",
          "file": "7/python/kontrolna.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -408,7 +452,9 @@
          "title": "Інтерактивний урок 11",
          "file": "7/python/urok-11.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       }
@@ -470,7 +516,9 @@
          "title": "Інтерактивний урок 1",
          "file": "8/python/urok-1.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -483,7 +531,9 @@
          "title": "Інтерактивний урок 2",
          "file": "8/python/urok-2.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -496,7 +546,9 @@
          "title": "Інтерактивний урок 3",
          "file": "8/python/urok-3.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -509,7 +561,9 @@
          "title": "Інтерактивний урок 4",
          "file": "8/python/urok-4.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -522,7 +576,9 @@
          "title": "Інтерактивний урок 5",
          "file": "8/python/urok-5.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -535,7 +591,9 @@
          "title": "",
          "file": "8/python/praktychna.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -548,7 +606,9 @@
          "title": "Інтерактивний урок 6",
          "file": "8/python/urok-6.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -561,7 +621,9 @@
          "title": "Інтерактивний урок 7",
          "file": "8/python/urok-7.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -574,7 +636,9 @@
          "title": "Інтерактивний урок 8",
          "file": "8/python/urok-8.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -587,7 +651,9 @@
          "title": "Інтерактивний урок 9",
          "file": "8/python/urok-9.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -600,14 +666,18 @@
          "title": "",
          "file": "8/python/praktychna-2.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "quiz",
          "title": "",
          "file": "8/python/praktychna-quiz.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "2026-12-27T12:46:57.884Z",
+         "noNew": false
         }
        ]
       },
@@ -620,7 +690,9 @@
          "title": "Інтерактивний урок 10",
          "file": "8/python/urok-10.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -633,7 +705,9 @@
          "title": "Інтерактивний урок 11",
          "file": "8/python/urok-11.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -646,7 +720,9 @@
          "title": "Інтерактивний урок 12",
          "file": "8/python/urok-12.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -659,7 +735,9 @@
          "title": "",
          "file": "8/python/praktychna-3.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -672,7 +750,9 @@
          "title": "",
          "file": "8/python/kontrolna.html",
          "open": false,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -685,7 +765,9 @@
          "title": "Інтерактивний урок 13",
          "file": "8/python/urok-13.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       }
@@ -763,7 +845,9 @@
          "title": "БД «Зоопарк»",
          "file": "https://mihaluchv.github.io/modeling-db-zoo/",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -776,7 +860,9 @@
          "title": "Квест \"Встановлення зв'язків\"",
          "file": "https://mihaluchv.github.io/quest-relationships-database/",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -789,14 +875,18 @@
          "title": "",
          "file": "9/databases/bd-trainer.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "test",
          "title": "Підсумкова робота",
          "file": "https://mihaluchv.github.io/db_control_test/",
          "open": false,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       }
@@ -818,7 +908,9 @@
          "title": "Інтерактивний урок 1",
          "file": "9/python/urok-1.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -831,7 +923,9 @@
          "title": "Інтерактивний урок 2",
          "file": "9/python/urok-2.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -844,28 +938,36 @@
          "title": "Інтерактивний урок 3",
          "file": "9/python/urok-3.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "slides",
          "title": "",
          "file": "https://drive.google.com/file/d/1lbFo94Ilx0z93g1xK4FcywHsCz67TPXY/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "theory",
          "title": "Опорний  конспект",
          "file": "https://drive.google.com/file/d/1PAAPB85nTtjGeTGuzgI0NWh3qHMRF46D/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "praktykum",
          "title": "",
          "file": "9/python/spysky-stvorennia-ta-zminennia-praktykum.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -878,28 +980,36 @@
          "title": "Інтерактивний урок 4",
          "file": "9/python/urok-4.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "slides",
          "title": "",
          "file": "https://drive.google.com/file/d/1luFQpCTdxuejddMl1C9JXDbTKOxbADsC/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "theory",
          "title": "Опорний  конспект",
          "file": "https://drive.google.com/file/d/1oNQpuMDNhxirakyKmIa9f-EhT4rc1A0c/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "praktykum",
          "title": "",
          "file": "9/python/spysky-sortuvannia-vydalennia-zrizy-praktykum.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -912,21 +1022,27 @@
          "title": "Інтерактивний урок 5",
          "file": "9/python/urok-5.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "slides",
          "title": "",
          "file": "https://drive.google.com/file/d/1JtFJsv0jlCyy_OefIZRQGy0cg1K-Gy7v/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "theory",
          "title": "Опорний  конспект",
          "file": "https://drive.google.com/file/d/1nm39jdKtUnB9Wq2IsBtJG0IQrk5FuOgg/view?usp=sharing",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -939,14 +1055,18 @@
          "title": "Інтерактивний урок 6",
          "file": "9/python/urok-6.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "trainer",
          "title": "",
          "file": "9/python/opratsiuvannia-odnovymirnykh-masyviv-trainer.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -959,7 +1079,9 @@
          "title": "",
          "file": "9/python/praktychna.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -972,7 +1094,9 @@
          "title": "Інтерактивний урок 7",
          "file": "9/python/urok-7.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -985,7 +1109,9 @@
          "title": "Інтерактивний урок 8",
          "file": "9/python/urok-8.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -998,7 +1124,9 @@
          "title": "Інтерактивний урок 9",
          "file": "9/python/urok-9.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1011,7 +1139,9 @@
          "title": "",
          "file": "9/python/praktychna-2.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1024,7 +1154,9 @@
          "title": "Інтерактивний урок 10",
          "file": "9/python/urok-10.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1037,7 +1169,9 @@
          "title": "Інтерактивний урок 11",
          "file": "9/python/urok-11.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1050,7 +1184,9 @@
          "title": "Інтерактивний урок 12",
          "file": "9/python/urok-12.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1063,14 +1199,18 @@
          "title": "",
          "file": "9/python/praktychna-3.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "practical",
          "title": "",
          "file": "9/python/praktychna-robota-2-practical.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1083,7 +1223,9 @@
          "title": "Інтерактивний урок 13",
          "file": "9/python/urok-13.html",
          "open": true,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1096,7 +1238,9 @@
          "title": "",
          "file": "9/python/kontrolna.html",
          "open": false,
-         "new": false
+         "added": "",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1109,7 +1253,9 @@
          "title": "Інтерактивний урок 14",
          "file": "9/python/urok-14.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1122,7 +1268,9 @@
          "title": "Інтерактивний урок 15",
          "file": "9/python/urok-15.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1135,7 +1283,9 @@
          "title": "Інтерактивний урок 16",
          "file": "9/python/urok-16.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       }
@@ -1157,7 +1307,9 @@
          "title": "",
          "file": "9/3d/demo-blender.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1170,7 +1322,9 @@
          "title": "Інтерактивний урок 1",
          "file": "9/3d/urok-1.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1183,7 +1337,9 @@
          "title": "Інтерактивний урок 2",
          "file": "9/3d/urok-2.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1196,7 +1352,9 @@
          "title": "Інтерактивний урок 3",
          "file": "9/3d/urok-3.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1209,7 +1367,9 @@
          "title": "Інтерактивний урок 4",
          "file": "9/3d/urok-4.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1222,7 +1382,9 @@
          "title": "Інтерактивний урок 5",
          "file": "9/3d/urok-5.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1235,7 +1397,9 @@
          "title": "",
          "file": "9/3d/praktychna.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1248,7 +1412,9 @@
          "title": "Інтерактивний урок 6",
          "file": "9/3d/urok-6.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1261,7 +1427,9 @@
          "title": "Інтерактивний урок 7",
          "file": "9/3d/urok-7.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1274,7 +1442,9 @@
          "title": "Інтерактивний урок 8",
          "file": "9/3d/urok-8.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1287,7 +1457,9 @@
          "title": "Інтерактивний урок 9",
          "file": "9/3d/urok-9.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1300,7 +1472,9 @@
          "title": "Інтерактивний урок 10",
          "file": "9/3d/urok-10.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1313,7 +1487,9 @@
          "title": "",
          "file": "9/3d/praktychna-2.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1326,7 +1502,9 @@
          "title": "Інтерактивний урок 11",
          "file": "9/3d/urok-11.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1339,7 +1517,9 @@
          "title": "",
          "file": "9/3d/kontrolna.html",
          "open": false,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1352,7 +1532,9 @@
          "title": "Інтерактивний урок 12",
          "file": "9/3d/urok-12.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       }
@@ -1390,7 +1572,9 @@
          "title": "",
          "file": "10-11/graphics/teustuvannia-quiz.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "2026-12-27T12:46:57.884Z",
+         "noNew": false
         }
        ]
       },
@@ -1403,7 +1587,9 @@
          "title": "",
          "file": "10-11/graphics/pidsumkovyi-test-vektorna.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "2026-12-27T12:46:57.884Z",
+         "noNew": false
         }
        ]
       },
@@ -1416,7 +1602,9 @@
          "title": "",
          "file": "10-11/graphics/pidsumkovyi-test.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "2026-12-27T12:46:57.884Z",
+         "noNew": false
         }
        ]
       }
@@ -1438,7 +1626,9 @@
          "title": "Демо-редактор",
          "file": "10-11/web-design/demo-redaktor.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1451,7 +1641,9 @@
          "title": "Інтерактивний урок 1",
          "file": "10-11/web-design/urok-1.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1464,7 +1656,9 @@
          "title": "Інтерактивний урок 2",
          "file": "10-11/web-design/urok-2.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1477,7 +1671,9 @@
          "title": "Інтерактивний урок 3",
          "file": "10-11/web-design/urok-3.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1490,7 +1686,9 @@
          "title": "Інтерактивний урок 4",
          "file": "10-11/web-design/urok-4.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1503,7 +1701,9 @@
          "title": "",
          "file": "10-11/web-design/praktychna-1.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1516,14 +1716,18 @@
          "title": "Інтерактивний урок 5",
          "file": "10-11/web-design/urok-5.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "trainer",
          "title": "Інтерв'ю з браузером",
          "file": "https://mihaluchv.github.io/intrviy-brauzer-stryctura-web-page/",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1536,21 +1740,27 @@
          "title": "Інтерактивний урок 6",
          "file": "10-11/web-design/urok-6.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "praktykum",
          "title": "Текстові теги HTML",
          "file": "https://mihaluchv.github.io/text-tags-web-page/",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "praktykum",
          "title": "Списки мовою HTML",
          "file": "https://mihaluchv.github.io/list-tages-webpages/",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1563,14 +1773,18 @@
          "title": "Інтерактивний урок 7",
          "file": "10-11/web-design/urok-7.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         },
         {
          "type": "praktykum",
          "title": "Dеб-студії «Гіперлінк»!",
          "file": "https://mihaluchv.github.io/html-link-test/",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1583,7 +1797,9 @@
          "title": "Інтерактивний урок 8",
          "file": "10-11/web-design/urok-8.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1596,7 +1812,9 @@
          "title": "Інтерактивний урок 9",
          "file": "10-11/web-design/urok-9.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1609,7 +1827,9 @@
          "title": "Інтерактивний урок 10",
          "file": "10-11/web-design/urok-10.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1622,7 +1842,9 @@
          "title": "Інтерактивний урок 11",
          "file": "10-11/web-design/urok-11.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1635,7 +1857,9 @@
          "title": "Інтерактивний урок 12",
          "file": "10-11/web-design/urok-12.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1648,7 +1872,9 @@
          "title": "Інтерактивний урок 13",
          "file": "10-11/web-design/urok-13.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1661,7 +1887,9 @@
          "title": "Інтерактивний урок 14",
          "file": "10-11/web-design/urok-14.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1674,7 +1902,9 @@
          "title": "Інтерактивний урок 15",
          "file": "10-11/web-design/urok-15.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1687,7 +1917,9 @@
          "title": "Інтерактивний урок 16",
          "file": "10-11/web-design/urok-16.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       },
@@ -1700,7 +1932,9 @@
          "title": "",
          "file": "10-11/web-design/praktychna-2.html",
          "open": true,
-         "new": true
+         "added": "2026-12-27T12:46:57.884Z",
+         "opened": "",
+         "noNew": false
         }
        ]
       }
@@ -1807,5 +2041,8 @@
    "lockable": false,
    "hidden": false
   }
- ]
+ ],
+ "settings": {
+  "newDays": 7
+ }
 }
