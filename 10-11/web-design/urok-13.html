@@ -4374,9 +4374,10 @@ const R0=e=>e.getBoundingClientRect(),flexy=(W2,e)=>/^(inline-)?flex$/.test(W2.g
 const kidsOf=(W2,e)=>[...e.children].filter(k=>W2.getComputedStyle(k).display!=='none'&&W2.getComputedStyle(k).position!=='absolute');
 const navBox=D=>{const n=navIn(D);if(!n)return null;return qa(n,'ul,ol')[0]||n};
 /* ряд карток: гнучкий контейнер у main, діти якого — картки */
-const rowOf=(D,W2,min)=>{const L=qa(D,'main, main *').filter(e=>flexy(W2,e)&&W2.getComputedStyle(e).flexDirection.startsWith('row')).map(e=>({e,k:kidsOf(W2,e)})).filter(x=>x.k.length>=min&&x.k.every(k=>/^(DIV|ARTICLE|SECTION|LI)$/.test(k.tagName)));return L[0]||null};
+/* any: ряд може бути й сіткою (урок 14) */
+const rowOf=(D,W2,min,any)=>{const L=qa(D,'main, main *').filter(e=>flexy(W2,e)&&W2.getComputedStyle(e).flexDirection.startsWith('row')||any&&W2.getComputedStyle(e).display==='grid').map(e=>({e,k:kidsOf(W2,e)})).filter(x=>x.k.length>=min&&x.k.every(k=>/^(DIV|ARTICLE|SECTION|LI)$/.test(k.tagName)));return L[0]||null};
 const rowWhy=(D,W2,min)=>{const F2=qa(D,'main *').filter(e=>flexy(W2,e));if(F2.length&&F2.every(e=>e.matches('.kartka')))return 'display: flex має картка, а потрібен її батько';const G=qa(D,'main *').map(e=>[...e.children].filter(k=>k.matches('.kartka')).length);const m=Math.max(0,...G);return m>=min?'обгортці карток додай display: flex':m?`в одній обгортці карток: ${m}, а потрібно щонайменше ${min}`:'обгортки з картками ще немає'};
-const withRow=(min,fn)=>(D,W2)=>{const r=rowOf(D,W2,min);return r?fn(r,D,W2):rowWhy(D,W2,min)};
+const withRow=(min,fn,any)=>(D,W2)=>{const r=rowOf(D,W2,min,any);return r?fn(r,D,W2):rowWhy(D,W2,min)};
 const sameRow=(a,b)=>Math.abs(R0(a).top-R0(b).top)<4&&R0(b).left>=R0(a).right-1;
 const fits=(r,D)=>{const w=D.documentElement.clientWidth;for(const k of r.k)if(R0(k).right>w+1||R0(k).left<-1)return 'картка вилазить за край екрана';const t=r.k.find(k=>k.scrollWidth>k.clientWidth+2);return !t||'вміст не вміщується в картку'};
 const phoneCol=(r,D)=>{const f=fits(r,D);for(let i=1;i<r.k.length;i++)if(sameRow(r.k[i-1],r.k[i]))return 'на телефоні картки ще поруч: додай обгортці flex-wrap: wrap, а карткам flex: 1 1 220px';return f};
@@ -4579,8 +4580,8 @@ function openSite(){
 
 /* ================== ДЗ ================== */
 const DZ=[HASCSS,
- {k:'dom',l:'Ряд щонайменше з двох карток є ще на одній сторінці',t:(d,s,F,I)=>{let w='';for(const n of pages(F)){if(n==='index.html')continue;const r=live(F,I,n,1000,withRow(2,r=>sameRow(r.k[0],r.k[1])||'картки не стоять поруч'));if(r===true)return true;w=w||`${n}: ${r}`}return w||'сторінка поки одна'}},
- {k:'dom',l:'На телефоні картки цієї сторінки одна під одною',t:(d,s,F,I)=>{let w='';for(const n of pages(F)){if(n==='index.html')continue;const r=live(F,I,n,360,withRow(2,phoneCol));if(r===true)return true;w=w||`${n}: ${r}`}return w||'сторінка поки одна'}},
+ {k:'dom',l:'Ряд щонайменше з двох карток є ще на одній сторінці',t:(d,s,F,I)=>{let w='';for(const n of pages(F)){if(n==='index.html')continue;const r=live(F,I,n,1000,withRow(2,r=>sameRow(r.k[0],r.k[1])||'картки не стоять поруч',1));if(r===true)return true;w=w||`${n}: ${r}`}return w||'сторінка поки одна'}},
+ {k:'dom',l:'На телефоні картки цієї сторінки одна під одною',t:(d,s,F,I)=>{let w='';for(const n of pages(F)){if(n==='index.html')continue;const r=live(F,I,n,360,withRow(2,phoneCol,1));if(r===true)return true;w=w||`${n}: ${r}`}return w||'сторінка поки одна'}},
  {k:'dom',l:'Картки на головній — гнучкі стовпчики',t:(d,s,F,I)=>live(F,I,'index.html',1000,withRow(3,(r,D,W2)=>r.k.every(k=>flexy(W2,k)&&W2.getComputedStyle(k).flexDirection==='column')||'додай карткам display: flex і flex-direction: column'))},
  {k:'dom',l:'Посилання сусідніх карток на одній лінії',t:(d,s,F,I)=>live(F,I,'index.html',1000,withRow(3,levelBtn))},
  {k:'dom',l:'Посилання схоже на кнопку, і його текст добре читається',t:(d,s,F,I)=>live(F,I,'index.html',360,withRow(3,btnLook))},
