@@ -3154,7 +3154,9 @@ const store = {
 };
 const MODE = n => /\.css$/i.test(n) ? 'css' : /\.js$/i.test(n) ? 'javascript' : /\.json$/i.test(n) ? { name: 'javascript', json: true } : /\.html?$/i.test(n) ? 'htmlmixed' : 'text/plain';
 const TEXTEXT = /\.(html?|css|js|json|txt|csv|svg)$/i;
-const IMGEXT = /\.(jpe?g|png|gif|webp|svg)$/i;
+const IMGEXT = /\.(jpe?g|png|gif|webp|avif|svg)$/i;
+const TYPES = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif' };
+const hasExif = async b => { const u = new Uint8Array(await b.slice(0, 65536).arrayBuffer()), v = new Uint8Array(await b.slice(-65536).arrayBuffer()), f = a => { const s = Array.from(a, x => String.fromCharCode(x)).join(''); return /Exif\0\0|EXIF|eXIf/.test(s); }; return f(u) || f(v); };
 const UA = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia' };
 const slug = s => s.toLowerCase().split('').map(c => c in UA ? UA[c] : c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'foto';
 const rd = (blob, how) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r['readAs' + how](blob); });
@@ -3165,11 +3167,13 @@ async function packImage(blob, name) {
   try {
     const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('не вдалося прочитати зображення')); i.src = url; });
     const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight));
+    if (k === 1 && TYPES[ext] && blob.size <= 300000 && !(await hasExif(blob))) return { ext, data: await rd(new Blob([blob], { type: TYPES[ext] }), 'DataURL') };
     const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
     const g = c.getContext('2d');
     const png = ext === '.png';
     if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
     g.drawImage(im, 0, 0, c.width, c.height);
+    if (ext === '.webp') { const w = c.toDataURL('image/webp', .82); if (w.startsWith('data:image/webp')) return { ext, data: w }; }
     let data = c.toDataURL(png ? 'image/png' : 'image/jpeg', .82);
     if (png && data.length > 500000) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); data = c.toDataURL('image/jpeg', .82); }
     return { ext: data.startsWith('data:image/png') ? '.png' : '.jpg', data };
@@ -3216,7 +3220,7 @@ WD.mount = function (root, opt) {
     [['↶', 'undo'], ['↷', 'redo']].map(([t, c]) => h('button', { type: 'button', title: c === 'undo' ? 'Скасувати' : 'Повернути', onpointerdown: e => e.preventDefault(), onclick: () => ed.cmd(c) }, t)),
     SYM.map(s => h('button', { type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => ed.type(s === '⇥' ? '  ' : s) }, s)));
 
-  const fileIn = h('input', { type: 'file', multiple: true, accept: '.zip,.html,.css,.js,.json,.txt,.csv,.svg,.jpg,.jpeg,.png,.gif,.webp', hidden: true, onchange: () => { importFiles([...fileIn.files]); fileIn.value = ''; } });
+  const fileIn = h('input', { type: 'file', multiple: true, accept: '.zip,.html,.css,.js,.json,.txt,.csv,.svg,.jpg,.jpeg,.png,.gif,.webp,.avif', hidden: true, onchange: () => { importFiles([...fileIn.files]); fileIn.value = ''; } });
   const imgIn = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { importFiles([...imgIn.files]); imgIn.value = ''; } });
   const tool = (t, title, fn) => h('button', { class: 'wd-b', type: 'button', title, onclick: fn }, t);
   const plainBtn = tool(plain ? 'Звичайний редактор' : 'Простий редактор', 'Якщо на телефоні незручно набирати код', () => { plain = !plain; store.set('wd-plain', plain); plainBtn.textContent = plain ? 'Звичайний редактор' : 'Простий редактор'; buildEditor(); });
