@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -1634,6 +1634,19 @@
          "type": "lesson",
          "title": "Інтерактивний урок 12",
          "file": "10-11/web-design/urok-12.html",
+         "open": true,
+         "new": true
+        }
+       ]
+      },
+      {
+       "title": "Flexbox",
+       "desc": "Гнучкий контейнер, осі, розподіл і вирівнювання, проміжки й перенесення; рівне меню та ряд карток-посилань на головній власного сайту",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 13",
+         "file": "10-11/web-design/urok-13.html",
          "open": true,
          "new": true
         }
