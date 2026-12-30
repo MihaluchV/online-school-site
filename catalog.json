@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-27",
+ "updated": "2026-12-30",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -1948,6 +1948,21 @@
          "file": "10-11/web-design/urok-17.html",
          "open": true,
          "added": "2026-12-27T12:49:14.070Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
+      },
+      {
+       "title": "Адаптивні зображення та SVG",
+       "desc": "Однакові рамки для фото через aspect-ratio та object-fit, відкладене завантаження, іконки SVG і їх доступність; рівні картки та іконки на власному сайті",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 18",
+         "file": "10-11/web-design/urok-18.html",
+         "open": true,
+         "added": "2026-12-30T17:34:08.595Z",
          "opened": "",
          "noNew": false
         }
