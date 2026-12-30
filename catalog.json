@@ -1982,6 +1982,21 @@
          "noNew": false
         }
        ]
+      },
+      {
+       "title": "Відео та аудіо",
+       "desc": "Теги video та audio, формати, обкладинка й економія трафіку, субтитри WebVTT і текстовий опис; медіаблок на власному сайті",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 20",
+         "file": "10-11/web-design/urok-20.html",
+         "open": true,
+         "added": "2026-12-30T18:44:16.694Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
       }
      ]
     },
