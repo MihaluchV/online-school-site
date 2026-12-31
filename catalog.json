@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -1993,6 +1993,21 @@
          "file": "10-11/web-design/urok-20.html",
          "open": true,
          "added": "2026-12-30T18:44:16.694Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
+      },
+      {
+       "title": "Галерея",
+       "desc": "Добір фото, підписи figcaption, рівна сітка мініатюр і велике фото у вікні popover; галерея на власному сайті",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 21",
+         "file": "10-11/web-design/urok-21.html",
+         "open": true,
+         "added": "2026-12-31T09:09:43.145Z",
          "opened": "",
          "noNew": false
         }
