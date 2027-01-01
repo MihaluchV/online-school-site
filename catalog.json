@@ -2042,6 +2042,21 @@
          "noNew": false
         }
        ]
+      },
+      {
+       "title": "DOM",
+       "desc": "Що таке DOM, команда querySelector, зміна тексту, класів та атрибутів, захист від помилки null; темна тема власного сайту, яка вмикається ввечері",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 23",
+         "file": "10-11/web-design/urok-23.html",
+         "open": true,
+         "added": "2027-01-01T17:54:54.197Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
       }
      ]
     },
