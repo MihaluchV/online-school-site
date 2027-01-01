@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "types": {
   "lesson": "Урок",
   "theory": "Конспект",
@@ -2023,6 +2023,21 @@
          "file": "10-11/web-design/praktychna-3.html",
          "open": true,
          "added": "2026-12-31T09:10:55.651Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
+      },
+      {
+       "title": "Основи JavaScript",
+       "desc": "Файл script.js, консоль, змінні, умови й функції у порівнянні з Python, читання помилок; привітання на власному сайті, яке залежить від години",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 22",
+         "file": "10-11/web-design/urok-22.html",
+         "open": true,
+         "added": "2027-01-01T07:36:49.602Z",
          "opened": "",
          "noNew": false
         }
