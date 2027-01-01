@@ -2057,6 +2057,21 @@
          "noNew": false
         }
        ]
+      },
+      {
+       "title": "Події",
+       "desc": "Події click та input, масиви й forEach, доступна кнопка; меню ☰ для телефона й перемикач теми на власному сайті",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 24",
+         "file": "10-11/web-design/urok-24.html",
+         "open": true,
+         "added": "2027-01-01T18:36:20.378Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
       }
      ]
     },
