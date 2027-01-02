@@ -2087,6 +2087,21 @@
          "noNew": false
         }
        ]
+      },
+      {
+       "title": "Валідація та localStorage",
+       "desc": "Перевірка полів і зрозумілі помилки, preventDefault, чому перевірка в браузері не захищає, localStorage; форма з чернеткою та сайт, який пам’ятає вибрану тему",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 26",
+         "file": "10-11/web-design/urok-26.html",
+         "open": true,
+         "added": "2027-01-02T07:10:38.091Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
       }
      ]
     },
