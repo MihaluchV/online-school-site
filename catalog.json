@@ -2192,6 +2192,21 @@
          "noNew": false
         }
        ]
+      },
+      {
+       "title": "Пам’ятка для охочих «GitHub Pages »",
+       "desc": "Чи варто публікувати сайт, що прибрати перед публікацією, кроки на GitHub Pages і як усе видалити",
+       "materials": [
+        {
+         "type": "theory",
+         "title": "",
+         "file": "10-11/web-design/pamiatka-github-pages.html",
+         "open": true,
+         "added": "2027-01-02T10:30:18.808Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
       }
      ]
     },
