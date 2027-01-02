@@ -2132,6 +2132,21 @@
          "noNew": false
         }
        ]
+      },
+      {
+       "title": "API та Fetch",
+       "desc": "Що таке API, команда fetch, async і await, картки з data.json, повідомлення про завантаження та помилки; каталог на власному сайті, який малює скрипт",
+       "materials": [
+        {
+         "type": "lesson",
+         "title": "Інтерактивний урок 28",
+         "file": "10-11/web-design/urok-28.html",
+         "open": true,
+         "added": "2027-01-02T08:26:46.187Z",
+         "opened": "",
+         "noNew": false
+        }
+       ]
       }
      ]
     },
