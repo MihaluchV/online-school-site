@@ -5721,6 +5721,20 @@ const zv=F=>F['index.html']==null?null:doc(F['index.html']).getElementById('zvia
 const nm25=(d,e)=>{const l=e.id&&qa(d,'label').find(x=>x.getAttribute('for')===e.id)||e.closest('label');return l?txt(l):''};
 const NOFRM=F=>!zv(F)?'на головній немає розділу з id="zviazok"':!frm(F)?'у розділі «Зв’язок» немає тегу form':'';
 const withF=fn=>(d,s,F,I)=>{const n=NOFRM(F);return n||fn(frm(F),d,F,I)};
+/* заповнює видимі поля форми відповідями, які проходять їхню перевірку; k — набір відповідей */
+const fillF=(f,k)=>{const o=[],see=e=>e.getClientRects().length>0,lab=e=>{const l=e.labels&&e.labels[0];return '«'+(l?l.textContent:e.name).replace(/\s+/g,' ').trim().slice(0,24)+'»'};
+ for(const e of f.querySelectorAll('input:not([type=button]):not([type=submit]):not([type=reset]):not([type=hidden]),select,textarea')){if(!see(e))continue;let v=null;
+  if(/^(radio|checkbox)$/.test(e.type)){if(e.required&&!e.checkValidity())e.click();continue}
+  if(e.tagName==='SELECT'){const O=[...e.options].filter(x=>!x.disabled&&(x.value||!e.required)),x=O[k?O.length-1:Math.max(0,O.length-2)];if(!x)continue;e.value=x.value;v=[x.text.trim(),x.value]}
+  else if(e.type==='email')e.value='kit'+k+'@example.com';
+  else if(e.type==='number'||e.type==='range')e.value=e.min||String(k+1);
+  else if(e.type==='date')e.value=e.min||e.max||(k?'2027-04-16':'2027-03-05');
+  else if(e.type==='color'||e.type==='time'||e.type==='file')continue;
+  else{const ph=(e.placeholder||'').replace(/^\s*(наприклад|напр\.?|приклад)\s*[:,—-]?\s*/i,'').trim(),T=e.tagName==='TEXTAREA'?[k?'Пробачте, переплутав день. Чи можна прийти у неділю зранку?':'Вітаю! Хочу дізнатися більше про ваші заняття й розклад.']:[],C=[...T,...(k?['Добромир','Добромир Вітренко','11-А','Львів','dobromyr','0672223344','5432']:['Зореслава','Зореслава Вітренко','10-Б','Київ','zoreslava','0501112233','1234']),ph].filter(Boolean);let ok='';
+   for(let c of C){if(e.minLength>0)while(c.length<e.minLength)c+=' '+c;if(e.maxLength>=0)c=c.slice(0,e.maxLength);e.value=c;if(e.checkValidity()){ok=c;break}}
+   if(!ok)return 'не вдалося дібрати відповідь для поля '+lab(e)+': покажи приклад у placeholder';v=[ok]}
+  e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));if(v)o.push([e,v])}
+ return o};
 /* виконує сторінка учня. what: sizes — розміри на телефоні, look — чи читається введене, lyst — кнопка показує введене, again — оновлює текст */
 const jForm=async(what,night)=>{const z=document.getElementById('zviazok'),f=z&&z.querySelector('form');if(!f)return 'форми ще немає';const w=()=>new Promise(r=>setTimeout(r,90)),see=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
  const nm=e=>{const l=e.labels&&e.labels[0];return '«'+((l?l.textContent:e.name||e.tagName).replace(/\s+/g,' ').trim().slice(0,24))+'»'};
@@ -5729,13 +5743,12 @@ const jForm=async(what,night)=>{const z=document.getElementById('zviazok'),f=z&&
  if(what==='sizes'){const W0=document.documentElement.clientWidth;for(const e of L){const c=getComputedStyle(e),r=e.getBoundingClientRect();if(r.right>W0+1)return 'поле '+nm(e)+' вилазить за екран';if(box(e)||/^(color|range)$/.test(e.type))continue;if(r.height<39.5)return 'поле '+nm(e)+' заввишки '+Math.round(r.height)+'px, а зручно від 40';if(parseFloat(c.fontSize)<15.5)return 'у полі '+nm(e)+' дрібний текст: '+Math.round(parseFloat(c.fontSize))+'px. Чи є font: inherit?';if(!/^(number|date|time)$/.test(e.type)&&r.width<W0*.6)return 'поле '+nm(e)+' вузьке: займає лише '+Math.round(r.width/W0*100)+'% екрана'}return true}
  if(what==='look'){if(document.body.classList.contains('temna')!==night)return night?'сторінка не темна':'сторінка темна вдень';const C=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),px=(a)=>{C.clearRect(0,0,1,1);for(const v of a){C.fillStyle=v;C.fillRect(0,0,1,1)}return [...C.getImageData(0,0,1,1).data]},lum=c=>{const k=c.slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*k[0]+.7152*k[1]+.0722*k[2]};
   for(const e of L){if(box(e)||/^(color|range)$/.test(e.type))continue;const S=[];for(let q=e;q;q=q.parentElement)S.unshift(getComputedStyle(q).backgroundColor);const b=px(['#fff',...S]),c=px(['#fff',...S,getComputedStyle(e).color]),x=lum(b),y=lum(c),k=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);if(k<4.5)return 'поле '+nm(e)+': контраст введеного тексту '+k.toFixed(1).replace('.',',')+', а треба від 4,5'}return true}
- const B=[...f.querySelectorAll('button'),...z.querySelectorAll('button')].filter((b,i,a)=>a.indexOf(b)===i&&b.type==='button'&&see(b)&&!b.hasAttribute('aria-expanded'));if(!B.length)return 'кнопки не видно: чи прибирає скрипт hidden?';
+ const B=[...f.querySelectorAll('button'),...z.querySelectorAll('button')].filter((b,i,a)=>a.indexOf(b)===i&&see(b)&&!b.hasAttribute('aria-expanded')).sort((a,b)=>(b.type==='submit')-(a.type==='submit'));if(!B.length)return 'кнопки не видно: чи прибирає скрипт hidden?';
  const T=()=>{const c=document.body.cloneNode(true);c.querySelectorAll('input,select,textarea,script,style').forEach(e=>e.remove());return c.textContent.replace(/\s+/g,' ')};
- const fill=(k)=>{const o=[];L.forEach((e,i)=>{let v;if(box(e))return;if(e.tagName==='SELECT'){const n=e.options.length,j=k?n-1:Math.max(0,n-2);e.selectedIndex=j;v=[e.options[j].text.trim(),e.options[j].value]}else if(/^(text|search|textarea)$/.test(e.type)){v=(k?'Пробач':'Вітання')+(i+k*10);e.value=v;v=[v]}else if(e.type==='email')e.value='kit'+k+'@example.com';else return;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));if(v)o.push([e,v])});return o};
  const miss=(t,o)=>{const x=o.find(([e,v])=>!v.some(s=>s&&t.includes(s)));return x?nm(x[0]):''};
- const o=fill(0);await w();const t0=T();B[0].click();await w();const t1=T();if(t1===t0)return 'натискання нічого не показує';const a=miss(t1,o);if(a)return 'у готовому тексті немає того, що введено в поле '+a;if(what==='lyst')return true;
- const o2=fill(1);await w();B[0].click();await w();const t2=T(),b=miss(t2,o2);return !b||'друге натискання показує старе: поле '+b};
-const FORM=(what,o,night)=>({k:'js',page:'index.html',h:12,...o,e:`()=>(${jForm.toString()})('${what}',${!!night})`});
+ const o=fillF(f,0);if(typeof o==='string')return o;await w();const t0=T();B[0].click();await w();const t1=T();if(t1===t0)return 'натискання нічого не показує';const a=miss(t1,o);if(a)return 'у готовому тексті немає того, що введено в поле '+a;if(what==='lyst')return true;
+ const o2=fillF(f,1);await w();B[0].click();await w();const t2=T(),b=miss(t2,o2);return !b||'друге натискання показує старе: поле '+b};
+const FORM=(what,o,night)=>({k:'js',page:'index.html',h:12,...o,e:`()=>{const fillF=${fillF.toString()};return (${jForm.toString()})('${what}',${!!night})}`});
 const LAB=withF((f,d)=>{for(const e of qa(f,FLD)){const n=e.id||e.getAttribute('name')||e.tagName.toLowerCase();if(!nm25(d,e))return `поле ${n}: немає підпису label. Порівняй for та id`;if(!(e.getAttribute('name')||'').trim())return `поле «${nm25(d,e).slice(0,24)}»: додай name`}const I=qa(d,'[id]').map(e=>e.id),x=I.find((v,i)=>I.indexOf(v)!==i);return !x||`id="${x}" на сторінці повторюється`});
 const LABEL={k:'dom',l:'Кожне поле має підпис label і свій name, id не повторюються',t:LAB};
 const LOOKF=[FORM('look',{p:'12:00'},false),FORM('look',{p:'22:00',h:22},true)];
@@ -5789,13 +5802,13 @@ const jDz=async what=>{const z=document.getElementById('zviazok'),f=z&&z.querySe
  const T=()=>{const c=z.cloneNode(true);c.querySelectorAll('input,select,textarea,script').forEach(e=>e.remove());return c.textContent.replace(/\s+/g,' ')};
  if(what==='count'){const a=f.querySelector('textarea');if(!a)return 'немає textarea';const N=async n=>{a.value='я'.repeat(n);fire(a);await w();return (T().match(/\d+/g)||[]).map(Number)},x=await N(5),y=await N(17);if(String(x)===String(y))return 'число поруч із повідомленням не змінюється';for(let i=0;i<Math.max(x.length,y.length);i++)if(Math.abs(y[i]-x[i])===12)return true;return 'увели 5 символів, потім 17, а числа: '+(x.join(', ')||'немає')+' → '+(y.join(', ')||'немає')}
  if(what==='hint'){const s=f.querySelector('select');if(!s)return 'немає select';const o=new Set();for(let i=0;i<s.options.length;i++){s.selectedIndex=i;fire(s);await w();o.add(T())}return o.size>1||'тему змінено, а текст підказки той самий'}
- const E=[...f.querySelectorAll('input')].filter(e=>/^(radio|checkbox|date|number)$/.test(e.type));if(!E.length)return 'додаткового поля ще немає';const B=[...z.querySelectorAll('button')].find(b=>b.type==='button'&&b.getClientRects().length&&!b.hasAttribute('aria-expanded'));if(!B)return 'кнопки не видно';
- const P=async fn=>{fn();await w();B.click();await w();return T()},e=E[0];let a,b;
+ const E=[...f.querySelectorAll('input')].filter(e=>/^(radio|checkbox|date|number)$/.test(e.type));if(!E.length)return 'додаткового поля ще немає';const B=[...z.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.hasAttribute('aria-expanded')).sort((a,b)=>(b.type==='submit')-(a.type==='submit'))[0];if(!B)return 'кнопки не видно';
+ const P=async fn=>{fn();await w();B.click();await w();return T()},e=E[0];const fl=fillF(f,0);if(typeof fl==='string')return fl;let a,b;
  if(e.type==='radio'){const G=E.filter(x=>x.type==='radio'&&x.name===e.name);if(G.length<2)return 'у перемикача має бути пара з таким самим name';const h=x=>()=>{x.checked=true;fire(x)};a=await P(h(G[0]));b=await P(h(G[1]))}
  else if(e.type==='checkbox'){const h=v=>()=>{e.checked=v;fire(e)};a=await P(h(false));b=await P(h(true))}
  else{const h=v=>()=>{e.value=v;fire(e)},m=+e.min||1;[a,b]=e.type==='date'?[await P(h('2027-03-05')),await P(h('2027-04-16'))]:[await P(h(m)),await P(h(m+1))]}
  return a!==b||'відповідь у додатковому полі змінено, а готовий текст той самий'};
-const DF=what=>()=>[{k:'js',page:'index.html',h:12,e:`()=>(${jDz.toString()})('${what}')`}];
+const DF=what=>()=>[{k:'js',page:'index.html',h:12,e:`()=>{const fillF=${fillF.toString()};return (${jDz.toString()})('${what}')}`}];
 const DZ=[HASCSS,LABEL,
  {k:'many',l:'Кнопка показує ім’я, тему й повідомлення',t:()=>[FORM('again')]},
  {k:'many',l:'Лічильник символів змінюється під час введення',t:DF('count')},
